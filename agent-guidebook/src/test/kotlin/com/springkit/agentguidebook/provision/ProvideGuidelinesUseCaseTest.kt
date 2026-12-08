@@ -242,7 +242,7 @@ private class UseCaseFakeInputReader(
     requireOutsideUnitOfWork()
   }
 
-  override fun readKotlinSources(filepaths: Collection<Path>): List<SourceFile> {
+  override fun readSources(filepaths: Collection<Path>): List<SourceFile> {
     requireOutsideUnitOfWork()
     return sources.filter { source -> source.filepath in filepaths }
   }

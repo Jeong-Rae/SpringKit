@@ -133,7 +133,7 @@ class SearchGuidelinesUseCaseTest :
               )
           val inputReader =
               object : InputReader by dataReader {
-                override fun readKotlinSources(filepaths: Collection<Path>): List<SourceFile> =
+                override fun readSources(filepaths: Collection<Path>): List<SourceFile> =
                     throw SourceReadException("인메모리 소스가 없습니다: $missingSourcePath")
               }
           val useCase = SearchGuidelinesUseCase(inputReader)
@@ -155,7 +155,7 @@ class SearchGuidelinesUseCaseTest :
               )
           val inputReader =
               object : InputReader by dataReader {
-                override fun readKotlinSources(filepaths: Collection<Path>): List<SourceFile> =
+                override fun readSources(filepaths: Collection<Path>): List<SourceFile> =
                     throw failure
               }
           val useCase = SearchGuidelinesUseCase(inputReader)
@@ -219,7 +219,7 @@ private class InMemoryInputReader(
 ) : InputReader {
   override fun validateWorkingDirectory(cwd: Path) = Unit
 
-  override fun readKotlinSources(filepaths: Collection<Path>): List<SourceFile> =
+  override fun readSources(filepaths: Collection<Path>): List<SourceFile> =
       sources.filter { source ->
         source.filepath in filepaths
       }
@@ -233,7 +233,7 @@ private class InMemoryInputReader(
 private class UnexpectedInputReader : InputReader {
   override fun validateWorkingDirectory(cwd: Path): Unit = unexpectedRead()
 
-  override fun readKotlinSources(filepaths: Collection<Path>): List<SourceFile> = unexpectedRead()
+  override fun readSources(filepaths: Collection<Path>): List<SourceFile> = unexpectedRead()
 
   override fun readGuidelines(root: Path): List<Guideline> = unexpectedRead()
 

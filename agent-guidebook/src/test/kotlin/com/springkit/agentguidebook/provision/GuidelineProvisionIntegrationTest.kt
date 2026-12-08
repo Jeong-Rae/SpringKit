@@ -182,7 +182,7 @@ class GuidelineProvisionIntegrationTest :
           }
         }
 
-        scenario("관련 Kotlin 소스가 없으면 빈 결과를 반환하고 DB 파일을 만들지 않습니다.") {
+        scenario("무시 확장자 파일만 요청하면 빈 결과를 반환하고 DB 파일을 만들지 않습니다.") {
           withProvisionProject { project ->
             writeGuideline(
                 project.cwd,
@@ -192,14 +192,14 @@ class GuidelineProvisionIntegrationTest :
             )
             val databasePath = project.cwd.resolve("unused/history.sqlite")
             val useCase = provideGuidelinesUseCase(project.cwd, databasePath)
-            val nonKotlinRequest =
+            val ignoredSourceRequest =
                 ProvisionRequest(
                     sessionId = SessionId("session-a"),
                     cwd = project.cwd,
-                    filepaths = listOf(project.cwd.resolve("src/OrderService.java")),
+                    filepaths = listOf(project.cwd.resolve("src/OrderService.png")),
                 )
 
-            val result = useCase.execute(nonKotlinRequest)
+            val result = useCase.execute(ignoredSourceRequest)
 
             result shouldBe emptyList()
             Files.exists(databasePath) shouldBe false

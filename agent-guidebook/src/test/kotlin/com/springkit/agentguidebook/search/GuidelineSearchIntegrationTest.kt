@@ -17,13 +17,35 @@ class GuidelineSearchIntegrationTest :
         withScenarios(
             nameFn = { it.name },
             listOf(
-                KotlinExtensionScenario(
+                SourceExtensionScenario(
                     name = ".kt 파일을 검색하면, 지침 ID와 한글 본문이 반환됩니다.",
-                    extension = "kt",
+                    filename = "OrderRepository.kt",
+                    language = "kotlin",
                 ),
-                KotlinExtensionScenario(
+                SourceExtensionScenario(
                     name = ".kts 파일을 검색하면, 지침 ID와 한글 본문이 반환됩니다.",
-                    extension = "kts",
+                    filename = "OrderRepository.kts",
+                    language = "kotlin",
+                ),
+                SourceExtensionScenario(
+                    name = ".java 파일을 검색하면 Java 지침을 반환합니다.",
+                    filename = "OrderRepository.java",
+                    language = "java",
+                ),
+                SourceExtensionScenario(
+                    name = "임의의 확장자를 가진 UTF-8 파일도 검색합니다.",
+                    filename = "OrderRepository.custom",
+                    language = "custom",
+                ),
+                SourceExtensionScenario(
+                    name = "확장자가 없는 파일도 검색합니다.",
+                    filename = "OrderRepository",
+                    language = "unknown",
+                ),
+                SourceExtensionScenario(
+                    name = "대문자 확장자는 소문자 언어 이름으로 식별합니다.",
+                    filename = "OrderRepository.JAVA",
+                    language = "java",
                 ),
             ),
         ) { scenario ->
@@ -33,6 +55,7 @@ class GuidelineSearchIntegrationTest :
                 "orders/guideline.yaml",
                 guidelineYaml(
                     id = "주문-저장소-규칙",
+                    languages = listOf(scenario.language),
                     patterns = listOf("OrderRepositoryImpl"),
                     content = "서비스는 저장소 추상화에 의존해야 합니다.",
                 ),
@@ -40,7 +63,7 @@ class GuidelineSearchIntegrationTest :
             val filepath =
                 writeSource(
                     cwd,
-                    "src/main/kotlin/OrderRepository.${scenario.extension}",
+                    "src/${scenario.filename}",
                     "class OrderRepositoryImpl",
                 )
 
@@ -430,6 +453,42 @@ class GuidelineSearchIntegrationTest :
         }
       }
 
+      feature("언어별 지침과 무시 확장자") {
+        scenario("Java와 Kotlin 파일에는 각 언어 지침만 적용합니다.") {
+          withProject { cwd ->
+            writeGuideline(
+                cwd,
+                "kt/rule/guideline.yaml",
+                guidelineYaml(id = "kotlin-rule", languages = listOf("kotlin")),
+            )
+            writeGuideline(
+                cwd,
+                "java/rule/guideline.yaml",
+                guidelineYaml(id = "java-rule", languages = listOf("java")),
+            )
+            writeGuideline(
+                cwd,
+                "common/rule/guideline.yaml",
+                guidelineYaml(id = "common-rule", languages = listOf("*")),
+            )
+
+            val java = writeSource(cwd, "src/OrderService.java", "class OrderService {}")
+            val kotlin = writeSource(cwd, "src/OrderService.kt", "class OrderService")
+            val other = writeSource(cwd, "src/OrderService.txt", "OrderService")
+            val ignored = writeSource(cwd, "src/OrderService.png", "")
+            Files.write(ignored, byteArrayOf(0xC3.toByte(), 0x28))
+
+            val search = Factory.fileSystem()
+            search.execute(SearchRequest(cwd, listOf(java, ignored))).map { it.id.value } shouldBe
+                listOf("common-rule", "java-rule")
+            search.execute(SearchRequest(cwd, listOf(kotlin))).map { it.id.value } shouldBe
+                listOf("common-rule", "kotlin-rule")
+            search.execute(SearchRequest(cwd, listOf(other))).map { it.id.value } shouldBe
+                listOf("common-rule")
+          }
+        }
+      }
+
       feature("빈 검색 결과") {
         withScenarios(
             nameFn = { it.name },
@@ -442,8 +501,8 @@ class GuidelineSearchIntegrationTest :
                     origin = null,
                 ),
                 EmptySearchScenario(
-                    name = "Kotlin 파일이 아닌 경로만 검색하면, 빈 결과를 반환합니다.",
-                    filepath = "src/OrderService.java",
+                    name = "무시 확장자 파일만 검색하면, 빈 결과를 반환합니다.",
+                    filepath = "src/OrderService.PNG",
                     createGuideline = true,
                     createGuideDirectory = true,
                     origin = null,
@@ -773,9 +832,10 @@ private data class SearchMismatchScenario(
     val patterns: List<String>,
 )
 
-private data class KotlinExtensionScenario(
+private data class SourceExtensionScenario(
     val name: String,
-    val extension: String,
+    val filename: String,
+    val language: String,
 )
 
 private data class EmptySearchScenario(
