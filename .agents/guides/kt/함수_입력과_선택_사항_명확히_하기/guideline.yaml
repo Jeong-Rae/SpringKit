@@ -3,7 +3,7 @@ scope:
   repositories:
     - "*"
   languages:
-    - "*"
+    - kotlin
 when:
   - file_changed
 match:
