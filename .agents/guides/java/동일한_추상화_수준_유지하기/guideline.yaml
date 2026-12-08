@@ -1,0 +1,36 @@
+id: maintain-consistent-abstraction-level-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?!(?:if|for|while|switch|catch|synchronized)\b)\w+\s*\([^();{}]{0,100}(?:\s[+*/%-]\s|\?[^;{}]{1,80}:)[^();{}]{0,100}\)|\b\w+\s*\([^;{}]{0,100}\.stream\s*\('
+content: |
+  # 동일한 추상화 수준
+
+  함수 안에서 비슷한 수준의 개념을 다루어 흐름을 쉽게 파악하도록 합니다.
+
+  ## 작성 지침
+
+  추상화 수준은 작업을 세부 구현으로 나누어 내려가는 개념적 계층입니다. 한 함수에서 다루는 작업은 그 함수보다 한 단계 아래에서 대체로 비슷한 수준을 이루도록 합니다.
+
+  수준은 작업의 의미를 기준으로 판단합니다. 함수 호출의 모양이나 실제 호출 깊이를 같게 맞출 필요는 없습니다.
+
+  세부 구현은 의미를 드러내는 이름으로 분리합니다. 다만 수준을 맞추기 위한 분리가 핵심 흐름을 가리지 않도록 합니다.
+
+  ## Do Not 예시
+
+  ```java
+  account.reserve(price * quantity);
+  ```
+
+  ## Do 예시
+
+  ```java
+  reserveOrderAmount(order);
+  ```

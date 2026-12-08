@@ -1,0 +1,39 @@
+id: separate-concepts-with-blank-lines-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '(?m)^[ \t]*\}[ \t]*\r?\n[ \t]*(?!(?:else|catch|finally)\b)(?:return\b|throw\b|\w+(?:\.\w+)*\s*\()|^[ \t]*(?:var|[\w.$<>\[\]]+)\s+\w+\s*=[^;{}\r\n]{1,180};[ \t]*\r?\n[ \t]*\r?\n[ \t]*(?:var|[\w.$<>\[\]]+)\s+\w+\s*='
+content: |
+  # 서로 다른 개념을 빈 행으로 구분하기
+
+  연관된 코드와 처리 단계의 경계를 쉽게 파악할 수 있게 합니다.
+
+  ## 작성 지침
+
+  같은 개념을 다루는 코드는 빈 행 없이 붙여 둡니다. 처리 단계나 의미가 달라지는 지점에는 빈 행을 둡니다.
+
+  ## Do Not 예시
+
+  ```java
+  if (valid) {
+      prepare();
+  }
+  submit();
+  ```
+
+  ## Do 예시
+
+  ```java
+  if (valid) {
+      prepare();
+  }
+  
+  submit();
+  ```
