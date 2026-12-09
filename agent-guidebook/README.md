@@ -25,3 +25,11 @@ codex
 프로젝트별 지침은 `.agents/guides` 아래 `guideline.yaml` 파일로 준비합니다. Hook은 프로젝트 Git `origin`과 지침 범위가 일치할 때 관련 지침을 제공합니다.
 
 같은 Session에는 각 지침을 한 번만 제공합니다. 제공 이력은 `~/.adaptive-guidebook/adaptive-guidebook.db`에 기록합니다.
+
+## 언어별 지침
+
+`.agents/guides/kt`와 `.agents/guides/java`에 언어별 지침을 둡니다. 디렉터리 이름은 탐색 경로이며 실제 적용 언어는 YAML의 `scope.languages`로 결정합니다. Kotlin 지침은 기존 ID를 유지하고 Java 지침에는 `-java`를 붙입니다.
+
+변경된 파일은 무시 확장자 목록에 포함되지 않으면 UTF-8로 읽습니다. `.kt`와 `.kts`는 `kotlin`, 다른 확장자는 소문자 확장자 자체, 확장자가 없는 파일은 `unknown`으로 식별합니다. 일반적인 바이너리 확장자는 읽기 전에 제외합니다. 제외 목록에 없는 파일의 UTF-8 디코딩 오류는 기존 소스 읽기 오류로 전달합니다.
+
+Java 정규식은 변경된 파일 전체에서 관련 지침을 선택하는 조건입니다. 주석과 문자열, 허용되는 구현도 감지할 수 있으며, 정규식 일치만으로 설계 규칙 위반을 확정하지 않습니다.

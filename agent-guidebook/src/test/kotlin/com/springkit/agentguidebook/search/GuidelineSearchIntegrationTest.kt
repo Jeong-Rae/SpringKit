@@ -195,6 +195,24 @@ class GuidelineSearchIntegrationTest :
         }
       }
 
+      feature("프로젝트 Java 지침 검색") {
+        scenario("프로젝트 지침을 복사하면 Java 소스에는 Java 추상화 지침을 제공합니다.") {
+          withProject { cwd ->
+            copyProjectGuidelines(cwd)
+            val filepath =
+                writeSource(cwd, "src/main/java/OrderRepository.java", "interface OrderRepository {}")
+
+            val matches =
+                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+
+            matches.map { it.id.value }.contains(
+                "abstract-dependency-boundaries-and-confirmed-extension-points-java"
+            ) shouldBe true
+            matches.any { !it.id.value.endsWith("-java") } shouldBe false
+          }
+        }
+      }
+
       feature("Git 저장소 검색 경계") {
         scenario("저장소 하위 경로를 cwd로 검색하면, 상위 저장소의 origin으로 지침을 찾습니다.") {
           withProject { repositoryRoot ->
