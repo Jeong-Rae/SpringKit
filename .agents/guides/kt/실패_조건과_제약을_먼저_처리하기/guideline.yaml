@@ -1,0 +1,11 @@
+id: handle-failure-conditions-and-constraints-first
+scope:
+  repositories:
+    - "*"
+  languages:
+    - kotlin
+when:
+  - file_changed
+match:
+  any: []
+content: content.md

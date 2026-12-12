@@ -1,0 +1,13 @@
+id: separate-exception-handling-functions-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:catch|throw|throws|try|finally)\b|ExceptionHandler\b|\b[\w$]*(?:Failure|Exception|Error|Throwable)[\w$]*\b'
+content: content.md

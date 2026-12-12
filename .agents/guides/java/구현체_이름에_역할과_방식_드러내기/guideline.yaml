@@ -1,0 +1,13 @@
+id: name-implementations-by-role-and-approach-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:interface|implements|extends|class|record|enum)\b|\b(?:I[A-Z]\w*|\w+Impl)\b'
+content: content.md

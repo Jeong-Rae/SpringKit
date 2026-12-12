@@ -13,7 +13,7 @@ class SearchGuidelinesUseCase(
 
   /**
    * @throws [InvalidSearchRequestException] 프로젝트 또는 파일 경로가 요청 조건을 충족하지 않는 경우
-   * @throws [SourceReadException] 대상 Kotlin 파일을 확인하거나 읽을 수 없는 경우
+   * @throws [SourceReadException] 대상 소스 파일을 확인하거나 읽을 수 없는 경우
    * @throws [GuidelineLoadException] 지침 루트를 읽거나 지침 내용을 검증할 수 없는 경우
    * @throws [RepositoryIdentityUnavailableException] 필요한 Git 저장소 식별자를 얻을 수 없는 경우
    */
@@ -26,10 +26,10 @@ class SearchGuidelinesUseCase(
 
     inputReader.validateWorkingDirectory(cwd)
 
-    val sources = inputReader.readKotlinSources(filepaths)
+    val sources = inputReader.readSources(filepaths)
 
-    val hasNoKotlinSources = sources.isEmpty()
-    if (hasNoKotlinSources) {
+    val hasNoSources = sources.isEmpty()
+    if (hasNoSources) {
       return emptyList()
     }
 

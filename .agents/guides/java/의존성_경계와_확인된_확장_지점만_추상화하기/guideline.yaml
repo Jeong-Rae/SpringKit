@@ -1,0 +1,13 @@
+id: abstract-dependency-boundaries-and-confirmed-extension-points-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:interface|abstract|implements|extends|sealed|permits|class|record|enum)\b|@Override\b'
+content: content.md

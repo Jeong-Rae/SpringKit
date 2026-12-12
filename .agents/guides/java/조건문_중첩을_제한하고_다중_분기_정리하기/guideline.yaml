@@ -1,0 +1,13 @@
+id: limit-nested-conditionals-and-structure-branches-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:if|else|switch|case|default)\b|\?'
+content: content.md

@@ -1,0 +1,13 @@
+id: include-business-meaning-in-names-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:package|class|interface|record|enum|var|void)\b|\('
+content: content.md

@@ -1,0 +1,13 @@
+id: make-missing-and-failure-states-explicit-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:null|Optional(?:Int|Long|Double)?|Nullable|CheckForNull|return)\b|\b(?:orElse(?:Get|Throw)?|isPresent|isEmpty)\s*\('
+content: content.md

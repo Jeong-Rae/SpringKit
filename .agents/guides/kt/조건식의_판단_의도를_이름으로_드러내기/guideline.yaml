@@ -1,0 +1,11 @@
+id: name-condition-intent
+scope:
+  repositories:
+    - "*"
+  languages:
+    - kotlin
+when:
+  - file_changed
+match:
+  any: []
+content: content.md

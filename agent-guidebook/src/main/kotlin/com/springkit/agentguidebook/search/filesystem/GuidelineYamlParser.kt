@@ -55,13 +55,33 @@ internal class GuidelineYamlParser {
       val events =
           strings(requiredValue(document, "when", "문서"), "when").map(::GuidelineEvent).toSet()
       val match = MatchCondition(parsePatterns(requiredValue(document, "match", "문서")))
-      val content = string(requiredValue(document, "content", "문서"), "content")
+      val contentReference = string(requiredValue(document, "content", "문서"), "content")
+      val content = readContent(filepath, contentReference)
 
       Guideline(id, scope, events, match, content)
     } catch (exception: GuidelineLoadException) {
       throw exception
     } catch (exception: IllegalArgumentException) {
       throw GuidelineLoadException("지침 필드가 올바르지 않습니다: $filepath", exception)
+    }
+  }
+
+  private fun readContent(guidelinePath: Path, reference: String): String {
+    if (reference != CONTENT_FILENAME) {
+      throw GuidelineLoadException("지침 content는 같은 디렉터리의 content.md를 참조해야 합니다: $guidelinePath")
+    }
+
+    val contentPath = guidelinePath.resolveSibling(CONTENT_FILENAME)
+
+    return try {
+      if (Files.isSymbolicLink(contentPath)) {
+        throw GuidelineLoadException("지침 본문은 심볼릭 링크일 수 없습니다: $contentPath")
+      }
+      Files.readString(contentPath, StandardCharsets.UTF_8)
+    } catch (exception: IOException) {
+      throw GuidelineLoadException("지침 본문 파일을 읽을 수 없습니다: $contentPath", exception)
+    } catch (exception: SecurityException) {
+      throw GuidelineLoadException("지침 본문 파일을 읽을 수 없습니다: $contentPath", exception)
     }
   }
 
@@ -126,6 +146,7 @@ internal class GuidelineYamlParser {
   }
 
   private companion object {
+    const val CONTENT_FILENAME = "content.md"
     val DOCUMENT_FIELDS = setOf("id", "scope", "when", "match", "content")
     val SCOPE_FIELDS = setOf("repositories", "languages")
     val MATCH_FIELDS = setOf("any")

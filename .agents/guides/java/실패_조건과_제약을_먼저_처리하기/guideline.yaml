@@ -1,0 +1,13 @@
+id: handle-failure-conditions-and-constraints-first-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:if|else|throw|throws|return|switch|case|continue|break|assert|requireNonNull)\b|\?'
+content: content.md

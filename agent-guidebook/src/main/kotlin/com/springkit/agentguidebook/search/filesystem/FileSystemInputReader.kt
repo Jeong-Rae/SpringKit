@@ -33,8 +33,8 @@ internal class FileSystemInputReader : InputReader {
     }
   }
 
-  override fun readKotlinSources(filepaths: Collection<Path>): List<SourceFile> =
-      sourceFileReader.readKotlinSources(filepaths)
+  override fun readSources(filepaths: Collection<Path>): List<SourceFile> =
+      sourceFileReader.readSources(filepaths)
 
   override fun readGuidelines(root: Path): List<Guideline> = guidelineReader.read(root)
 

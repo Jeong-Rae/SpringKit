@@ -10,11 +10,11 @@ interface InputReader {
   fun validateWorkingDirectory(cwd: Path)
 
   /**
-   * `.kt`와 `.kts` 파일을 요청 순서대로 UTF-8로 읽고 다른 확장자는 제외합니다.
+   * 무시 확장자를 제외한 파일을 요청 순서대로 UTF-8로 읽고 확장자에 따라 언어를 식별합니다.
    *
    * @throws [SourceReadException] 대상 파일을 확인하거나 읽을 수 없는 경우
    */
-  fun readKotlinSources(filepaths: Collection<Path>): List<SourceFile>
+  fun readSources(filepaths: Collection<Path>): List<SourceFile>
 
   /**
    * `guideline.yaml` 파일을 상대 경로순으로 읽습니다. 루트나 후보 파일이 없으면 빈 목록을 반환합니다.

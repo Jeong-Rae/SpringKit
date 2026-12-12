@@ -1,0 +1,13 @@
+id: name-condition-intent-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:if|else|while|for|switch|assert|boolean|Boolean|anyMatch|allMatch|noneMatch|filter)\b|\?|&&|\|\|'
+content: content.md

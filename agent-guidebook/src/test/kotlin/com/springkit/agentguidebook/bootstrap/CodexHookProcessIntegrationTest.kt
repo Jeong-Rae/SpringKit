@@ -458,13 +458,13 @@ private fun writeGuideline(cwd: Path) {
         any:
           - regex:
               pattern: 'Probe'
-      content: |
-        프로세스 통합 지침입니다.
+      content: content.md
       """
           .trimIndent() + "\n"
   val guidelineFile = cwd.resolve(".agents/guides/rules/guideline.yaml")
   Files.createDirectories(guidelineFile.parent)
   Files.writeString(guidelineFile, guideline, UTF_8)
+  Files.writeString(guidelineFile.resolveSibling("content.md"), "프로세스 통합 지침입니다.\n", UTF_8)
 }
 
 private fun runGit(cwd: Path, vararg arguments: String) {

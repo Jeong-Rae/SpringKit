@@ -17,13 +17,35 @@ class GuidelineSearchIntegrationTest :
         withScenarios(
             nameFn = { it.name },
             listOf(
-                KotlinExtensionScenario(
+                SourceExtensionScenario(
                     name = ".kt 파일을 검색하면, 지침 ID와 한글 본문이 반환됩니다.",
-                    extension = "kt",
+                    filename = "OrderRepository.kt",
+                    language = "kotlin",
                 ),
-                KotlinExtensionScenario(
+                SourceExtensionScenario(
                     name = ".kts 파일을 검색하면, 지침 ID와 한글 본문이 반환됩니다.",
-                    extension = "kts",
+                    filename = "OrderRepository.kts",
+                    language = "kotlin",
+                ),
+                SourceExtensionScenario(
+                    name = ".java 파일을 검색하면 Java 지침을 반환합니다.",
+                    filename = "OrderRepository.java",
+                    language = "java",
+                ),
+                SourceExtensionScenario(
+                    name = "임의의 확장자를 가진 UTF-8 파일도 검색합니다.",
+                    filename = "OrderRepository.custom",
+                    language = "custom",
+                ),
+                SourceExtensionScenario(
+                    name = "확장자가 없는 파일도 검색합니다.",
+                    filename = "OrderRepository",
+                    language = "unknown",
+                ),
+                SourceExtensionScenario(
+                    name = "대문자 확장자는 소문자 언어 이름으로 식별합니다.",
+                    filename = "OrderRepository.JAVA",
+                    language = "java",
                 ),
             ),
         ) { scenario ->
@@ -31,8 +53,9 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "orders/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "주문-저장소-규칙",
+                    languages = listOf(scenario.language),
                     patterns = listOf("OrderRepositoryImpl"),
                     content = "서비스는 저장소 추상화에 의존해야 합니다.",
                 ),
@@ -40,7 +63,7 @@ class GuidelineSearchIntegrationTest :
             val filepath =
                 writeSource(
                     cwd,
-                    "src/main/kotlin/OrderRepository.${scenario.extension}",
+                    "src/${scenario.filename}",
                     "class OrderRepositoryImpl",
                 )
 
@@ -62,12 +85,12 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "zeta/guideline.yaml",
-                guidelineYaml(id = "zeta-rule", patterns = listOf("OrderService")),
+                guidelineFixture(id = "zeta-rule", patterns = listOf("OrderService")),
             )
             writeGuideline(
                 cwd,
                 "alpha/guideline.yaml",
-                guidelineYaml(id = "alpha-rule", patterns = listOf("RepositoryImpl")),
+                guidelineFixture(id = "alpha-rule", patterns = listOf("RepositoryImpl")),
             )
             val serviceFile = writeSource(cwd, "src/OrderService.kt", "class OrderService")
             val repositoryFile =
@@ -101,14 +124,14 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "zeta/rules/guideline.yaml",
-                guidelineYaml(id = "zeta-rule", patterns = listOf("OrderService")),
+                guidelineFixture(id = "zeta-rule", patterns = listOf("OrderService")),
             )
             writeGuideline(
                 cwd,
                 "alpha/nested/guideline.yaml",
-                guidelineYaml(id = "alpha-rule", patterns = listOf("OrderService")),
+                guidelineFixture(id = "alpha-rule", patterns = listOf("OrderService")),
             )
-            writeGuideline(cwd, "middle/ignored.yaml", "잘못된 YAML: [\n")
+            writeSource(cwd, ".agents/guides/middle/ignored.yaml", "잘못된 YAML: [\n")
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             val matches =
@@ -140,7 +163,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "repository/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "repository-rule",
                     repositories = listOf("acme/backend-order"),
                     patterns = listOf("OrderService"),
@@ -172,6 +195,24 @@ class GuidelineSearchIntegrationTest :
         }
       }
 
+      feature("프로젝트 Java 지침 검색") {
+        scenario("프로젝트 지침을 복사하면 Java 소스에는 Java 추상화 지침을 제공합니다.") {
+          withProject { cwd ->
+            copyProjectGuidelines(cwd)
+            val filepath =
+                writeSource(cwd, "src/main/java/OrderRepository.java", "interface OrderRepository {}")
+
+            val matches =
+                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+
+            matches.map { it.id.value }.contains(
+                "abstract-dependency-boundaries-and-confirmed-extension-points-java"
+            ) shouldBe true
+            matches.any { !it.id.value.endsWith("-java") } shouldBe false
+          }
+        }
+      }
+
       feature("Git 저장소 검색 경계") {
         scenario("저장소 하위 경로를 cwd로 검색하면, 상위 저장소의 origin으로 지침을 찾습니다.") {
           withProject { repositoryRoot ->
@@ -179,7 +220,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "repository/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "repository-rule",
                     repositories = listOf("acme/backend-order"),
                     patterns = listOf("OrderService"),
@@ -227,7 +268,7 @@ class GuidelineSearchIntegrationTest :
               writeGuideline(
                   linkedWorktree,
                   "repository/guideline.yaml",
-                  guidelineYaml(
+                  guidelineFixture(
                       id = "repository-rule",
                       repositories = listOf("acme/backend-order"),
                       patterns = listOf("OrderService"),
@@ -267,7 +308,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "repository/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "repository-rule",
                     repositories = listOf("acme/backend-order"),
                     patterns = listOf("OrderService"),
@@ -288,7 +329,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "repository/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "first-repository-rule",
                     repositories = listOf("acme/first-repository"),
                     patterns = listOf("OrderService"),
@@ -310,7 +351,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "orders/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "service-rule",
                     patterns = listOf("OrderService"),
                     content = "서비스 지침",
@@ -319,7 +360,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "repositories/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "repository-rule",
                     patterns = listOf("OrderRepository"),
                     content = "저장소 지침",
@@ -339,14 +380,83 @@ class GuidelineSearchIntegrationTest :
         }
       }
 
+      feature("외부 Markdown 본문 참조") {
+        scenario("같은 디렉터리의 Markdown 본문을 수정하면 다음 검색에서 수정된 본문을 반환합니다.") {
+          withProject { cwd ->
+            writeGuideline(cwd, "rules/guideline.yaml", guidelineFixture(id = "service-rule"))
+            val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
+            val contentPath = cwd.resolve(".agents/guides/rules/content.md")
+            val markdown = "# 수정된 지침\n\n- 첫 번째 항목\n\n    코드 들여쓰기\n"
+            Files.writeString(contentPath, markdown, StandardCharsets.UTF_8)
+
+            val matches =
+                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+
+            matches.single().content shouldBe markdown
+          }
+        }
+
+        withScenarios(
+            nameFn = { it },
+            listOf("missing", "blank", "invalid-utf8", "directory", "symlink"),
+        ) { kind ->
+          withProject { cwd ->
+            writeGuideline(cwd, "rules/guideline.yaml", guidelineFixture(id = "service-rule"))
+            val contentPath = cwd.resolve(".agents/guides/rules/content.md")
+            when (kind) {
+              "missing" -> Files.delete(contentPath)
+              "blank" -> Files.writeString(contentPath, " \n")
+              "invalid-utf8" -> Files.write(contentPath, byteArrayOf(0xC3.toByte(), 0x28))
+              "directory" -> {
+                Files.delete(contentPath)
+                Files.createDirectory(contentPath)
+              }
+              "symlink" -> {
+                Files.delete(contentPath)
+                val target = writeSource(cwd, "outside.md", "외부 본문")
+                Files.createSymbolicLink(contentPath, target)
+              }
+            }
+            val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
+
+            val exception =
+                shouldThrow<GuidelineLoadException> {
+                  Factory.fileSystem().execute(SearchRequest(cwd, listOf(filepath)))
+                }
+            if (kind == "invalid-utf8") {
+              (exception.cause is java.nio.charset.CharacterCodingException) shouldBe true
+            }
+          }
+        }
+
+        withScenarios(
+            nameFn = { it },
+            listOf("../content.md", "/tmp/content.md", "other.md", "직접 작성한 본문"),
+        ) { reference ->
+          withProject { cwd ->
+            val fixture = guidelineFixture(id = "service-rule")
+            writeGuideline(
+                cwd,
+                "rules/guideline.yaml",
+                fixture.copy(yaml = fixture.yaml.replace("content: content.md", "content: '$reference'")),
+            )
+            val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
+
+            shouldThrow<GuidelineLoadException> {
+              Factory.fileSystem().execute(SearchRequest(cwd, listOf(filepath)))
+            }
+          }
+        }
+      }
+
       feature("검색 입력 보존") {
-        scenario("소스와 YAML을 검색하면, 검색 전후 바이트가 유지됩니다.") {
+        scenario("소스와 YAML 및 Markdown을 검색하면, 검색 전후 바이트가 유지됩니다.") {
           withProject { cwd ->
             val guidelinePath = cwd.resolve(".agents/guides/orders/guideline.yaml")
             writeGuideline(
                 cwd,
                 "orders/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "service-rule",
                     patterns = listOf("OrderService"),
                     content = "서비스 지침입니다.",
@@ -356,6 +466,8 @@ class GuidelineSearchIntegrationTest :
                 writeSource(cwd, "src/OrderService.kt", "class OrderService // 변경하지 않습니다")
             val sourceBytesBefore = Files.readAllBytes(filepath).toList()
             val guidelineBytesBefore = Files.readAllBytes(guidelinePath).toList()
+            val contentPath = guidelinePath.resolveSibling("content.md")
+            val contentBytesBefore = Files.readAllBytes(contentPath).toList()
 
             val matches =
                 Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
@@ -363,6 +475,7 @@ class GuidelineSearchIntegrationTest :
             matches.map { it.id } shouldBe listOf(GuidelineId("service-rule"))
             Files.readAllBytes(filepath).toList() shouldBe sourceBytesBefore
             Files.readAllBytes(guidelinePath).toList() shouldBe guidelineBytesBefore
+            Files.readAllBytes(contentPath).toList() shouldBe contentBytesBefore
           }
         }
       }
@@ -412,7 +525,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "rules/guideline.yaml",
-                guidelineYaml(
+                guidelineFixture(
                     id = "excluded-rule",
                     repositories = scenario.repositories,
                     languages = scenario.languages,
@@ -430,6 +543,42 @@ class GuidelineSearchIntegrationTest :
         }
       }
 
+      feature("언어별 지침과 무시 확장자") {
+        scenario("Java와 Kotlin 파일에는 각 언어 지침만 적용합니다.") {
+          withProject { cwd ->
+            writeGuideline(
+                cwd,
+                "kt/rule/guideline.yaml",
+                guidelineFixture(id = "kotlin-rule", languages = listOf("kotlin")),
+            )
+            writeGuideline(
+                cwd,
+                "java/rule/guideline.yaml",
+                guidelineFixture(id = "java-rule", languages = listOf("java")),
+            )
+            writeGuideline(
+                cwd,
+                "common/rule/guideline.yaml",
+                guidelineFixture(id = "common-rule", languages = listOf("*")),
+            )
+
+            val java = writeSource(cwd, "src/OrderService.java", "class OrderService {}")
+            val kotlin = writeSource(cwd, "src/OrderService.kt", "class OrderService")
+            val other = writeSource(cwd, "src/OrderService.txt", "OrderService")
+            val ignored = writeSource(cwd, "src/OrderService.png", "")
+            Files.write(ignored, byteArrayOf(0xC3.toByte(), 0x28))
+
+            val search = Factory.fileSystem()
+            search.execute(SearchRequest(cwd, listOf(java, ignored))).map { it.id.value } shouldBe
+                listOf("common-rule", "java-rule")
+            search.execute(SearchRequest(cwd, listOf(kotlin))).map { it.id.value } shouldBe
+                listOf("common-rule", "kotlin-rule")
+            search.execute(SearchRequest(cwd, listOf(other))).map { it.id.value } shouldBe
+                listOf("common-rule")
+          }
+        }
+      }
+
       feature("빈 검색 결과") {
         withScenarios(
             nameFn = { it.name },
@@ -442,8 +591,8 @@ class GuidelineSearchIntegrationTest :
                     origin = null,
                 ),
                 EmptySearchScenario(
-                    name = "Kotlin 파일이 아닌 경로만 검색하면, 빈 결과를 반환합니다.",
-                    filepath = "src/OrderService.java",
+                    name = "무시 확장자 파일만 검색하면, 빈 결과를 반환합니다.",
+                    filepath = "src/OrderService.PNG",
                     createGuideline = true,
                     createGuideDirectory = true,
                     origin = null,
@@ -470,7 +619,7 @@ class GuidelineSearchIntegrationTest :
               writeGuideline(
                   cwd,
                   "rules/guideline.yaml",
-                  guidelineYaml(id = "service-rule", patterns = listOf("OrderService")),
+                  guidelineFixture(id = "service-rule", patterns = listOf("OrderService")),
               )
             }
             if (scenario.createGuideDirectory) {
@@ -559,7 +708,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "rules/guideline.yaml",
-                guidelineYaml(id = "service-rule", patterns = listOf("OrderService")),
+                guidelineFixture(id = "service-rule", patterns = listOf("OrderService")),
             )
             val filepath =
                 when (scenario.targetKind) {
@@ -579,7 +728,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "rules/guideline.yaml",
-                guidelineYaml(id = "service-rule", patterns = listOf("OrderService")),
+                guidelineFixture(id = "service-rule", patterns = listOf("OrderService")),
             )
             val filepath = writeSource(cwd, "src/OrderService.kt", "")
             Files.write(filepath, byteArrayOf(0xC3.toByte(), 0x28))
@@ -601,27 +750,29 @@ class GuidelineSearchIntegrationTest :
             listOf(
                 InvalidGuidelineScenario(
                     name = "YAML 문법이 잘못된 지침을 검색하면, 지침 로딩이 거부됩니다.",
-                    firstYaml = "id: [\n",
+                    firstGuideline = GuidelineFixture("id: [\n"),
                 ),
                 InvalidGuidelineScenario(
                     name = "필수 언어 범위가 없는 지침을 검색하면, 지침 로딩이 거부됩니다.",
-                    firstYaml =
-                        """
+                    firstGuideline =
+                        GuidelineFixture(
+                            """
                         id: incomplete-rule
                         scope:
                           repositories: ["*"]
                         when: [file_changed]
                         match:
                           any: []
-                        content: |
-                          본문
+                        content: content.md
                         """
-                            .trimIndent(),
+                                .trimIndent(),
+                        ),
                 ),
                 InvalidGuidelineScenario(
                     name = "저장소 범위 타입이 목록이 아닌 지침을 검색하면, 지침 로딩이 거부됩니다.",
-                    firstYaml =
-                        """
+                    firstGuideline =
+                        GuidelineFixture(
+                            """
                         id: wrong-type-rule
                         scope:
                           repositories: "*"
@@ -629,15 +780,16 @@ class GuidelineSearchIntegrationTest :
                         when: [file_changed]
                         match:
                           any: []
-                        content: |
-                          본문
+                        content: content.md
                         """
-                            .trimIndent(),
+                                .trimIndent(),
+                        ),
                 ),
                 InvalidGuidelineScenario(
                     name = "YAML 키가 중복된 지침을 검색하면, 지침 로딩이 거부됩니다.",
-                    firstYaml =
-                        """
+                    firstGuideline =
+                        GuidelineFixture(
+                            """
                         id: first-rule
                         id: second-rule
                         scope:
@@ -646,31 +798,31 @@ class GuidelineSearchIntegrationTest :
                         when: [file_changed]
                         match:
                           any: []
-                        content: |
-                          본문
+                        content: content.md
                         """
-                            .trimIndent(),
+                                .trimIndent(),
+                        ),
                 ),
                 InvalidGuidelineScenario(
                     name = "정규식 문법이 잘못된 지침을 검색하면, 지침 로딩이 거부됩니다.",
-                    firstYaml = guidelineYaml(id = "invalid-regex-rule", patterns = listOf("[")),
+                    firstGuideline = guidelineFixture(id = "invalid-regex-rule", patterns = listOf("[")),
                 ),
                 InvalidGuidelineScenario(
                     name = "정규식이 2개 이상인 지침을 검색하면, 지침 로딩이 거부됩니다.",
-                    firstYaml =
-                        guidelineYaml(id = "multiple-regex-rule", patterns = listOf("one", "two")),
+                    firstGuideline =
+                        guidelineFixture(id = "multiple-regex-rule", patterns = listOf("one", "two")),
                 ),
                 InvalidGuidelineScenario(
                     name = "지침 파일의 ID가 중복된 프로젝트를 검색하면, 지침 로딩이 거부됩니다.",
-                    firstYaml = guidelineYaml(id = "duplicate-rule"),
-                    secondYaml =
-                        guidelineYaml(id = "duplicate-rule", patterns = listOf("Repository")),
+                    firstGuideline = guidelineFixture(id = "duplicate-rule"),
+                    secondGuideline =
+                        guidelineFixture(id = "duplicate-rule", patterns = listOf("Repository")),
                 ),
             ),
         ) { scenario ->
           withProject { cwd ->
-            writeGuideline(cwd, "alpha/guideline.yaml", scenario.firstYaml)
-            scenario.secondYaml?.let { writeGuideline(cwd, "zeta/guideline.yaml", it) }
+            writeGuideline(cwd, "alpha/guideline.yaml", scenario.firstGuideline)
+            scenario.secondGuideline?.let { writeGuideline(cwd, "zeta/guideline.yaml", it) }
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             shouldThrow<GuidelineLoadException> {
@@ -712,7 +864,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "rules/guideline.yaml",
-                guidelineYaml(id = "blank-repository-rule", repositories = listOf(" ")),
+                guidelineFixture(id = "blank-repository-rule", repositories = listOf(" ")),
             )
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
@@ -753,7 +905,7 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "rules/guideline.yaml",
-                guidelineYaml(id = "service-rule", patterns = listOf("OrderService")),
+                guidelineFixture(id = "service-rule", patterns = listOf("OrderService")),
             )
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
@@ -773,9 +925,10 @@ private data class SearchMismatchScenario(
     val patterns: List<String>,
 )
 
-private data class KotlinExtensionScenario(
+private data class SourceExtensionScenario(
     val name: String,
-    val extension: String,
+    val filename: String,
+    val language: String,
 )
 
 private data class EmptySearchScenario(
@@ -798,8 +951,8 @@ private data class SourceReadScenario(
 
 private data class InvalidGuidelineScenario(
     val name: String,
-    val firstYaml: String,
-    val secondYaml: String? = null,
+    val firstGuideline: GuidelineFixture,
+    val secondGuideline: GuidelineFixture? = null,
 )
 
 private data class OriginNormalizationScenario(
@@ -845,19 +998,25 @@ private fun writeSource(cwd: Path, relativePath: String, content: String): Path 
   return filepath
 }
 
-private fun writeGuideline(cwd: Path, relativePath: String, content: String) {
-  writeSource(cwd, ".agents/guides/$relativePath", content)
+private data class GuidelineFixture(
+    val yaml: String,
+    val content: String = "본문\n",
+)
+
+private fun writeGuideline(cwd: Path, relativePath: String, fixture: GuidelineFixture) {
+  val guidelinePath = writeSource(cwd, ".agents/guides/$relativePath", fixture.yaml)
+  Files.writeString(guidelinePath.resolveSibling("content.md"), fixture.content, StandardCharsets.UTF_8)
 }
 
-private fun guidelineYaml(
+private fun guidelineFixture(
     id: String,
     repositories: List<String> = listOf("*"),
     languages: List<String> = listOf("kotlin"),
     event: String = "file_changed",
     patterns: List<String> = listOf("OrderService"),
     content: String = "서비스 규칙입니다.",
-): String {
-  return buildString {
+): GuidelineFixture {
+  val yaml = buildString {
     append("id: '${yamlSingleQuoted(id)}'\n")
     append("scope:\n")
     append("  repositories:")
@@ -876,13 +1035,9 @@ private fun guidelineYaml(
         append("        pattern: '${yamlSingleQuoted(pattern)}'\n")
       }
     }
-    append("content: |\n")
-    content.lines().forEach { line ->
-      append("  ")
-      append(line)
-      append('\n')
-    }
+    append("content: content.md\n")
   }
+  return GuidelineFixture(yaml, content.trimEnd('\n') + "\n")
 }
 
 private fun StringBuilder.appendYamlValues(values: List<String>) {
@@ -904,7 +1059,10 @@ private fun copyProjectGuidelines(cwd: Path) {
   val guidelineFiles =
       Files.walk(guidebookRoot).use { paths ->
         paths
-            .filter { Files.isRegularFile(it) && it.fileName.toString() == "guideline.yaml" }
+            .filter {
+              Files.isRegularFile(it) &&
+                  it.fileName.toString() in setOf("guideline.yaml", "content.md")
+            }
             .sorted()
             .toList()
       }
