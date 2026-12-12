@@ -1,0 +1,13 @@
+id: define-exceptions-from-callers-perspective-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:throw|throws|catch|try|Exception|Throwable|Error|getMessage|getCause)\b|\b[\w$]*(?:Exception|Error|Throwable)\b'
+content: content.md

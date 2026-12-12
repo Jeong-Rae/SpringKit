@@ -2,6 +2,7 @@ package com.springkit.agentguidebook.bootstrap
 
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FeatureSpec
+import io.kotest.datatest.withScenarios
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -94,22 +95,33 @@ class CodexHookProcessIntegrationTest :
           }
         }
 
-        scenario("sed로 수정한 파일의 지침을 제공하고 같은 Session에서는 중복 제공하지 않습니다.") {
+        withScenarios(
+            nameFn = { extension -> "sed로 수정한 .$extension 파일의 지침을 제공하고 같은 Session에서는 중복 제공하지 않습니다." },
+            listOf("kt", "java"),
+        ) { extension ->
           withTemporaryInstallation(sourceInstallationDirectory) { installation ->
-            withTemporaryProject(installation.temporaryRoot) { cwd ->
-              Files.writeString(cwd.resolve("src/Probe.kt"), "class Before", UTF_8)
+            withTemporaryProject(installation.temporaryRoot, extension) { cwd ->
+              Files.writeString(cwd.resolve("src/Probe.$extension"), "class Before {}", UTF_8)
               runGit(cwd, "add", ".")
-              runGit(cwd, "-c", "user.name=Guidebook", "-c", "user.email=guidebook@example.com",
-                  "commit", "-m", "baseline")
+              runGit(
+                  cwd,
+                  "-c",
+                  "user.name=Guidebook",
+                  "-c",
+                  "user.email=guidebook@example.com",
+                  "commit",
+                  "-m",
+                  "baseline",
+              )
 
               val sed =
-                  ProcessBuilder("sed", "-i.bak", "s/Before/Probe/", "src/Probe.kt")
+                  ProcessBuilder("sed", "-i.bak", "s/Before/Probe/", "src/Probe.$extension")
                       .directory(cwd.toFile())
                       .redirectErrorStream(true)
                       .start()
               val sedOutput = sed.inputStream.bufferedReader(UTF_8).use { it.readText() }
               withClue(sedOutput) { sed.waitFor() shouldBe 0 }
-              Files.delete(cwd.resolve("src/Probe.kt.bak"))
+              Files.delete(cwd.resolve("src/Probe.$extension.bak"))
 
               withTemporaryHome(installation.temporaryRoot) { userHome ->
                 val input =
@@ -122,9 +134,21 @@ class CodexHookProcessIntegrationTest :
                         }
                         .toString()
                 val first =
-                    executeHook(installation.hookScript, installation.applicationExecutable, cwd, userHome, input)
+                    executeHook(
+                        installation.hookScript,
+                        installation.applicationExecutable,
+                        cwd,
+                        userHome,
+                        input,
+                    )
                 val repeated =
-                    executeHook(installation.hookScript, installation.applicationExecutable, cwd, userHome, input)
+                    executeHook(
+                        installation.hookScript,
+                        installation.applicationExecutable,
+                        cwd,
+                        userHome,
+                        input,
+                    )
 
                 withClue(first.diagnostic("sed 이후 호출")) {
                   first.exitCode shouldBe 0
@@ -475,23 +499,28 @@ private fun sha256(content: ByteArray): String =
       "%02x".format(byte.toInt() and 0xff)
     }
 
-private fun withTemporaryProject(temporaryRoot: Path, action: (Path) -> Unit) {
+private fun withTemporaryProject(
+    temporaryRoot: Path,
+    extension: String = "kt",
+    action: (Path) -> Unit,
+) {
   val cwd = temporaryRoot.resolve("external target project cwd")
   try {
     Files.createDirectories(cwd)
     runGit(cwd, "init", "--quiet")
     runGit(cwd, "remote", "add", "origin", "https://host/acme/backend-order.git")
-    val sourceFile = cwd.resolve("src/Probe.kt")
+    val sourceFile = cwd.resolve("src/Probe.$extension")
     Files.createDirectories(sourceFile.parent)
     Files.writeString(sourceFile, "class Probe")
-    writeGuideline(cwd)
+    val language = if (extension == "java") "java" else "kotlin"
+    writeGuideline(cwd, language)
     action(cwd)
   } finally {
     deleteTree(cwd)
   }
 }
 
-private fun writeGuideline(cwd: Path) {
+private fun writeGuideline(cwd: Path, language: String) {
   val guideline =
       """
       id: process-rule
@@ -499,20 +528,20 @@ private fun writeGuideline(cwd: Path) {
         repositories:
           - '*'
         languages:
-          - 'kotlin'
+          - '$language'
       when:
         - 'file_changed'
       match:
         any:
           - regex:
               pattern: 'Probe'
-      content: |
-        프로세스 통합 지침입니다.
+      content: content.md
       """
           .trimIndent() + "\n"
   val guidelineFile = cwd.resolve(".agents/guides/rules/guideline.yaml")
   Files.createDirectories(guidelineFile.parent)
   Files.writeString(guidelineFile, guideline, UTF_8)
+  Files.writeString(guidelineFile.resolveSibling("content.md"), "프로세스 통합 지침입니다.\n", UTF_8)
 }
 
 private fun runGit(cwd: Path, vararg arguments: String) {

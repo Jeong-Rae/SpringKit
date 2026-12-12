@@ -1,0 +1,13 @@
+id: split-flag-selected-behavior-into-functions-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:boolean|Boolean|true|false|TRUE|FALSE)\b'
+content: content.md

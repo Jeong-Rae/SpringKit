@@ -1,0 +1,13 @@
+id: maintain-consistent-abstraction-level-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\(|\b(?:for|while|do|if|switch|try|catch|return)\b|->|[+*/%-]'
+content: content.md

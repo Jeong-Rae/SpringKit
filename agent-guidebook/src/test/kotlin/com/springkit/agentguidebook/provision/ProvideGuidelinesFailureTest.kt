@@ -57,7 +57,7 @@ private class FailureInputReader(
     requireSearchOutsideUnitOfWork()
   }
 
-  override fun readKotlinSources(filepaths: Collection<Path>): List<SourceFile> {
+  override fun readSources(filepaths: Collection<Path>): List<SourceFile> {
     requireSearchOutsideUnitOfWork()
     return listOf(SOURCE).filter { source -> source.filepath in filepaths }
   }

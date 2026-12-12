@@ -1,0 +1,13 @@
+id: preserve-object-responsibility-and-collaboration-boundaries-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\.|\b(?:class|record|interface|enum|this|new)\b|@(?:[\w.]+\.)?(?:Getter|Setter|Data|Value)\b'
+content: content.md

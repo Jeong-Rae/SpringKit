@@ -1,0 +1,13 @@
+id: use-unchecked-exceptions-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:throws|throw|catch|try|Exception|Throwable|Error)\b|\b[\w$]*(?:Exception|Error|Throwable)\b|@(?:[\w.]+\.)?SneakyThrows\b'
+content: content.md

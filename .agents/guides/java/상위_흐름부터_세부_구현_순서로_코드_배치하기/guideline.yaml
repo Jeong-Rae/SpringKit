@@ -1,0 +1,13 @@
+id: order-code-from-high-level-flow-to-details-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\(|\b(?:class|record|interface|enum)\b'
+content: content.md

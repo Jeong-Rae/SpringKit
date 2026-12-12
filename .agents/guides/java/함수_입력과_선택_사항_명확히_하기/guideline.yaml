@@ -1,0 +1,13 @@
+id: make-function-inputs-and-options-explicit-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\(|\b(?:new|null|record)\b'
+content: content.md

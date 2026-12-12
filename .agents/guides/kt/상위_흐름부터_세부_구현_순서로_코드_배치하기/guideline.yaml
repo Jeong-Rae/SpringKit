@@ -1,0 +1,11 @@
+id: order-code-from-high-level-flow-to-details
+scope:
+  repositories:
+    - "*"
+  languages:
+    - kotlin
+when:
+  - file_changed
+match:
+  any: []
+content: content.md
