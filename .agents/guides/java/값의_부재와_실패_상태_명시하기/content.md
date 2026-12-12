@@ -63,9 +63,7 @@ MarketSession findByDate(LocalDate date, Runnable whenMissing) {
 
     whenMissing.run(); // Do: 피호출자가 복구 및 재조회 흐름 관리
 
-    return repository.findByDate(date)
-            .map(MarketSessionJpaEntity::toDomain)
-            .orElseThrow(() -> new MarketSessionNotFoundException(date));
+    return repository.findByDate(date).map(...).orElseThrow(...); // Do: 복구 후 재조회하고 부재를 내부에서 처리
 }
 
 var session = marketSessionRepository.findByDate(today); // Do: 기본 동작에 별도 설정 불필요

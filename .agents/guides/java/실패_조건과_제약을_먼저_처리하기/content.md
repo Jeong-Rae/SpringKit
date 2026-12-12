@@ -20,9 +20,7 @@ void placeOrder(PlaceOrderCommand command) {
             if (account.canTrade(command.symbol())) {
                 if (account.canBuy(quote.price(), command.quantity())) {
                     broker.submit(command); // Do Not: 정상 동작이 실패 조건 안에 중첩
-                } else {
-                    throw new InsufficientBalanceException();
-                }
+                } else { ... }
             } else { ... }
         } else { ... }
     } else { ... }
@@ -33,9 +31,7 @@ void placeOrder(PlaceOrderCommand command) {
 Quantity tradableQuantity(Account account, Security security) {
     if (account.isActive()) {
         if (security.isTradable()) {
-            if (!account.isRestricted(security)) {
-                return account.buyingPower().quantityFor(security); // Do Not: 정상 계산이 조건 안에 중첩
-            }
+            return account.buyingPower().quantityFor(security); // Do Not: 정상 계산이 조건 안에 중첩
         }
     }
     return Quantity.ZERO;
@@ -75,10 +71,6 @@ Quantity tradableQuantity(Account account, Security security) {
     if (!security.isTradable()) {
         return Quantity.ZERO; // Do: 계산할 필요가 없는 조건을 먼저 처리
     }
-    if (account.isRestricted(security)) {
-        return Quantity.ZERO; // Do: 더 좁은 제약을 확인한 위치에서 결과 반환
-    }
-
     return account.buyingPower().quantityFor(security); // Do: 제외 조건 처리 후 정상 결과 계산
 }
 ```

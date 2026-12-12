@@ -53,16 +53,11 @@ interface StockOrderRepository { // Do: 애플리케이션과 영속성 기술�
 interface SpringDataJpaStockOrderRepository
         extends JpaRepository<StockOrderJpaEntity, Long> { ... }
 
-class QuerydslStockOrderQuery {
-    private final JPAQueryFactory queryFactory;
-    List<StockOrderJpaEntity> openOrders(AccountId accountId) { ... }
-}
+class QuerydslStockOrderQuery { ... }
 
 class JpaStockOrderRepository implements StockOrderRepository {
     private final SpringDataJpaStockOrderRepository repository;
     private final QuerydslStockOrderQuery orderQuery; // Do: 인프라 기능 조합으로 경계 계약 구현
-
-    public StockOrder save(StockOrder order) { ... }
-    public List<StockOrder> openOrders(AccountId accountId) { ... }
+    ...
 }
 ```

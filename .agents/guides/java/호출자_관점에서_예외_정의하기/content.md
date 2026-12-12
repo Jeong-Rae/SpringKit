@@ -29,23 +29,18 @@ Quote currentQuote(String symbol) {
 ```
 
 ```java
-class QuoteException extends RuntimeException { ... }
-
-Quote currentQuote(String symbol) {
-    try {
-        return quoteClient.current(symbol);
-    } catch (SocketTimeoutException exception) {
-        throw new QuoteException("RETRY", exception); // Do Not: 재시도 여부를 문자열 규약으로 전달
-    } catch (InvalidSymbolFormatException exception) {
-        throw new QuoteException("INVALID_SYMBOL", exception);
-    }
+// 피호출자
+} catch (SocketTimeoutException exception) {
+    throw new QuoteException("RETRY", exception); // Do Not: 재시도 여부를 문자열 규약으로 전달
+} catch (InvalidSymbolFormatException exception) {
+    throw new QuoteException("INVALID_SYMBOL", exception); // Do Not: 대응이 다른 실패에도 동일한 타입 사용
 }
 
+// 호출자
 try {
     currentQuote(symbol);
 } catch (QuoteException exception) {
-    handleQuoteFailure(exception);
-    if ("RETRY".equals(exception.getMessage())) { // Do Not: 호출자가 메시지 규약을 해석해야 대응 가능
+    if ("RETRY".equals(exception.getMessage())) { // Do Not: 메시지 규약을 해석해야 대응 가능
         quoteRetryQueue.add(symbol);
     }
 }

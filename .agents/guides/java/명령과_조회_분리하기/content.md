@@ -27,8 +27,7 @@ var remainingAmount = account.reserveAndGetOrderableAmount(300_000); // Do Not: 
 
 ```java
 class BuyOrder {
-    private long unfilledQuantity;
-    private long cancelledQuantity;
+    ...
 
     long cancelledQuantity() { // Do Not: 조회 메서드에 주문 취소를 숨김
         cancelledQuantity += unfilledQuantity;
@@ -61,8 +60,7 @@ var remainingAmount = account.orderableAmount(); // Do: 추가 예약 없이 남
 
 ```java
 class BuyOrder {
-    private long unfilledQuantity;
-    private long cancelledQuantity;
+    ...
 
     void cancelUnfilled() { // Do: 미체결 주문 취소를 별도 명령으로 분리
         cancelledQuantity += unfilledQuantity;
@@ -74,7 +72,6 @@ class BuyOrder {
     }
 }
 
-var beforeCancellation = order.cancelledQuantity(); // Do: 취소 전 조회가 미체결 주문을 유지
-order.cancelUnfilled(); // Do: 미체결 주문 취소를 명시적으로 요청
-var afterCancellation = order.cancelledQuantity(); // Do: 취소 후 조회도 추가 상태 변경 없음
+order.cancelUnfilled(); // Do: 취소를 명시적으로 요청
+var cancelledQuantity = order.cancelledQuantity(); // Do: 상태 변경 없이 취소 수량 조회
 ```

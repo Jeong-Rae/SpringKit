@@ -21,7 +21,7 @@ TDA(Tell Don't Ask)는 객체의 데이터를 꺼내 외부에서 판단하고 �
 ```java
 class SecuritiesAccount {
     private long availableOrderAmount;
-    long availableOrderAmount() { return availableOrderAmount; }
+    long availableOrderAmount() { ... }
     void reserveForBuyOrder(long amount) { availableOrderAmount -= amount; }
 }
 
@@ -107,14 +107,6 @@ class SecuritiesAccount {
 
     boolean canReserveForBuyOrder(long amount) {
         return cashBalance.canReserve(amount); // Do: 직접 보유한 객체에 예약 가능 여부 판단 위임
-    }
-}
-
-class CashBalance {
-    private long availableOrderAmount;
-
-    boolean canReserve(long amount) {
-        return amount > 0 && amount <= availableOrderAmount;
     }
 }
 

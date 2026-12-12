@@ -24,7 +24,6 @@ record Order(
 ) {}
 
 order.orderQuantity();
-order.orderPrice();
 ```
 
 ```java
@@ -33,7 +32,6 @@ class Account {
     void closeAccount() { ... }
 }
 
-account.accountBalance();
 account.closeAccount();
 ```
 
@@ -53,7 +51,6 @@ record Order(
 ) {}
 
 order.quantity(); // Do: order로 주문 수량의 의미 전달
-order.price();
 ```
 
 ```java
@@ -62,6 +59,5 @@ class Account {
     void close() { ... }
 }
 
-account.balance(); // Do: account로 계좌 잔액의 의미 전달
-account.close();
+account.close(); // Do: account로 계좌 해지의 의미 전달
 ```

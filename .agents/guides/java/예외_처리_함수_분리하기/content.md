@@ -16,8 +16,7 @@
 
 ```java
 void reportCommissionCalculationFailure(Trade trade, CommissionCalculationException exception) { // Do Not: 예외 처리 메서드에 handle 접두사 누락
-    commissionRepository.updateStatus(trade.id(), CommissionStatus.CALCULATION_FAILED);
-    logger.warn("수수료 계산 실패: 거래 {}", trade.id(), exception);
+    ...
 }
 
 reportCommissionCalculationFailure(trade, exception);
@@ -25,8 +24,7 @@ reportCommissionCalculationFailure(trade, exception);
 
 ```java
 void handleCommissionCalculationFailure(Trade trade, CommissionCalculationException exception) {
-    commissionRepository.updateStatus(trade.id(), CommissionStatus.CALCULATION_FAILED);
-    logger.warn("수수료 계산 실패: 거래 {}", trade.id(), exception);
+    ...
     trade.confirmCommission(); // Do Not: 실패 처리 중 정상 업무 진행
 }
 ```
@@ -52,8 +50,7 @@ void handleCommissionCalculationFailure(Trade trade, CommissionCalculationExcept
 }
 
 void handleCommissionSettlementFailure(Trade trade, CommissionSettlementException exception) { // Do: 정산 실패와 계산 실패를 분리
-    commissionRepository.updateStatus(trade.id(), CommissionStatus.SETTLEMENT_FAILED);
-    logger.warn("수수료 정산 실패: 거래 {}", trade.id(), exception);
+    ...
 }
 ```
 
