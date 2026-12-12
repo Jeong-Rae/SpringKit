@@ -14,6 +14,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 class PostToolUseInputAdapter {
+  private val changedFileReader = GitChangedFileReader()
+
   /**
    * `null`은 처리할 요청이 없어 현재 호출을 건너뛴다는 뜻입니다. 잘못된 입력은 예외로 전달하고 [HookApplication.run]은 `null`을 성공 종료로
    * 처리합니다.
@@ -23,15 +25,21 @@ class PostToolUseInputAdapter {
     val hookEventName = requiredString(inputObject, "hook_event_name")
     val toolName = requiredString(inputObject, "tool_name")
 
-    if (hookEventName != POST_TOOL_USE_EVENT || toolName != APPLY_PATCH_TOOL) {
+    val isSupportedTool = toolName == APPLY_PATCH_TOOL || toolName == BASH_TOOL
+    if (hookEventName != POST_TOOL_USE_EVENT || !isSupportedTool) {
       return null
     }
 
     val sessionId = sessionId(requiredString(inputObject, "session_id"))
     val cwd = absolutePath(requiredString(inputObject, "cwd"), "cwd")
-    val toolResponse = requiredString(inputObject, "tool_response")
-    val changes = parseChanges(toolResponse) ?: return null
-    val filepaths = existingFilepaths(cwd, changes)
+    val filepaths =
+        if (toolName == BASH_TOOL) {
+          changedFileReader.read(cwd)
+        } else {
+          val toolResponse = requiredString(inputObject, "tool_response")
+          val changes = parseChanges(toolResponse) ?: return null
+          existingFilepaths(cwd, changes)
+        }
 
     if (filepaths.isEmpty()) {
       return null
@@ -167,6 +175,7 @@ class PostToolUseInputAdapter {
   private companion object {
     const val POST_TOOL_USE_EVENT = "PostToolUse"
     const val APPLY_PATCH_TOOL = "apply_patch"
+    const val BASH_TOOL = "Bash"
     const val EXIT_CODE_PREFIX = "Exit code:"
     const val SUCCESS_MARKER = "Success. Updated the following files:"
     const val CHANGE_STATUSES = "AMD"

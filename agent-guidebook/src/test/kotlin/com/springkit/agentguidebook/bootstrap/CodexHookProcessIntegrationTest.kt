@@ -2,6 +2,7 @@ package com.springkit.agentguidebook.bootstrap
 
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FeatureSpec
+import io.kotest.datatest.withScenarios
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -89,6 +90,77 @@ class CodexHookProcessIntegrationTest :
                           StoredProvision("session-b", "process-rule"),
                       )
                 }
+              }
+            }
+          }
+        }
+
+        withScenarios(
+            nameFn = { extension -> "sed로 수정한 .$extension 파일의 지침을 제공하고 같은 Session에서는 중복 제공하지 않습니다." },
+            listOf("kt", "java"),
+        ) { extension ->
+          withTemporaryInstallation(sourceInstallationDirectory) { installation ->
+            withTemporaryProject(installation.temporaryRoot, extension) { cwd ->
+              Files.writeString(cwd.resolve("src/Probe.$extension"), "class Before {}", UTF_8)
+              runGit(cwd, "add", ".")
+              runGit(
+                  cwd,
+                  "-c",
+                  "user.name=Guidebook",
+                  "-c",
+                  "user.email=guidebook@example.com",
+                  "commit",
+                  "-m",
+                  "baseline",
+              )
+
+              val sed =
+                  ProcessBuilder("sed", "-i.bak", "s/Before/Probe/", "src/Probe.$extension")
+                      .directory(cwd.toFile())
+                      .redirectErrorStream(true)
+                      .start()
+              val sedOutput = sed.inputStream.bufferedReader(UTF_8).use { it.readText() }
+              withClue(sedOutput) { sed.waitFor() shouldBe 0 }
+              Files.delete(cwd.resolve("src/Probe.$extension.bak"))
+
+              withTemporaryHome(installation.temporaryRoot) { userHome ->
+                val input =
+                    buildJsonObject {
+                          put("session_id", JsonPrimitive("session-bash"))
+                          put("cwd", JsonPrimitive(cwd.toString()))
+                          put("hook_event_name", JsonPrimitive("PostToolUse"))
+                          put("tool_name", JsonPrimitive("Bash"))
+                          put("tool_response", JsonPrimitive("Exit code: 0"))
+                        }
+                        .toString()
+                val first =
+                    executeHook(
+                        installation.hookScript,
+                        installation.applicationExecutable,
+                        cwd,
+                        userHome,
+                        input,
+                    )
+                val repeated =
+                    executeHook(
+                        installation.hookScript,
+                        installation.applicationExecutable,
+                        cwd,
+                        userHome,
+                        input,
+                    )
+
+                withClue(first.diagnostic("sed 이후 호출")) {
+                  first.exitCode shouldBe 0
+                  first.additionalContext() shouldBe "[process-rule]\n프로세스 통합 지침입니다.\n"
+                }
+                withClue(repeated.diagnostic("같은 Session 재호출")) {
+                  repeated.exitCode shouldBe 0
+                  repeated.stdout shouldBe ""
+                  repeated.stderr shouldBe ""
+                }
+                rows(userHome.resolve(".adaptive-guidebook/adaptive-guidebook.db")) shouldContainExactly
+                    listOf(StoredProvision("session-bash", "process-rule"))
               }
             }
           }
@@ -260,7 +332,7 @@ private fun executeHook(
     userHome: Path,
     input: String,
 ): CodexHookProcessResult {
-  val outputDirectory = Files.createTempDirectory(cwd, "process output ")
+  val outputDirectory = Files.createTempDirectory(cwd.parent, "process output ")
   val inputFile = outputDirectory.resolve("hook input.json")
   val stdoutFile = outputDirectory.resolve("child stdout.txt")
   val stderrFile = outputDirectory.resolve("child stderr.txt")
@@ -427,23 +499,28 @@ private fun sha256(content: ByteArray): String =
       "%02x".format(byte.toInt() and 0xff)
     }
 
-private fun withTemporaryProject(temporaryRoot: Path, action: (Path) -> Unit) {
+private fun withTemporaryProject(
+    temporaryRoot: Path,
+    extension: String = "kt",
+    action: (Path) -> Unit,
+) {
   val cwd = temporaryRoot.resolve("external target project cwd")
   try {
     Files.createDirectories(cwd)
     runGit(cwd, "init", "--quiet")
     runGit(cwd, "remote", "add", "origin", "https://host/acme/backend-order.git")
-    val sourceFile = cwd.resolve("src/Probe.kt")
+    val sourceFile = cwd.resolve("src/Probe.$extension")
     Files.createDirectories(sourceFile.parent)
     Files.writeString(sourceFile, "class Probe")
-    writeGuideline(cwd)
+    val language = if (extension == "java") "java" else "kotlin"
+    writeGuideline(cwd, language)
     action(cwd)
   } finally {
     deleteTree(cwd)
   }
 }
 
-private fun writeGuideline(cwd: Path) {
+private fun writeGuideline(cwd: Path, language: String) {
   val guideline =
       """
       id: process-rule
@@ -451,7 +528,7 @@ private fun writeGuideline(cwd: Path) {
         repositories:
           - '*'
         languages:
-          - 'kotlin'
+          - '$language'
       when:
         - 'file_changed'
       match:
