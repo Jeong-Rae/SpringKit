@@ -34,6 +34,10 @@ codex
 
 Java 정규식은 변경된 파일 전체에서 관련 지침을 선택하는 조건입니다. 관련 지침의 검색 누락(False Negative)을 최소화하기 위해 Java 구문과 관련 토큰을 넓게 감지합니다. 주석, 문자열, 올바른 구현 또는 관련성이 낮은 코드가 일치하는 경우(False Positive)도 허용합니다. Agent는 제공된 본문을 참고해 적용 여부를 판단합니다. 정규식 일치는 설계 규칙 위반을 확정하지 않습니다. 모든 Do Not 예제와 관련 Java 구문을 검색 대상으로 검증합니다.
 
+## MasterServer Java 지침
+
+Javadoc 작성, JPA 조회와 매핑, Spring Boot 어노테이션 인자에 관한 지침은 `Jeong-Rae/MasterServer`의 Java 파일 변경에 적용합니다. MasterServer에서 사용하려면 `.agents/guides/java`에 해당 지침 디렉터리 세 개를 복사하고, MasterServer 루트에서 설치된 Guidebook을 호출하도록 Codex Hook을 연결합니다. 기존 인라인 YAML 지침이 있다면 Guidebook이 탐색하는 `.agents/guides` 밖으로 옮깁니다.
+
 ## 지침 파일 구성
 
 ```text

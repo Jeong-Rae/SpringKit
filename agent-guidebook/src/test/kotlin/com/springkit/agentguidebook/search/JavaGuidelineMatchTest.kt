@@ -1,9 +1,13 @@
 package com.springkit.agentguidebook.search
 
+import com.springkit.agentguidebook.domain.ApplicabilityContext
+import com.springkit.agentguidebook.domain.GuidelineEvent
+import com.springkit.agentguidebook.domain.Language
+import com.springkit.agentguidebook.domain.RepositoryIdentity
 import com.springkit.agentguidebook.search.filesystem.GuidelineReader
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FeatureSpec
 import io.kotest.datatest.withScenarios
-import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import java.nio.file.Files
 import java.nio.file.Path
@@ -14,9 +18,31 @@ class JavaGuidelineMatchTest :
           generateSequence(Path.of("").toAbsolutePath()) { it.parent }
               .map { it.resolve(".agents/guides") }
               .first { Files.isDirectory(it) }
-      val javaGuidelines = GuidelineReader().read(root).filter { it.scope.languages == listOf("java") }
+      val javaGuidelines =
+          GuidelineReader().read(root).filter { it.scope.languages == listOf("java") }
       val scenarios =
           mapOf(
+              "document-return-and-exception-conditions-in-javadoc-java" to
+                  listOf(
+                      "/** Returns the current instance. */",
+                      "/**\n * Confirms removal.\n */\nvoid confirmRemoval() {}",
+                  ),
+              "write-jpa-queries-and-mappings-java" to
+                  listOf(
+                      "interface PlayerRepository extends JpaRepository<Player, UUID> {}",
+                      "interface PlayerRepository extends Repository<Player, UUID> {}",
+                      "@Query(\"SELECT p FROM Player p\")",
+                      "@Transactional(readOnly = true)",
+                      "@jakarta.persistence.ManyToOne",
+                      "@JdbcTypeCode(SqlTypes.BINARY)",
+                  ),
+              "omit-redundant-spring-annotation-arguments-java" to
+                  listOf(
+                      "@GetMapping(\"/players/{id}\")",
+                      "@PathVariable(\"id\") UUID id",
+                      "@org.springframework.context.annotation.Bean",
+                      "import org.springframework.web.bind.annotation.RequestPart;",
+                  ),
               "make-missing-and-failure-states-explicit-java" to
                   listOf(
                       "return null;",
@@ -189,6 +215,32 @@ class JavaGuidelineMatchTest :
           snippets.forEach { snippet ->
             withClue("$id: $snippet") {
               guideline.matches(snippet) shouldBe true
+            }
+          }
+        }
+
+        scenario("MasterServer 지침은 해당 저장소의 Java 파일 변경에만 적용합니다.") {
+          val ids =
+              setOf(
+                  "document-return-and-exception-conditions-in-javadoc-java",
+                  "write-jpa-queries-and-mappings-java",
+                  "omit-redundant-spring-annotation-arguments-java",
+              )
+          val context =
+              ApplicabilityContext(
+                  RepositoryIdentity("Jeong-Rae", "MasterServer"),
+                  Language("java"),
+                  GuidelineEvent("file_changed"),
+              )
+          val guidelines = javaGuidelines.filter { it.id.value in ids }
+
+          guidelines.forEach { guideline ->
+            withClue(guideline.id.value) {
+              guideline.isApplicable(context) shouldBe true
+              guideline.isApplicable(
+                  context.copy(repository = RepositoryIdentity("Jeong-Rae", "SpringKit"))
+              ) shouldBe false
+              guideline.isApplicable(context.copy(language = Language("kotlin"))) shouldBe false
             }
           }
         }
