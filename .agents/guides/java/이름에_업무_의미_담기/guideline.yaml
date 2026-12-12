@@ -10,25 +10,4 @@ match:
   any:
     - regex:
         pattern: '(?m)^[ \t]*(?:(?:public|protected|private|static|final|abstract|synchronized|default)\s+)*(?!(?:return|throw|new)\b)[\w.$]+(?:<[^;{}()\r\n]{1,100}>)?(?:\[\])?\s+(?:process|handle|execute|calculate|convert|validate|doSomething|doWork|perform)\s*\('
-content: |
-  # 이름에 기획과 설계의 업무 의미 담기
-
-  코드의 이름에 업무 의미를 담아 기획과 설계에서 정한 개념과 동작을 그대로 이해할 수 있게 합니다.
-
-  ## 작성 지침
-
-  같은 업무 맥락에서는 기획과 설계에서 정한 용어와 의미를 코드의 이름에도 일치시킵니다. 개발자는 용어를 임의로 해석하거나 다른 의미를 부여하지 않습니다.
-
-  함수를 이해하는 데 업무 목적이나 도메인 규칙을 알아야 한다면 해당 의미를 함수명에 반드시 포함합니다. 계산이나 처리 같은 구현상의 동작만으로 이름을 정하지 않습니다.
-
-  ## Do Not 예시
-
-  ```java
-  public void process(Order order) {}
-  ```
-
-  ## Do 예시
-
-  ```java
-  public void cancelOrder(Order order) {}
-  ```
+content: content.md

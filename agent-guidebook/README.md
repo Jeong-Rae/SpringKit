@@ -22,7 +22,7 @@ codex
 
 프로젝트 `.codex/config.toml`은 `apply_patch` 이후 Agent Guidebook Hook을 호출합니다. 최초 실행 때 `/hooks`에서 이 Hook 정의를 신뢰해야 합니다. 프로젝트 설정 등록은 Hook 신뢰를 대신하지 않습니다. 자세한 내용은 [Codex Hooks 문서](https://learn.chatgpt.com/docs/hooks)를 참고합니다.
 
-프로젝트별 지침은 `.agents/guides` 아래 `guideline.yaml` 파일로 준비합니다. Hook은 프로젝트 Git `origin`과 지침 범위가 일치할 때 관련 지침을 제공합니다.
+프로젝트별 지침은 `.agents/guides` 아래 지침별 디렉터리에 `guideline.yaml`과 `content.md`를 함께 둡니다. Hook은 프로젝트 Git `origin`과 지침 범위가 일치할 때 관련 지침을 제공합니다.
 
 같은 Session에는 각 지침을 한 번만 제공합니다. 제공 이력은 `~/.adaptive-guidebook/adaptive-guidebook.db`에 기록합니다.
 
@@ -33,3 +33,28 @@ codex
 변경된 파일은 무시 확장자 목록에 포함되지 않으면 UTF-8로 읽습니다. `.kt`와 `.kts`는 `kotlin`, 다른 확장자는 소문자 확장자 자체, 확장자가 없는 파일은 `unknown`으로 식별합니다. 일반적인 바이너리 확장자는 읽기 전에 제외합니다. 제외 목록에 없는 파일의 UTF-8 디코딩 오류는 기존 소스 읽기 오류로 전달합니다.
 
 Java 정규식은 변경된 파일 전체에서 관련 지침을 선택하는 조건입니다. 주석과 문자열, 허용되는 구현도 감지할 수 있으며, 정규식 일치만으로 설계 규칙 위반을 확정하지 않습니다.
+
+## 지침 파일 구성
+
+```text
+.agents/guides/java/{guideline}/
+  guideline.yaml
+  content.md
+```
+
+`guideline.yaml`에는 지침 ID, 적용 범위, 이벤트, 매칭 조건과 본문 참조를 둡니다.
+
+```yaml
+id: example-java
+scope:
+  repositories: ["*"]
+  languages: [java]
+when: [file_changed]
+match:
+  any:
+    - regex:
+        pattern: '\binterface\b'
+content: content.md
+```
+
+`content.md`에는 에이전트에 제공할 Markdown 본문을 작성합니다. `content`는 같은 디렉터리의 `content.md`를 가리켜야 합니다. 본문 파일이 없거나 비어 있거나 UTF-8로 읽을 수 없으면 지침 로딩 오류가 발생합니다. 절대 경로, 상위 디렉터리 참조, 심볼릭 링크 및 인라인 본문은 허용하지 않습니다.

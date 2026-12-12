@@ -743,18 +743,16 @@ private fun writeGuideline(
     pattern: String,
     content: String = "서비스 규칙입니다.",
 ) {
-  writeSource(
-      cwd,
-      ".agents/guides/$relativePath",
-      guidelineYaml(id = id, pattern = pattern, content = content),
-  )
+  val guidelinePath =
+      writeSource(cwd, ".agents/guides/$relativePath", guidelineYaml(id = id, pattern = pattern))
+  Files.writeString(guidelinePath.resolveSibling("content.md"), content.trimEnd('\n') + "\n", StandardCharsets.UTF_8)
 }
 
 private fun writeRawGuideline(cwd: Path, relativePath: String, content: String) {
   writeSource(cwd, ".agents/guides/$relativePath", content)
 }
 
-private fun guidelineYaml(id: String, pattern: String, content: String): String = buildString {
+private fun guidelineYaml(id: String, pattern: String): String = buildString {
   append("id: '${yamlSingleQuoted(id)}'\n")
   append("scope:\n")
   append("  repositories:\n")
@@ -767,12 +765,7 @@ private fun guidelineYaml(id: String, pattern: String, content: String): String 
   append("  any:\n")
   append("    - regex:\n")
   append("        pattern: '${yamlSingleQuoted(pattern)}'\n")
-  append("content: |\n")
-  content.lines().forEach { line ->
-    append("  ")
-    append(line)
-    append('\n')
-  }
+  append("content: content.md\n")
 }
 
 private fun yamlSingleQuoted(value: String): String = value.replace("'", "''")

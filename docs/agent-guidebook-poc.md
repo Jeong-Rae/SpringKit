@@ -84,7 +84,7 @@ Guideline은 다음 상태를 거쳐 처리됩니다.
 
 ### Guideline
 
-Guideline은 `.agents/guides` 아래의 `guideline.yaml`에 정의합니다.
+Guideline은 `.agents/guides` 아래 지침별 디렉터리의 `guideline.yaml`과 `content.md`로 구성합니다.
 
 예시는 다음 의미를 가집니다.
 
@@ -93,7 +93,7 @@ Guideline은 `.agents/guides` 아래의 `guideline.yaml`에 정의합니다.
 - `scope.languages`: 적용할 programming language
 - `when`: Guideline을 평가할 event
 - `match`: source 관련성 조건
-- `content`: Agent에게 제공할 개발 지침
+- `content`: 같은 디렉터리에 있는 개발 지침 본문 파일(`content.md`) 참조
 
 POC의 대상 language는 Kotlin이며 `.kt`, `.kts` 파일을 대상으로 합니다.
 

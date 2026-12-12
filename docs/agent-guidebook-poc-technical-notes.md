@@ -23,9 +23,16 @@ match:
     - regex:
         pattern: 'RepositoryImpl'
 
-content: |
-  Services should depend on repository abstractions.
+content: content.md
 ```
+
+같은 디렉터리의 `content.md`에는 Agent에게 제공할 Markdown 본문을 작성합니다.
+
+```markdown
+Services should depend on repository abstractions.
+```
+
+`content`에는 `content.md`만 지정할 수 있습니다. 파일이 없거나 비어 있거나 UTF-8로 읽을 수 없으면 지침 로딩 오류가 발생합니다.
 
 `match.any`에 포함된 Regex 중 하나가 일치하면 해당 Guideline은 Match됩니다.
 
