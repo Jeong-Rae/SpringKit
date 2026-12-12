@@ -1,5 +1,5 @@
 [[hooks.PostToolUse]]
-matcher = "^apply_patch$"
+matcher = "^(apply_patch|Bash)$"
 
 [[hooks.PostToolUse.hooks]]
 type = "command"

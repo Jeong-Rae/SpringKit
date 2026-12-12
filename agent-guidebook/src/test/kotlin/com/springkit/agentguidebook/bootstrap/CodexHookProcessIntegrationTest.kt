@@ -94,6 +94,54 @@ class CodexHookProcessIntegrationTest :
           }
         }
 
+        scenario("sed로 수정한 파일의 지침을 제공하고 같은 Session에서는 중복 제공하지 않습니다.") {
+          withTemporaryInstallation(sourceInstallationDirectory) { installation ->
+            withTemporaryProject(installation.temporaryRoot) { cwd ->
+              Files.writeString(cwd.resolve("src/Probe.kt"), "class Before", UTF_8)
+              runGit(cwd, "add", ".")
+              runGit(cwd, "-c", "user.name=Guidebook", "-c", "user.email=guidebook@example.com",
+                  "commit", "-m", "baseline")
+
+              val sed =
+                  ProcessBuilder("sed", "-i.bak", "s/Before/Probe/", "src/Probe.kt")
+                      .directory(cwd.toFile())
+                      .redirectErrorStream(true)
+                      .start()
+              val sedOutput = sed.inputStream.bufferedReader(UTF_8).use { it.readText() }
+              withClue(sedOutput) { sed.waitFor() shouldBe 0 }
+              Files.delete(cwd.resolve("src/Probe.kt.bak"))
+
+              withTemporaryHome(installation.temporaryRoot) { userHome ->
+                val input =
+                    buildJsonObject {
+                          put("session_id", JsonPrimitive("session-bash"))
+                          put("cwd", JsonPrimitive(cwd.toString()))
+                          put("hook_event_name", JsonPrimitive("PostToolUse"))
+                          put("tool_name", JsonPrimitive("Bash"))
+                          put("tool_response", JsonPrimitive("Exit code: 0"))
+                        }
+                        .toString()
+                val first =
+                    executeHook(installation.hookScript, installation.applicationExecutable, cwd, userHome, input)
+                val repeated =
+                    executeHook(installation.hookScript, installation.applicationExecutable, cwd, userHome, input)
+
+                withClue(first.diagnostic("sed 이후 호출")) {
+                  first.exitCode shouldBe 0
+                  first.additionalContext() shouldBe "[process-rule]\n프로세스 통합 지침입니다.\n"
+                }
+                withClue(repeated.diagnostic("같은 Session 재호출")) {
+                  repeated.exitCode shouldBe 0
+                  repeated.stdout shouldBe ""
+                  repeated.stderr shouldBe ""
+                }
+                rows(userHome.resolve(".adaptive-guidebook/adaptive-guidebook.db")) shouldContainExactly
+                    listOf(StoredProvision("session-bash", "process-rule"))
+              }
+            }
+          }
+        }
+
         scenario("삭제되거나 없는 변경 파일만 받으면 빈 stdout과 DB 미생성을 반환합니다.") {
           withTemporaryInstallation(sourceInstallationDirectory) { installation ->
             withTemporaryProject(installation.temporaryRoot) { cwd ->
@@ -260,7 +308,7 @@ private fun executeHook(
     userHome: Path,
     input: String,
 ): CodexHookProcessResult {
-  val outputDirectory = Files.createTempDirectory(cwd, "process output ")
+  val outputDirectory = Files.createTempDirectory(cwd.parent, "process output ")
   val inputFile = outputDirectory.resolve("hook input.json")
   val stdoutFile = outputDirectory.resolve("child stdout.txt")
   val stderrFile = outputDirectory.resolve("child stderr.txt")

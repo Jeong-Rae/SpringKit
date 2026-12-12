@@ -15,6 +15,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import org.eclipse.jgit.api.Git
 
 class PostToolUseInputAdapterTest :
     FeatureSpec({
@@ -48,7 +49,7 @@ class PostToolUseInputAdapterTest :
                     name = "다른 도구를 읽으면, 나머지 필드를 검증하지 않고 처리하지 않습니다.",
                     input =
                         hookInput(
-                            toolName = JsonPrimitive("Bash"),
+                            toolName = JsonPrimitive("Read"),
                             sessionId = JsonPrimitive(7),
                             cwd = JsonPrimitive("relative"),
                             toolResponse = JsonPrimitive(false),
@@ -57,6 +58,66 @@ class PostToolUseInputAdapterTest :
             ),
         ) { scenario ->
           scenario.input.let { adapter.read(it) } shouldBe null
+        }
+      }
+
+      feature("Bash 실행 이후 변경 파일 검색") {
+        scenario("실패한 Bash 명령에서도 수정, 추가, 미추적 파일을 한 번씩 반환합니다.") {
+          withTemporaryProject { root ->
+            Git.init().setDirectory(root.toFile()).call().use { git ->
+              val modified = createFile(root.resolve("src/Modified.java"))
+              val staged = createFile(root.resolve("src/Staged.java"))
+              val deleted = createFile(root.resolve("src/Deleted.java"))
+              val unchanged = createFile(root.resolve("src/Unchanged.java"))
+              Files.writeString(root.resolve(".gitignore"), "*.bak\n")
+              git.add().addFilepattern(".").call()
+              git.commit().setMessage("baseline").setAuthor("Guidebook", "guidebook@example.com")
+                  .setCommitter("Guidebook", "guidebook@example.com").call()
+
+              Files.writeString(modified, "class Modified {}")
+              Files.writeString(staged, "class Staged {}")
+              git.add().addFilepattern("src/Staged.java").call()
+              Files.writeString(staged, "class Staged { int quantity; }")
+              Files.delete(deleted)
+              val added = createFile(root.resolve("src/Added.java"))
+              git.add().addFilepattern("src/Added.java").call()
+              val untracked = createFile(root.resolve("src/New Order.java"))
+              createFile(root.resolve("src/ignored.bak"))
+
+              val request =
+                  adapter.read(
+                      hookInput(
+                          toolName = JsonPrimitive("Bash"),
+                          cwd = JsonPrimitive(root.toString()),
+                          toolResponse = JsonPrimitive("Exit code: 1"),
+                      )
+                  ).shouldNotBeNull()
+
+              request.sessionId shouldBe SessionId("session-a")
+              request.cwd shouldBe root
+              request.filepaths shouldContainExactly listOf(added, modified, untracked, staged)
+              Files.isRegularFile(unchanged) shouldBe true
+            }
+          }
+        }
+
+        scenario("변경 파일이 없는 Bash 입력은 응답 형식과 관계없이 건너뜁니다.") {
+          withTemporaryProject { root ->
+            Git.init().setDirectory(root.toFile()).call().use { git ->
+              createFile(root.resolve("src/Unchanged.java"))
+              git.add().addFilepattern(".").call()
+              git.commit().setMessage("baseline").setAuthor("Guidebook", "guidebook@example.com")
+                  .setCommitter("Guidebook", "guidebook@example.com").call()
+
+              adapter.read(
+                  hookInput(
+                      toolName = JsonPrimitive("Bash"),
+                      cwd = JsonPrimitive(root.toString()),
+                      toolResponse = JsonNull,
+                  )
+              ) shouldBe null
+            }
+          }
         }
       }
 
