@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\bcatch\s*\(|@(?:[\w.]+\.)?ExceptionHandler\b|(?m:^[ \t]*(?:(?:public|protected|private|static|final)\s+)*[\w.$<>\[\]]+\s+\w*(?:Failure|Exception|Error)\w*\s*\()'
+        pattern: '\b(?:catch|throw|throws|try|finally)\b|ExceptionHandler\b|\b[\w$]*(?:Failure|Exception|Error|Throwable)[\w$]*\b'
 content: content.md

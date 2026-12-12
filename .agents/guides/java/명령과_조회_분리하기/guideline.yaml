@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\bpublic\s+(?:(?:static|final|synchronized)\s+)*+(?!void\b)[\w.$<>?,\[\] \t]+?\s+(?:update|change|increase|decrease|remove|add|set)[A-Z]\w*\s*\(|\b\w+And(?:Get|Return)\w*\s*\(|\breturn\s+(?:(?:\+\+|--)\s*(?:this\.)?\w+|(?:this\.)?\w+\s*(?:\+\+|--))\s*;|\bthis\.(\w+)\s*(?:[+*/%-]?=)(?!=)[^;{}]{1,120};[^{}]{0,200}?\breturn\s+(?:this\.)?\1\s*;'
+        pattern: '\(|\breturn\b|(?:[+*/%&|^-]?=|\+\+|--)'
 content: content.md

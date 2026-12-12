@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\belse\s*\{\s*(?:throw|return)\b|\belse\s+(?:throw|return)\b|\bif\s*\([^{}]{1,200}\)\s*\{[^{}]{0,300}\breturn\b[^{}]{0,150}\}\s*return\b|\bif\s*\([^{}]{1,200}\)\s*\{[^{}]{0,200}\bif\s*\('
+        pattern: '\b(?:if|else|throw|throws|return|switch|case|continue|break|assert|requireNonNull)\b|\?'
 content: content.md

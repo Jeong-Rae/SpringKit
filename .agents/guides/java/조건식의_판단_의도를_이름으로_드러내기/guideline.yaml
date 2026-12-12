@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\bif\s*\([^;{}]{0,200}(?:\b(?:anyMatch|allMatch|noneMatch)\s*\(|\s[+*/%-]\s|\b\w+\s*\([^(){};]{0,100}\)\s*(?:[<>]=?|[!=]=)|(?:[<>]=?|[!=]=)[^;{}]{0,100}(?:&&|\|\|)|(?:&&|\|\|)[^;{}]{0,100}(?:[<>]=?|[!=]=))'
+        pattern: '\b(?:if|else|while|for|switch|assert|boolean|Boolean|anyMatch|allMatch|noneMatch|filter)\b|\?|&&|\|\|'
 content: content.md

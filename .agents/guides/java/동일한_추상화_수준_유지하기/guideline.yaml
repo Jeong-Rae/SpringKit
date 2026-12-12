@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\b(?!(?:if|for|while|switch|catch|synchronized)\b)\w+\s*\([^();{}]{0,100}(?:\s[+*/%-]\s|\?[^;{}]{1,80}:)[^();{}]{0,100}\)|\b\w+\s*\([^;{}]{0,100}\.stream\s*\('
+        pattern: '\(|\b(?:for|while|do|if|switch|try|catch|return)\b|->|[+*/%-]'
 content: content.md

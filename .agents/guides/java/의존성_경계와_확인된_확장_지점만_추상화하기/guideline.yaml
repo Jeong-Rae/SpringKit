@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\b(?:interface|abstract|implements|extends|sealed|permits)\b'
+        pattern: '\b(?:interface|abstract|implements|extends|sealed|permits|class|record|enum)\b|@Override\b'
 content: content.md

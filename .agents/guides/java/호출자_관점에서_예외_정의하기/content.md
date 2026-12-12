@@ -13,11 +13,81 @@
 ## Do Not 예시
 
 ```java
-throw new QuoteException("RETRY");
+class HttpException extends RuntimeException { ... } // Do Not: 통신 기술만 표현하고 호출자의 대응 의미 누락
+
+Quote currentQuote(String symbol) {
+    try {
+        return quoteClient.current(symbol);
+    } catch (SocketTimeoutException exception) {
+        throw new HttpException(exception); // Do Not: 시세 조회를 재시도할 수 있는지 드러나지 않음
+    } catch (InvalidSymbolFormatException exception) {
+        throw new HttpException(exception); // Do Not: 재입력이 필요한 실패도 같은 예외로 전달
+    } catch (QuoteAccessDeniedException exception) {
+        throw new HttpException(exception); // Do Not: 권한 확보가 필요한 실패도 같은 예외로 전달
+    }
+}
+```
+
+```java
+class QuoteException extends RuntimeException { ... }
+
+Quote currentQuote(String symbol) {
+    try {
+        return quoteClient.current(symbol);
+    } catch (SocketTimeoutException exception) {
+        throw new QuoteException("RETRY", exception); // Do Not: 재시도 여부를 문자열 규약으로 전달
+    } catch (InvalidSymbolFormatException exception) {
+        throw new QuoteException("INVALID_SYMBOL", exception);
+    }
+}
+
+try {
+    currentQuote(symbol);
+} catch (QuoteException exception) {
+    handleQuoteFailure(exception);
+    if ("RETRY".equals(exception.getMessage())) { // Do Not: 호출자가 메시지 규약을 해석해야 대응 가능
+        quoteRetryQueue.add(symbol);
+    }
+}
+```
+
+```java
+try {
+    currentQuote(symbol);
+} catch (RetryableQuoteException | InvalidSymbolInputException | QuotePermissionRequiredException exception) { // Do Not: 서로 다른 대응이 필요한 예외를 묶음
+    handleQuoteFailure(exception);
+    quoteRetryQueue.add(symbol); // Do Not: 잘못된 입력과 권한 부족도 그대로 재시도
+}
 ```
 
 ## Do 예시
 
 ```java
-throw new QuoteTemporarilyUnavailableException();
+class RetryableQuoteException extends RuntimeException { ... } // Do: 재시도 가능성을 예외 타입으로 표현
+class InvalidSymbolInputException extends RuntimeException { ... } // Do: 사용자 재입력이 필요한 실패 구분
+class QuotePermissionRequiredException extends RuntimeException { ... } // Do: 조회 권한 확보가 필요한 실패 구분
+
+Quote currentQuote(String symbol) {
+    try {
+        return quoteClient.current(symbol);
+    } catch (SocketTimeoutException exception) {
+        throw new RetryableQuoteException(exception); // Do: 재시도 가능한 실패로 전달
+    } catch (InvalidSymbolFormatException exception) {
+        throw new InvalidSymbolInputException(exception); // Do: 잘못 입력한 종목 코드의 재입력 필요
+    } catch (QuoteAccessDeniedException exception) {
+        throw new QuotePermissionRequiredException(exception); // Do: 권한 확보가 필요한 실패로 전달
+    }
+}
+```
+
+```java
+try {
+    currentQuote(symbol);
+} catch (RetryableQuoteException exception) { // Do: 예외 타입만으로 재시도 가능 판단
+    handleRetryableQuoteFailure(exception);
+} catch (InvalidSymbolInputException exception) { // Do: 사용자 재입력 필요 판단
+    handleInvalidSymbolInputFailure(exception);
+} catch (QuotePermissionRequiredException exception) { // Do: 조회 권한 확보 필요 판단
+    handleQuotePermissionRequiredFailure(exception);
+}
 ```

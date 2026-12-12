@@ -9,12 +9,41 @@
 ## Do Not 예시
 
 ```java
-void submit(Order order, boolean market) {}
+void submitBuyOrder(String symbol, long quantity, boolean market, Long price) {
+    if (market) { // Do Not: 플래그로 주문 방식 선택
+        orderGateway.submit(new MarketBuyOrder(symbol, quantity));
+    } else {
+        long limitPrice = Objects.requireNonNull(price);
+        if (limitPrice <= 0) { ... }
+        orderGateway.submit(new LimitBuyOrder(symbol, quantity, limitPrice));
+    }
+}
+
+submitBuyOrder("005930", 10, true, null);
+submitBuyOrder("005930", 10, false, 70_000L);
 ```
 
 ## Do 예시
 
 ```java
-void submitMarket(Order order) {}
-void submitLimit(Order order) {}
+void submitMarketBuyOrder(String symbol, long quantity) { // Do: 이름으로 주문 방식 구분
+    orderGateway.submit(new MarketBuyOrder(symbol, quantity));
+}
+
+void submitLimitBuyOrder(String symbol, long quantity, long price) {
+    if (price <= 0) { ... } // Do: 지정가 가격 검증을 해당 메서드에 배치
+    orderGateway.submit(new LimitBuyOrder(symbol, quantity, price));
+}
+
+submitMarketBuyOrder("005930", 10);
+submitLimitBuyOrder("005930", 10, 70_000L);
+```
+
+```java
+void recordStatementConsent(boolean consented) {
+    account.recordStatementConsent(consented); // Do: 동작 선택 없이 동의 값 저장
+}
+
+recordStatementConsent(true);
+recordStatementConsent(false);
 ```

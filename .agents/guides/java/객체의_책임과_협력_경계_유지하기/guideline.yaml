@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '@(?:[\w.]+\.)?(?:Getter|Setter|Data)\b|\bpublic\s+(?!(?:static|final)\b)[\w.$<>\[\]]+\s+\w+\s*(?:=|;)|\.\s*\w+\s*\([^();{}]{0,100}\)\s*\.\s*\w+\s*\(|\bif\s*\([^;{}]{0,100}\b\w+\.\w+\([^(){};]{0,80}\)\s*(?:[<>]=?|[!=]=)'
+        pattern: '\.|\b(?:class|record|interface|enum|this|new)\b|@(?:[\w.]+\.)?(?:Getter|Setter|Data|Value)\b'
 content: content.md

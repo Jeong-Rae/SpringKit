@@ -13,12 +13,68 @@
 ## Do Not 예시
 
 ```java
-public int increasePoint(int amount) { this.point += amount; return this.point; }
+class TradingAccount {
+    private long orderableAmount;
+
+    long reserveAndGetOrderableAmount(long amount) { // Do Not: 예약과 조회를 하나의 공개 동작에 결합
+        orderableAmount -= amount;
+        return orderableAmount;
+    }
+}
+
+var remainingAmount = account.reserveAndGetOrderableAmount(300_000); // Do Not: 주문 가능 금액 조회가 예약과 결합
+```
+
+```java
+class BuyOrder {
+    private long unfilledQuantity;
+    private long cancelledQuantity;
+
+    long cancelledQuantity() { // Do Not: 조회 메서드에 주문 취소를 숨김
+        cancelledQuantity += unfilledQuantity;
+        unfilledQuantity = 0;
+        return cancelledQuantity;
+    }
+}
+
+var cancelledQuantity = order.cancelledQuantity(); // Do Not: 취소 수량 조회가 미체결 주문을 취소
 ```
 
 ## Do 예시
 
 ```java
-public void increasePoint(int amount) { this.point += amount; }
-public int point() { return point; }
+class TradingAccount {
+    private long orderableAmount;
+
+    void reserveForBuyOrder(long amount) { // Do: 매수 주문 금액 예약을 이름에 표현
+        orderableAmount -= amount;
+    }
+
+    long orderableAmount() {
+        return orderableAmount; // Do: 상태 변경 없이 주문 가능 금액 조회
+    }
+}
+
+account.reserveForBuyOrder(300_000); // Do: 매수 주문 금액 예약을 명시적으로 요청
+var remainingAmount = account.orderableAmount(); // Do: 추가 예약 없이 남은 주문 가능 금액 조회
+```
+
+```java
+class BuyOrder {
+    private long unfilledQuantity;
+    private long cancelledQuantity;
+
+    void cancelUnfilled() { // Do: 미체결 주문 취소를 별도 명령으로 분리
+        cancelledQuantity += unfilledQuantity;
+        unfilledQuantity = 0;
+    }
+
+    long cancelledQuantity() {
+        return cancelledQuantity; // Do: 상태 변경 없이 취소 수량 조회
+    }
+}
+
+var beforeCancellation = order.cancelledQuantity(); // Do: 취소 전 조회가 미체결 주문을 유지
+order.cancelUnfilled(); // Do: 미체결 주문 취소를 명시적으로 요청
+var afterCancellation = order.cancelledQuantity(); // Do: 취소 후 조회도 추가 상태 변경 없음
 ```

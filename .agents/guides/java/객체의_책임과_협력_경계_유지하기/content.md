@@ -18,15 +18,53 @@ TDA(Tell Don't Ask)는 객체의 데이터를 꺼내 외부에서 판단하고 �
 
 ### Do Not 예시
 
+```java
+class SecuritiesAccount {
+    private long availableOrderAmount;
+    long availableOrderAmount() { return availableOrderAmount; }
+    void reserveForBuyOrder(long amount) { availableOrderAmount -= amount; }
+}
 
+if (orderAmount <= 0) { ... } // Do Not: 주문 금액 검증을 호출자가 수행
+if (orderAmount > account.availableOrderAmount()) { ... } // Do Not: 계좌의 데이터를 꺼내 예약 가능 여부 판단
+account.reserveForBuyOrder(orderAmount); // Do Not: 계좌의 규칙 준수가 호출자의 사전 검증에 의존
+```
 
+```java
+class SecuritiesAccount {
+    private long availableOrderAmount;
 
+    void showOrderableAmount(OrderScreen screen) { // Do Not: 조회를 피하려고 화면 표시 책임까지 계좌에 배치
+        screen.showOrderableAmount(availableOrderAmount);
+    }
+}
+
+account.showOrderableAmount(screen);
+```
 
 ### Do 예시
 
+```java
+class SecuritiesAccount {
+    private long availableOrderAmount;
 
+    void reserveForBuyOrder(long amount) {
+        if (amount <= 0) { ... } // Do: 계좌가 예약할 주문 금액 검증
+        if (amount > availableOrderAmount) { ... } // Do: 데이터를 보유한 계좌가 예약 가능 여부 판단
+        availableOrderAmount -= amount; // Do: 계좌가 검증한 금액 예약
+    }
 
+    long orderableAmount() {
+        return availableOrderAmount; // Do: 화면 표시에 필요한 정보는 조회로 제공
+    }
+}
 
+account.reserveForBuyOrder(orderAmount); // Do: 호출자는 계좌에 예약 요청
+```
+
+```java
+screen.showOrderableAmount(account.orderableAmount()); // Do: 계좌의 정보를 조회하고 화면 표시는 화면 객체가 담당
+```
 
 ## Law of Demeter
 
@@ -44,22 +82,58 @@ TDA(Tell Don't Ask)는 객체의 데이터를 꺼내 외부에서 판단하고 �
 
 ### Do Not 예시
 
+```java
+var canReserve = account.cashBalance().canReserve(orderAmount); // Do Not: 계좌의 내부 객체를 꺼내 직접 협력
+```
 
+```java
+var cashBalance = account.cashBalance(); // Do Not: 지역 변수로 나누어도 내부 구조에 의존
+var canReserve = cashBalance.canReserve(orderAmount); // Do Not: 꺼낸 내부 객체와 직접 협력
+```
 
-
-
-
+```java
+void reserve(TradingSession session, long amount) {
+    session.account().reserveForBuyOrder(amount); // Do Not: 세션에서 내부 계좌를 찾아 주문 금액 예약
+    var event = new BuyOrderReserved(amount);
+    auditLog.record(event.description());
+}
+```
 
 ### Do 예시
 
-## Do Not 예시
-
 ```java
-if (account.balance().amount() >= amount) { account.reserve(amount); }
+class SecuritiesAccount {
+    private CashBalance cashBalance;
+
+    boolean canReserveForBuyOrder(long amount) {
+        return cashBalance.canReserve(amount); // Do: 직접 보유한 객체에 예약 가능 여부 판단 위임
+    }
+}
+
+class CashBalance {
+    private long availableOrderAmount;
+
+    boolean canReserve(long amount) {
+        return amount > 0 && amount <= availableOrderAmount;
+    }
+}
+
+var canReserve = account.canReserveForBuyOrder(orderAmount); // Do: 내부 구조를 탐색하지 않고 계좌에 판단 결과 조회
 ```
 
-## Do 예시
-
 ```java
-account.reserveForBuyOrder(amount);
+class BuyOrderService {
+    private OrderAuditLog auditLog;
+
+    void reserve(SecuritiesAccount account, long amount) {
+        account.reserveForBuyOrder(amount); // Do: 전달받은 객체에 필요한 행동 요청
+        var event = new BuyOrderReserved(amount);
+        var description = event.description(); // Do: 직접 생성한 객체와 협력
+        record(description); // Do: 자신의 메서드 호출
+    }
+
+    private void record(String description) {
+        auditLog.record(description); // Do: 직접 보유한 객체에 기록 요청
+    }
+}
 ```

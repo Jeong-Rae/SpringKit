@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\bclass\s+\w+[^;{}]{0,160}\bextends\s+[\w.$]*Exception\b|\bthrow\s+new\s+[\w.$]*Exception\s*\(|\bcatch\s*\(\s*(?:[\w.]+\.)?(?:Exception|RuntimeException|Throwable)\b|\bcatch\s*\([^(){}]{0,160}\|[^(){}]{1,160}\)|\bif\s*\([^;{}]{0,180}\bget(?:Message|Cause)\s*\('
+        pattern: '\b(?:throw|throws|catch|try|Exception|Throwable|Error|getMessage|getCause)\b|\b[\w$]*(?:Exception|Error|Throwable)\b'
 content: content.md

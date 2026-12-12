@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\b\w+And[A-Z]\w*\s*\(|\b(?:for|while)\s*\([^{}]{1,200}\)\s*\{[^{}]{0,300}\bif\s*\(|\b(?:for|while)\s*\([^{}]{1,200}\)\s*\{[^{}]{0,500}\}\s*(?:for|while)\s*\('
+        pattern: '\(|\b(?:for|while|do|if|switch|try|catch|return)\b|->'
 content: content.md

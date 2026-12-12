@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\bthrows\s+[\w.$]+|\b(?:extends|throw\s+new)\s+(?:[\w.]+\.)?(?:Exception|IOException|SQLException|InterruptedException|ClassNotFoundException|ReflectiveOperationException|ParseException)\b'
+        pattern: '\b(?:throws|throw|catch|try|Exception|Throwable|Error)\b|\b[\w$]*(?:Exception|Error|Throwable)\b|@(?:[\w.]+\.)?SneakyThrows\b'
 content: content.md

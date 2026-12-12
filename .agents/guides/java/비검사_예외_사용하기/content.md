@@ -13,11 +13,28 @@
 ## Do Not 예시
 
 ```java
-void load() throws IOException {}
+class CommissionUnavailableException extends Exception { ... } // Do Not: checked 예외 계층 사용
+```
+
+```java
+Commission loadCommission(TradeId tradeId) throws IOException {
+    return commissionFile.read(tradeId); // Do Not: 외부 라이브러리의 IOException을 그대로 전파
+}
 ```
 
 ## Do 예시
 
 ```java
-class LoadException extends RuntimeException {}
+class CommissionUnavailableException extends RuntimeException { ... } // Do: unchecked 예외 계층 사용
+```
+
+```java
+Commission loadCommission(TradeId tradeId) {
+    try {
+        return commissionFile.read(tradeId);
+    } catch (IOException exception) {
+        logger.warn("수수료 조회 실패: 거래 {}", tradeId, exception);
+        throw new CommissionUnavailableException(exception); // Do: 자체 unchecked 예외로 변환
+    }
+}
 ```

@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\b(?:class|record|enum)\s+(?<owner>[A-Z]\w*)[^;{]{0,200}\{[\s\S]{0,1200}?\b(?:(?i:\k<owner>)[A-Z]\w*|[a-z]\w*?(?i:\k<owner>))\s*(?:\(|[;=])|\brecord\s+(?<rec>[A-Z]\w*)\s*\([^{}]{0,200}\b(?i:\k<rec>)[A-Z]\w*\b|\bpackage\s+(?:\w+\.)*(?<pkg>\w+)\s*;[\s\S]{0,1500}?\b(?:class|record|interface|enum)\s+(?i:\k<pkg>)[A-Z]\w*'
+        pattern: '\b(?:package|class|record|enum|interface|void|var)\b|\('
 content: content.md

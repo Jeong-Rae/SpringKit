@@ -11,11 +11,57 @@
 ## Do Not 예시
 
 ```java
-class Account { long accountBalance; void closeAccount() {} }
+package commission;
+
+class CommissionRate { ... } // Do Not: 패키지의 수수료 맥락 반복
+class CommissionPolicy { ... } // Do Not: 패키지의 수수료 맥락 반복
+```
+
+```java
+record Order(
+    int orderQuantity, // Do Not: Order의 주문 맥락 반복
+    long orderPrice // Do Not: Order의 주문 맥락 반복
+) {}
+
+order.orderQuantity();
+order.orderPrice();
+```
+
+```java
+class Account {
+    long accountBalance() { ... } // Do Not: Account의 계좌 맥락 반복
+    void closeAccount() { ... }
+}
+
+account.accountBalance();
+account.closeAccount();
 ```
 
 ## Do 예시
 
 ```java
-class Account { long balance; void close() {} }
+package commission;
+
+class Rate { ... } // Do: 패키지에 있는 수수료 표현 생략
+class Policy { ... }
+```
+
+```java
+record Order(
+    int quantity, // Do: Order에 있는 주문 표현 생략
+    long price
+) {}
+
+order.quantity(); // Do: order로 주문 수량의 의미 전달
+order.price();
+```
+
+```java
+class Account {
+    long balance() { ... } // Do: Account에 있는 계좌 표현 생략
+    void close() { ... }
+}
+
+account.balance(); // Do: account로 계좌 잔액의 의미 전달
+account.close();
 ```

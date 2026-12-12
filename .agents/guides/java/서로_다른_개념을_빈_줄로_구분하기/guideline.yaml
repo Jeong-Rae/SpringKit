@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '(?m)^[ \t]*\}[ \t]*\r?\n[ \t]*(?!(?:else|catch|finally)\b)(?:return\b|throw\b|\w+(?:\.\w+)*\s*\()|^[ \t]*(?:var|[\w.$<>\[\]]+)\s+\w+\s*=[^;{}\r\n]{1,180};[ \t]*\r?\n[ \t]*\r?\n[ \t]*(?:var|[\w.$<>\[\]]+)\s+\w+\s*='
+        pattern: '[;{}]|\('
 content: content.md

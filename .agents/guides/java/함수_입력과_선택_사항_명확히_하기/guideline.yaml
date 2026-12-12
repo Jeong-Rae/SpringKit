@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\b\w+\s*\([^(){};]{1,80},[^(){};]{1,80},[^(){};]{1,80},[^(){};]{1,80}\)|[(,]\s*null\s*[,)]|\b(?:String|int|long|double|float|short|byte|char|boolean|Integer|Long|Double|Float|Short|Byte|Character|Boolean)\s+\w+\s*,\s*(?:String|int|long|double|float|short|byte|char|boolean|Integer|Long|Double|Float|Short|Byte|Character|Boolean)\s+\w+\s*,\s*(?:String|int|long|double|float|short|byte|char|boolean|Integer|Long|Double|Float|Short|Byte|Character|Boolean)\s+\w+\s*[,)]|\b(?<receiver>\w+)\.\w+\s*\([^(){};]{0,60}\)\s*,\s*\k<receiver>\.\w+\s*\('
+        pattern: '\(|\b(?:new|null|record)\b'
 content: content.md

@@ -9,18 +9,24 @@
 ## Do Not 예시
 
 ```java
-if (valid) {
-    prepare();
+void chargeCommission(Trade trade) {
+    var commission = calculateCommission(trade);
+
+    var charge = new CommissionCharge(trade.id(), commission); // Do Not: 같은 단계에 불필요한 빈 행
+    account.chargeCommission(charge); // Do Not: 부과 단계 앞에 빈 행 누락
+    eventPublisher.publish(new CommissionCharged(charge)); // Do Not: 발행 단계 앞에 빈 행 누락
 }
-submit();
 ```
 
 ## Do 예시
 
 ```java
-if (valid) {
-    prepare();
-}
+void chargeCommission(Trade trade) {
+    var commission = calculateCommission(trade);
+    var charge = new CommissionCharge(trade.id(), commission); // Do: 같은 단계는 붙여 배치
 
-submit();
+    account.chargeCommission(charge); // Do: 부과 단계를 빈 행으로 구분
+
+    eventPublisher.publish(new CommissionCharged(charge)); // Do: 발행 단계를 빈 행으로 구분
+}
 ```

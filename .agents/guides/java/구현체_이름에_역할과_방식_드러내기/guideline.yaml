@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\b(?:class|record|enum)\s+\w+[^;{}]{0,200}\b(?:implements|extends)\b|\bclass\s+\w+Impl\b|\binterface\s+I[A-Z]\w*\b'
+        pattern: '\b(?:interface|implements|extends|class|record|enum)\b|\b(?:I[A-Z]\w*|\w+Impl)\b'
 content: content.md

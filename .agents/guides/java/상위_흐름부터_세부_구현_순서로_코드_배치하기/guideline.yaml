@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '(?m)^[ \t]*private\s+(?:(?:static|final|synchronized)\s+)*[\w.$<>?,\[\] \t]+?\s+\w+\s*\([^;{}]{0,200}\)\s*(?:throws[^;{}]{1,120})?\{[\s\S]{0,4000}?^[ \t]*public\s+(?:(?:static|final|synchronized)\s+)*[\w.$<>?,\[\] \t]+?\s+\w+\s*\('
+        pattern: '\(|\b(?:class|record|interface|enum)\b'
 content: content.md

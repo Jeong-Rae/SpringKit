@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '@(?:[\w.]+\.)?Nullable\b|\bOptional\s*<[^;{}\r\n]{1,100}>\s+\w+\s*\(|\bOptional(?:Int|Long|Double)\s+\w+\s*\(|\breturn\s*(?:null|-1|"")\s*;|\bOptional(?:Int|Long|Double)?\.empty\s*\(|\borElse\s*\(\s*(?:null|-1|"")\s*\)|\.\s*isPresent\s*\('
+        pattern: '\b(?:null|Optional(?:Int|Long|Double)?|Nullable|CheckForNull|return)\b|\b(?:orElse(?:Get|Throw)?|isPresent|isEmpty)\s*\('
 content: content.md

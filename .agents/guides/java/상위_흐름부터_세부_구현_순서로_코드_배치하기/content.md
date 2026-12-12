@@ -13,13 +13,45 @@
 ## Do Not 예시
 
 ```java
-private void calculate() {}
-public void submit() {}
+void chargeCommission(Trade trade) {
+    var amount = calculateCommission(trade);
+    debitCommission(trade, amount);
+    publishCommissionCharged(trade, amount);
+}
+
+private long calculateCommission(Trade trade) {
+    var rate = commissionRate(trade);
+    return commissionAmount(trade, rate);
+}
+
+private double commissionRate(Trade trade) { ... } // Do Not: 같은 수준의 메서드보다 세부 계산을 먼저 배치
+private long commissionAmount(Trade trade, double rate) { ... }
+
+void updateWatchlist() { ... } // Do Not: 수수료 처리 사이에 관계없는 코드 배치
+
+private void debitCommission(Trade trade, long amount) { ... }
+private void publishCommissionCharged(Trade trade, long amount) { ... }
 ```
 
 ## Do 예시
 
 ```java
-public void submit() { calculate(); }
-private void calculate() {}
+void chargeCommission(Trade trade) {
+    var amount = calculateCommission(trade);
+    debitCommission(trade, amount);
+    publishCommissionCharged(trade, amount);
+}
+
+private long calculateCommission(Trade trade) {
+    var rate = commissionRate(trade);
+    return commissionAmount(trade, rate);
+}
+
+private void debitCommission(Trade trade, long amount) { ... } // Do: 계산과 같은 수준의 부과 단계 배치
+private void publishCommissionCharged(Trade trade, long amount) { ... } // Do: 같은 수준의 발행 단계까지 배치
+
+private double commissionRate(Trade trade) { ... } // Do: 더 낮은 수준의 계산을 아래에 배치
+private long commissionAmount(Trade trade, double rate) { ... }
+
+void updateWatchlist() { ... } // Do: 관계없는 코드는 수수료 처리 밖에 배치
 ```

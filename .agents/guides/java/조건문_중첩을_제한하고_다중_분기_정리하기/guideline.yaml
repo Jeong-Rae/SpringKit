@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\bif\s*\([^{}]{1,200}\)\s*\{[^{}]{0,200}\bif\s*\([^{}]{1,200}\)\s*\{[^{}]{0,200}\bif\s*\(|\belse\s+if\s*\([^{}]{1,200}\)\s*\{[^{}]{0,500}\}\s*else\b|\?[^;{}\r\n]{1,120}\?[^;{}\r\n]{1,120}:'
+        pattern: '\b(?:if|else|switch|case|default)\b|\?'
 content: content.md

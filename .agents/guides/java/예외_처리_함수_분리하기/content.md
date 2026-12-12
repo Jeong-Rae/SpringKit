@@ -15,11 +15,54 @@
 ## Do Not 예시
 
 ```java
-catch (IOException e) { retry(); save(); }
+void reportCommissionCalculationFailure(Trade trade, CommissionCalculationException exception) { // Do Not: 예외 처리 메서드에 handle 접두사 누락
+    commissionRepository.updateStatus(trade.id(), CommissionStatus.CALCULATION_FAILED);
+    logger.warn("수수료 계산 실패: 거래 {}", trade.id(), exception);
+}
+
+reportCommissionCalculationFailure(trade, exception);
+```
+
+```java
+void handleCommissionCalculationFailure(Trade trade, CommissionCalculationException exception) {
+    commissionRepository.updateStatus(trade.id(), CommissionStatus.CALCULATION_FAILED);
+    logger.warn("수수료 계산 실패: 거래 {}", trade.id(), exception);
+    trade.confirmCommission(); // Do Not: 실패 처리 중 정상 업무 진행
+}
+```
+
+```java
+void handleCommissionFailure(Trade trade, Exception exception) {
+    switch (exception) { // Do Not: 계산 실패와 정산 실패를 하나의 메서드에서 처리
+        case CommissionCalculationException e -> { ... }
+        case CommissionSettlementException e -> { ... }
+        default -> throw exception;
+    }
+}
+
+handleCommissionFailure(trade, exception); // Do Not: 호출 이름에서 처리할 실패를 구분할 수 없음
 ```
 
 ## Do 예시
 
 ```java
-catch (IOException e) { handleReadFailure(e); }
+void handleCommissionCalculationFailure(Trade trade, CommissionCalculationException exception) { // Do: handle 접두사와 계산 실패 대상 표현
+    commissionRepository.updateStatus(trade.id(), CommissionStatus.CALCULATION_FAILED);
+    logger.warn("수수료 계산 실패: 거래 {}", trade.id(), exception); // Do: 실패 기록
+}
+
+void handleCommissionSettlementFailure(Trade trade, CommissionSettlementException exception) { // Do: 정산 실패와 계산 실패를 분리
+    commissionRepository.updateStatus(trade.id(), CommissionStatus.SETTLEMENT_FAILED);
+    logger.warn("수수료 정산 실패: 거래 {}", trade.id(), exception);
+}
+```
+
+```java
+try {
+    calculateAndSettleCommission(trade); // Do: 정상 업무는 예외 처리 메서드 밖에서 수행
+} catch (CommissionCalculationException exception) {
+    handleCommissionCalculationFailure(trade, exception); // Do: 계산 실패에 해당하는 메서드 호출
+} catch (CommissionSettlementException exception) {
+    handleCommissionSettlementFailure(trade, exception); // Do: 정산 실패에 해당하는 메서드 호출
+}
 ```

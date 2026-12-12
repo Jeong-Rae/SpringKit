@@ -11,11 +11,31 @@
 ## Do Not 예시
 
 ```java
-public void process(Order order) {}
+// 예시 기획/설계: 미체결 매수 주문 취소, 청약 증거금 환불
+buyOrder.process(); // Do Not: 주문 취소라는 업무 동작이 드러나지 않음
+subscription.cancel(); // Do Not: 증거금 환불을 청약 취소로 임의 해석
+
+void hold(TradingAccount account, BuyOrder order) { // Do Not: 금액 예약의 업무 목적 누락
+    account.reserveBuyingPower(order.unfilledAmount());
+}
+
+// 예시 기획/설계: 청약 증거금에서 배정 대금을 제외한 금액 환불
+Money calculate(StockSubscription subscription) { // Do Not: 환불액 산정 의미 누락
+    return subscription.depositAmount().subtract(subscription.allocatedPurchaseAmount());
+}
 ```
 
 ## Do 예시
 
 ```java
-public void cancelOrder(Order order) {}
+buyOrder.cancel(); // Do: 기획·설계에서 정한 주문 취소 동작 표현
+subscription.refund(); // Do: 청약 취소와 구분하여 증거금 환불 동작 표현
+
+void reserveBuyingPowerForUnfilledBuyOrder(TradingAccount account, BuyOrder order) { // Do: 미체결 매수 대금의 예약 목적 표현
+    account.reserveBuyingPower(order.unfilledAmount());
+}
+
+Money calculateUnallocatedDepositRefund(StockSubscription subscription) { // Do: 미배정 증거금 환불액 산정 의미 표현
+    return subscription.depositAmount().subtract(subscription.allocatedPurchaseAmount());
+}
 ```

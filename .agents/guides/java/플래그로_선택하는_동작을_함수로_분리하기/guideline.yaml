@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '\b(?:boolean|Boolean)\s+\w+\s*[,)]|[(,]\s*(?:true|false)\s*[,)]'
+        pattern: '\b(?:boolean|Boolean|true|false|TRUE|FALSE)\b'
 content: content.md

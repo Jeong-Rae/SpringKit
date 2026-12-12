@@ -9,5 +9,5 @@ when:
 match:
   any:
     - regex:
-        pattern: '(?m)^[ \t]*(?:(?:public|protected|private|static|final|abstract|synchronized|default)\s+)*(?!(?:return|throw|new)\b)[\w.$]+(?:<[^;{}()\r\n]{1,100}>)?(?:\[\])?\s+(?:process|handle|execute|calculate|convert|validate|doSomething|doWork|perform)\s*\('
+        pattern: '\b(?:package|class|interface|record|enum|var|void)\b|\('
 content: content.md

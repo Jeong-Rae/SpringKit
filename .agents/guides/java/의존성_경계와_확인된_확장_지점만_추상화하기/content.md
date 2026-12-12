@@ -13,12 +13,56 @@
 ## Do Not 예시
 
 ```java
-interface StockOrderNumberGenerator {} // 아직 확장 요구가 없는 구현 내부 구성 요소
+interface StockOrderNumberGenerator { // Do Not: 예정되지 않은 단일 구현의 확장 지점
+    StockOrderNumber generate();
+}
+
+class UuidStockOrderNumberGenerator implements StockOrderNumberGenerator { ... }
+```
+
+```java
+class JpaStockOrderRepository extends QuerydslRepositorySupport
+        implements StockOrderRepository { // Do Not: 조회 기술 재사용을 상속 계층에 결합
+    ...
+}
 ```
 
 ## Do 예시
 
 ```java
-interface OrderRepository {} // 도메인과 저장 기술 사이의 의존성 경계
-class JpaOrderRepository implements OrderRepository {}
+class StockOrderNumberGenerator { // Do: 현재 요구되는 단일 구현
+    StockOrderNumber generate() { ... }
+}
+```
+
+```java
+interface CommissionPolicy { // Do: 기획에서 확인된 정책 확장
+    Money calculate(StockOrder order);
+}
+
+class DomesticStockCommissionPolicy implements CommissionPolicy { ... } // Do: 국내주식 수수료 정책
+class OverseasStockCommissionPolicy implements CommissionPolicy { ... } // Do: 해외주식 수수료 정책
+```
+
+```java
+interface StockOrderRepository { // Do: 애플리케이션과 영속성 기술의 의존성 경계
+    StockOrder save(StockOrder order);
+    List<StockOrder> openOrders(AccountId accountId);
+}
+
+interface SpringDataJpaStockOrderRepository
+        extends JpaRepository<StockOrderJpaEntity, Long> { ... }
+
+class QuerydslStockOrderQuery {
+    private final JPAQueryFactory queryFactory;
+    List<StockOrderJpaEntity> openOrders(AccountId accountId) { ... }
+}
+
+class JpaStockOrderRepository implements StockOrderRepository {
+    private final SpringDataJpaStockOrderRepository repository;
+    private final QuerydslStockOrderQuery orderQuery; // Do: 인프라 기능 조합으로 경계 계약 구현
+
+    public StockOrder save(StockOrder order) { ... }
+    public List<StockOrder> openOrders(AccountId accountId) { ... }
+}
 ```

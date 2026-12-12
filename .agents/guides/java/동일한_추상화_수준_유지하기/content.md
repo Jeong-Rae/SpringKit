@@ -13,11 +13,76 @@
 ## Do Not 예시
 
 ```java
-account.reserve(price * quantity);
+void placeBuyOrder(BuyOrder order) {
+    validateOrder(order);
+    account.reserve(order.price() * order.quantity()); // Do Not: 주문 흐름에 금액 계산의 세부 구현 혼합
+    submitOrder(order);
+}
+```
+
+```java
+void openSecuritiesAccount(Application application) {
+    verifyIdentity(application);
+    checkMinimumAge(application); // Do Not: 가입 자격의 세부 조건과 계좌 개설 단계를 나란히 배치
+    checkResidence(application);
+    createAccount(application);
+}
+```
+
+```java
+void sendTradeStatement(List<Trade> trades) {
+    try {
+        sendTradeStatementInternal(trades); // Do Not: 수준을 맞추려고 명세서 작성과 발송 흐름 전체를 숨김
+    } catch (DeliveryException exception) {
+        reportDeliveryFailure(exception);
+    }
+}
 ```
 
 ## Do 예시
 
 ```java
-reserveOrderAmount(order);
+void placeBuyOrder(BuyOrder order) {
+    validateOrder(order);
+    reserveOrderAmount(order); // Do: 검증과 제출에 나란히 놓이는 금액 예약 작업
+    submitOrder(order);
+}
+
+private void reserveOrderAmount(BuyOrder order) {
+    account.reserve(order.price() * order.quantity()); // Do: 금액 예약을 담당하는 곳에서 계산 방법 구현
+}
+```
+
+```java
+void openSecuritiesAccount(Application application) {
+    verifyIdentity(application);
+    verifyEligibility(application); // Do: 본인 확인과 계좌 생성에 나란히 놓이는 가입 자격 확인
+    createAccount(application);
+}
+
+private void verifyEligibility(Application application) {
+    checkMinimumAge(application); // Do: 가입 자격 확인 아래의 세부 조건
+    checkResidence(application);
+}
+```
+
+```java
+void sendTradeStatement(List<Trade> trades) {
+    try {
+        var statement = createTradeStatement(trades); // Do: 명세서 작성과 발송 흐름 유지
+        sendStatement(statement);
+    } catch (DeliveryException exception) {
+        reportDeliveryFailure(exception); // Do: 오류 보고의 세부 구현만 분리
+    }
+}
+```
+
+```java
+long totalOrderAmount(List<BuyOrder> orders) {
+    long total = 0;
+    for (var order : orders) {
+        total += order.price() * order.quantity(); // Do: 합계 계산 수준에서 순회와 연산을 함께 사용
+    }
+    return total;
+}
 ```
