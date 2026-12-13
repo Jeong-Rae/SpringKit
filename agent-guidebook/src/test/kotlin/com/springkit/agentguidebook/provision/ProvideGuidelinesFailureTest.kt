@@ -96,8 +96,8 @@ private class FailureProvisionStore(
     pending = null
   }
 
-  fun requireInactive() {
-    check(pending == null) { "Guideline 검색은 UnitOfWork transaction 밖에서 수행해야 합니다." }
+  fun requireActive() {
+    check(pending != null) { "Guideline 검색은 활성 UnitOfWork 안에서 수행해야 합니다." }
   }
 
   fun activeProvisions(): MutableList<Provision> =
@@ -128,6 +128,8 @@ private class FailureProvisionUnitOfWork(
 private class FailureRepository(
     private val store: FailureProvisionStore,
 ) : Repository {
+  override fun recordIfNew(sessionId: SessionId, source: SourceFile): Boolean = true
+
   override fun provisions(sessionId: SessionId): List<Provision> {
     throw store.readFailure()
   }
@@ -140,7 +142,7 @@ private class FailureRepository(
 }
 
 private fun fixture(persistence: MemoryProvisionPersistence): ProvideGuidelinesFixture {
-  val reader = FailureInputReader(persistence.store::requireInactive)
+  val reader = FailureInputReader(persistence.store::requireActive)
   val useCase =
       ProvideGuidelinesUseCase(
           guidelineSearchService = SearchGuidelinesUseCase(reader),
