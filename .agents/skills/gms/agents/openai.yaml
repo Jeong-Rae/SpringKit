@@ -1,0 +1,4 @@
+interface:
+  display_name: "GMS"
+  short_description: "목표 지향적 최소 명세 작성 및 평가"
+  default_prompt: "$gms 기준으로 작업 개요를 작성하거나 검토해 주세요."
