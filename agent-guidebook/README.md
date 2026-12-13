@@ -24,6 +24,8 @@ codex
 
 프로젝트별 지침은 `.agents/guides` 아래 지침별 디렉터리에 `guideline.yaml`과 `content.md`를 함께 둡니다. Hook은 프로젝트 Git `origin`과 지침 범위가 일치할 때 관련 지침을 제공합니다.
 
+같은 세션에서 `apply_patch`와 `Bash`는 검증 이력을 공유합니다. 절대 경로와 내용의 SHA-256이 이전에 검증한 파일과 같으면 지침 검색을 건너뜁니다. 검색에 실패한 파일은 다음 호출에서 다시 검증합니다.
+
 같은 Session에는 각 지침을 한 번만 제공합니다. 제공 이력은 `~/.adaptive-guidebook/adaptive-guidebook.db`에 기록합니다.
 
 ## 언어별 지침

@@ -33,7 +33,7 @@ class SqliteConfig(
 
   /** UnitOfWork가 transaction을 연 뒤 호출해야 합니다. */
   internal fun initializeSchema() {
-    SchemaUtils.create(ProvisionTable)
+    SchemaUtils.create(ProvisionTable, ReviewedSourceTable)
   }
 
   private fun prepareDatabasePath(): Path {

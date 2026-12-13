@@ -182,7 +182,31 @@ class GuidelineProvisionIntegrationTest :
           }
         }
 
-        scenario("무시 확장자 파일만 요청하면 빈 결과를 반환하고 DB 파일을 만들지 않습니다.") {
+        scenario("같은 내용은 검색을 건너뛰고 수정본은 검색 실패 후 다시 시도합니다.") {
+          withProvisionProject { project ->
+            val guidelinePath = "rules/guideline.yaml"
+            val databasePath = project.cwd.resolve("history.sqlite")
+            val useCase = provideGuidelinesUseCase(project.cwd, databasePath)
+            val request = request(project, "session-a")
+
+            useCase.execute(request) shouldBe emptyList()
+            writeRawGuideline(project.cwd, guidelinePath, "id: [\n")
+            useCase.execute(request) shouldBe emptyList()
+
+            Files.writeString(project.sourceFile, "class OrderRepository")
+            shouldThrow<GuidelineLoadException> { useCase.execute(request) }
+
+            writeGuideline(
+                project.cwd,
+                guidelinePath,
+                id = "repository-rule",
+                pattern = "OrderRepository",
+            )
+            useCase.execute(request).map { it.id.value } shouldBe listOf("repository-rule")
+          }
+        }
+
+        scenario("무시 확장자 파일만 요청하면 빈 결과를 반환하고 제공 이력을 남기지 않습니다.") {
           withProvisionProject { project ->
             writeGuideline(
                 project.cwd,
@@ -202,8 +226,7 @@ class GuidelineProvisionIntegrationTest :
             val result = useCase.execute(ignoredSourceRequest)
 
             result shouldBe emptyList()
-            Files.exists(databasePath) shouldBe false
-            Files.exists(databasePath.parent) shouldBe false
+            rows(databasePath, "session-a") shouldBe emptyList()
           }
         }
       }
@@ -745,7 +768,11 @@ private fun writeGuideline(
 ) {
   val guidelinePath =
       writeSource(cwd, ".agents/guides/$relativePath", guidelineYaml(id = id, pattern = pattern))
-  Files.writeString(guidelinePath.resolveSibling("content.md"), content.trimEnd('\n') + "\n", StandardCharsets.UTF_8)
+  Files.writeString(
+      guidelinePath.resolveSibling("content.md"),
+      content.trimEnd('\n') + "\n",
+      StandardCharsets.UTF_8,
+  )
 }
 
 private fun writeRawGuideline(cwd: Path, relativePath: String, content: String) {

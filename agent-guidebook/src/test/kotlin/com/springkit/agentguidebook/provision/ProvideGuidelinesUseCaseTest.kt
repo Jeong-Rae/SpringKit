@@ -104,14 +104,12 @@ class ProvideGuidelinesUseCaseTest :
       }
 
       feature("검색과 저장 경계의 실패") {
-        scenario("검색 결과가 비어 있으면 UnitOfWork와 저장소에 접근하지 않습니다.") {
+        scenario("검색할 소스가 없으면 제공 이력을 유지합니다.") {
           val initialHistory = listOf(provision("session-a", "older-rule"))
           val fixture =
               fixture(
                   initialHistory = initialHistory,
                   sources = emptyList(),
-                  unitOfWork = UnexpectedProvisionUnitOfWork,
-                  provisionRepository = UnexpectedRepository,
               )
 
           val result = fixture.useCase.execute(request("session-a"))
@@ -128,8 +126,6 @@ class ProvideGuidelinesUseCaseTest :
               fixture(
                   initialHistory = initialHistory,
                   searchFailure = failure,
-                  unitOfWork = UnexpectedProvisionUnitOfWork,
-                  provisionRepository = UnexpectedRepository,
               )
           val before = provisionValues(fixture.store.allProvisions())
 
@@ -175,8 +171,8 @@ class ProvideGuidelinesUseCaseTest :
           provisionValues(fixture.store.allProvisions()) shouldBe before
         }
 
-        scenario("검색은 UnitOfWork 밖에서 실행하고 이력 조회와 기록은 안에서 실행합니다.") {
-          val fixture = fixture(requireSearchOutsideUnitOfWork = true)
+        scenario("검색과 이력 기록은 같은 UnitOfWork에서 실행합니다.") {
+          val fixture = fixture(requireSearchInsideUnitOfWork = true)
 
           val result = fixture.useCase.execute(request("session-a"))
 
@@ -191,8 +187,6 @@ class ProvideGuidelinesUseCaseTest :
           val fixture =
               fixture(
                   initialHistory = initialHistory,
-                  unitOfWork = UnexpectedProvisionUnitOfWork,
-                  provisionRepository = UnexpectedRepository,
               )
           val before = provisionValues(fixture.store.allProvisions())
 
@@ -208,8 +202,6 @@ class ProvideGuidelinesUseCaseTest :
           val fixture =
               fixture(
                   initialHistory = initialHistory,
-                  unitOfWork = UnexpectedProvisionUnitOfWork,
-                  provisionRepository = UnexpectedRepository,
               )
           val before = provisionValues(fixture.store.allProvisions())
 
@@ -236,25 +228,25 @@ private class UseCaseFakeInputReader(
     var guidelines: List<Guideline> = GUIDELINES,
     private val sources: List<SourceFile> = listOf(SOURCE),
     private val searchFailure: RuntimeException? = null,
-    private val requireOutsideUnitOfWork: () -> Unit = {},
+    private val requireInsideUnitOfWork: () -> Unit = {},
 ) : InputReader {
   override fun validateWorkingDirectory(cwd: Path) {
-    requireOutsideUnitOfWork()
+    requireInsideUnitOfWork()
   }
 
   override fun readSources(filepaths: Collection<Path>): List<SourceFile> {
-    requireOutsideUnitOfWork()
+    requireInsideUnitOfWork()
     return sources.filter { source -> source.filepath in filepaths }
   }
 
   override fun readGuidelines(root: Path): List<Guideline> {
-    requireOutsideUnitOfWork()
+    requireInsideUnitOfWork()
     searchFailure?.let { throw it }
     return guidelines
   }
 
   override fun readRepositoryIdentity(cwd: Path): RepositoryIdentity {
-    requireOutsideUnitOfWork()
+    requireInsideUnitOfWork()
     return RepositoryIdentity("acme", "backend-order")
   }
 }
@@ -286,8 +278,8 @@ private class UseCaseProvisionStore(
   fun activeProvisions(): MutableList<Provision> =
       checkNotNull(pending) { "Fake Repository는 활성 UnitOfWork 안에서만 사용할 수 있습니다." }
 
-  fun requireInactive() {
-    check(pending == null) { "Guideline 검색은 UnitOfWork transaction 밖에서 수행해야 합니다." }
+  fun requireActive() {
+    check(pending != null) { "Guideline 검색은 활성 UnitOfWork 안에서 수행해야 합니다." }
   }
 
   fun provisionsFor(sessionId: SessionId): List<Provision> = committed.filter { provision ->
@@ -319,6 +311,8 @@ private class UseCaseMemoryRepository(
     private val failOnGuidelineId: GuidelineId? = null,
     private val saveFailure: RuntimeException? = null,
 ) : Repository {
+  override fun recordIfNew(sessionId: SessionId, source: SourceFile): Boolean = true
+
   override fun provisions(sessionId: SessionId): List<Provision> =
       store.activeProvisions().filter { provision -> provision.sessionId == sessionId }
 
@@ -336,19 +330,6 @@ private class UseCaseMemoryRepository(
   fun allProvisions(): List<Provision> = store.allProvisions()
 }
 
-private object UnexpectedRepository : Repository {
-  override fun provisions(sessionId: SessionId): List<Provision> =
-      error("UnitOfWork에 진입하지 않은 요청은 Provision 이력을 조회할 수 없습니다.")
-
-  override fun record(provisions: Collection<Provision>) {
-    error("UnitOfWork에 진입하지 않은 요청은 Provision 이력을 기록할 수 없습니다.")
-  }
-}
-
-private object UnexpectedProvisionUnitOfWork : UnitOfWork {
-  override fun <T> execute(operation: () -> T): T = error("검색 전처리에서 끝난 요청은 UnitOfWork를 실행할 수 없습니다.")
-}
-
 private fun fixture(
     initialHistory: Collection<Provision> = emptyList(),
     sources: List<SourceFile> = listOf(SOURCE),
@@ -356,18 +337,16 @@ private fun fixture(
     failOnGuidelineId: GuidelineId? = null,
     saveFailure: RuntimeException? = null,
     commitFailure: RuntimeException? = null,
-    requireSearchOutsideUnitOfWork: Boolean = false,
-    unitOfWork: UnitOfWork? = null,
-    provisionRepository: Repository? = null,
+    requireSearchInsideUnitOfWork: Boolean = false,
 ): ProvisionFixture {
   val store = UseCaseProvisionStore(initialHistory, commitFailure)
   val reader =
       UseCaseFakeInputReader(
           sources = sources,
           searchFailure = searchFailure,
-          requireOutsideUnitOfWork =
-              if (requireSearchOutsideUnitOfWork) {
-                { store.requireInactive() }
+          requireInsideUnitOfWork =
+              if (requireSearchInsideUnitOfWork) {
+                { store.requireActive() }
               } else {
                 {}
               },
@@ -377,8 +356,8 @@ private fun fixture(
   val useCase =
       ProvideGuidelinesUseCase(
           guidelineSearchService = SearchGuidelinesUseCase(reader),
-          unitOfWork = unitOfWork ?: UseCaseFakeUnitOfWork(store),
-          provisionRepository = provisionRepository ?: repository,
+          unitOfWork = UseCaseFakeUnitOfWork(store),
+          provisionRepository = repository,
           clock = FIXED_CLOCK,
       )
 

@@ -26,7 +26,7 @@ class SearchGuidelinesUseCase(
 
     inputReader.validateWorkingDirectory(cwd)
 
-    val sources = inputReader.readSources(filepaths)
+    val sources = inputReader.readSources(filepaths).filter(request.includeSource)
 
     val hasNoSources = sources.isEmpty()
     if (hasNoSources) {

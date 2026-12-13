@@ -12,13 +12,16 @@ class ProvideGuidelinesUseCase(
     private val clock: Clock,
 ) {
   fun execute(request: ProvisionRequest): List<MatchedGuideline> {
-    val matchedGuidelines =
-        guidelineSearchService.execute(SearchRequest(request.cwd, request.filepaths))
-    if (matchedGuidelines.isEmpty()) {
-      return emptyList()
-    }
-
     return unitOfWork.execute {
+      val searchRequest =
+          SearchRequest(request.cwd, request.filepaths) { source ->
+            provisionRepository.recordIfNew(request.sessionId, source)
+          }
+      val matchedGuidelines = guidelineSearchService.execute(searchRequest)
+      if (matchedGuidelines.isEmpty()) {
+        return@execute emptyList()
+      }
+
       val history = provisionRepository.provisions(request.sessionId)
       val session = Session(request.sessionId, history)
       val newGuidelines = session.notProvided(matchedGuidelines)
