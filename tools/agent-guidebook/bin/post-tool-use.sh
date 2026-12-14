@@ -23,18 +23,36 @@ if [[ ! -f "$app_executable" || ! -x "$app_executable" ]]; then
   exit 126
 fi
 
-if [[ -z "${GUIDEBOOK_TRACE:-}" || -z "${EPOCHREALTIME:-}" ]]; then
+socket="${GUIDEBOOK_SOCKET:-}"
+if [[ -z "$socket" && -z "${GUIDEBOOK_TRACE:-}" ]]; then
   exec "$app_executable"
 fi
 
-export GUIDEBOOK_CALL="$BASHPID-$EPOCHREALTIME"
+export GUIDEBOOK_CALL="$BASHPID-${EPOCHREALTIME:-$SECONDS}"
 log_process() {
+  [[ -n "${GUIDEBOOK_TRACE:-}" ]] || return 0
   { printf '%s\tprocess\t%s\t%s\n' "$GUIDEBOOK_CALL" "$1" "$2" >> "$GUIDEBOOK_TRACE"; } 2>/dev/null || :
 }
+
+run_client() {
+  local directory=${socket%/*}
+  if [[ "$socket" != /* || ! -O "$directory" || "$(stat -Lc %a -- "$directory")" != 700 ]]; then
+    printf '%s\n' '현재 사용자의 권한 700 소켓 디렉터리가 필요합니다.' >&2
+    return 64
+  fi
+  { printf '%s\n' "$GUIDEBOOK_CALL"; cat; } |
+    timeout -k 1 8 "${GUIDEBOOK_CLIENT:?GUIDEBOOK_CLIENT 경로가 필요합니다.}" "$socket"
+}
+
 log_process start 0
-start=${EPOCHREALTIME/./}
-export GUIDEBOOK_STARTED_US="$start"
-"$app_executable"
+start=${EPOCHREALTIME:-0}
+if [[ -n "$socket" ]]; then
+  run_client
+else
+  export GUIDEBOOK_STARTED_US="${start/./}"
+  "$app_executable"
+fi
 status=$?
-log_process "$status" "$(( (${EPOCHREALTIME/./} - start) * 1000 ))"
+end=${EPOCHREALTIME:-0}
+log_process "$status" "$(( (${end/./} - ${start/./}) * 1000 ))"
 exit "$status"
