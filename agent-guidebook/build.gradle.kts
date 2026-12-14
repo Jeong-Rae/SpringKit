@@ -97,3 +97,23 @@ spotless {
     ktfmt("0.63").metaStyle()
   }
 }
+
+tasks.register<Exec>("nativeClient") {
+  dependsOn("installDist")
+  val installation = layout.buildDirectory.dir("install/agent-guidebook")
+  val binary = layout.buildDirectory.file("guidebook-client")
+  inputs.dir(installation)
+  outputs.file(binary)
+  commandLine(
+      "native-image",
+      "-Ob",
+      "--no-fallback",
+      "-J-Xmx2400m",
+      "--parallelism=2",
+      "-cp",
+      installation.get().dir("lib").asFile.absolutePath + "/*",
+      "-o",
+      binary.get().asFile.absolutePath,
+      "com.springkit.agentguidebook.provision.codex.SocketClient",
+  )
+}
