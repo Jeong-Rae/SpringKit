@@ -13,4 +13,5 @@ fi
 install -d "$target" "$HOME/.local/bin"
 cp -R "$dist/." "$target/"
 install -m 755 "$build/guidebook-client" "$target/bin/guidebook-client"
+install -m 644 "$bin/register-hook.py" "$target/bin/register-hook.py"
 install -m 755 "$bin/guidebook" "$HOME/.local/bin/guidebook"

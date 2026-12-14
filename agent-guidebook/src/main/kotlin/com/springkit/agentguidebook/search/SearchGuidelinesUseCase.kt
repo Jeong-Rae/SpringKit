@@ -4,6 +4,7 @@ import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.domain.GuidelineEvent
 import com.springkit.agentguidebook.domain.GuidelineSearch
 import com.springkit.agentguidebook.domain.MatchedGuideline
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.LinkedHashSet
 
@@ -37,7 +38,12 @@ class SearchGuidelinesUseCase(
     }
 
     val guidelines =
-        Timing.measure("guides") { inputReader.readGuidelines(cwd.resolve(GUIDELINE_DIRECTORY)) }
+        Timing.measure("guides") {
+          val local = cwd.resolve(".agent")
+          inputReader.readGuidelines(
+              if (Files.isDirectory(local)) local else cwd.resolve(GUIDELINE_DIRECTORY)
+          )
+        }
 
     val hasNoGuidelines = guidelines.isEmpty()
     if (hasNoGuidelines) {
