@@ -70,3 +70,26 @@ content: content.md
 `Bash` 도구 실행 이후 JGit으로 Worktree와 Index의 변경 파일을 조회합니다. `sed`, Python, 리다이렉션 등 명령의 종류와 종료 코드에 관계없이 현재 추가, 수정 또는 충돌 상태인 일반 파일을 기존 지침 검색에 전달합니다. 삭제된 파일은 제외합니다.
 
 이전에 변경한 파일도 검색 대상이 될 수 있습니다. 같은 Session에 이미 제공한 지침은 다시 제공하지 않습니다. Git에 무시된 파일, 명령 내부에서 커밋하거나 원래 내용으로 되돌린 파일은 Git 상태에 남지 않으면 검색하지 않습니다. Codex는 프로젝트 루트에서 실행합니다.
+
+## 호출별 시간 측정
+
+Bash 5 이상에서 기록할 일반 파일의 절대 경로를 지정합니다. Hook을 실행할 프로젝트 루트에서 설치 경로를 맞춰 실행합니다. 실제 세션 이력과 분리하려면 새 임시 디렉터리를 Java의 사용자 디렉터리로 지정합니다.
+
+```bash
+app=/workspaces/SpringKit/tools/agent-guidebook/build/install/agent-guidebook
+run_dir=$(mktemp -d)
+export GUIDEBOOK_TRACE="$run_dir/timing.tsv"
+export AGENT_GUIDEBOOK_APP_EXECUTABLE="$app/bin/agent-guidebook"
+export JAVA_OPTS="-Duser.home=$run_dir"
+printf '{"hook_event_name":"PostToolUse","tool_name":"Bash","session_id":"sample","cwd":"%s"}' "$PWD" |
+  "$app/hooks/post-tool-use.sh"
+cat "$GUIDEBOOK_TRACE"
+```
+
+탭으로 구분한 열은 호출 ID, 작업, 상태, 경과 시간(ns) 순입니다. `process`는 Bash가 앱을 시작해 종료 코드를 받기까지의 벽시계 시간입니다. 내부 작업은 단조 시계로 측정합니다. `factory`와 `application`을 뺀 나머지에는 JVM 시작과 종료, 계측 비용도 포함됩니다. `input`은 `git` 또는 `paths`를 포함하며 `provide`는 DB와 검색을 포함합니다. 중첩 시간을 합산하면 중복됩니다.
+
+`start` 다음에 `ok` 또는 `error`가 기록됩니다. `process`의 종료 상태는 앱 종료 코드입니다. 강제 종료 시 완료 기록이 없는 가장 안쪽 작업부터 확인합니다. 처리 대상이 없으면 `provide`가 없습니다. 기록 실패는 무시합니다. `unset GUIDEBOOK_TRACE`로 끕니다.
+
+`boot`는 Bash에서 앱을 호출하기 직전부터 JVM이 main에 진입할 때까지입니다. 벽시계 해상도는 1ms입니다. `stdin`, `parse`, `gitOpen`, `gitStatus`는 입력과 Git 처리에 속합니다. `sources`는 소스 검증과 읽기, `review`는 파일별 검증 이력 처리이며 `hash`를 포함합니다.
+
+`guides`에는 경로 탐색(discover), YAML 읽기와 해석(yamlRead, yamlParse), 본문 조회(document), 정규식 컴파일(compile)이 포함됩니다. `match`에서 정규식을 평가한 시간은 `regex`입니다. `connect`는 JDBC 연결, `schema`는 테이블 확인, `history`와 `record`는 제공 이력 조회와 저장입니다. `response`는 응답 생성(render)과 쓰기(write)를 포함합니다. 각 호출에서 반복한 구간은 같은 이름의 완료 시간을 더해 비교합니다.

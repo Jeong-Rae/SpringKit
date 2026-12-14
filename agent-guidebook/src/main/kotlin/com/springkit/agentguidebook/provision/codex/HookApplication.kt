@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.provision.codex
 
+import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.domain.MatchedGuideline
 import com.springkit.agentguidebook.provision.ProvisionRequest
 
@@ -11,9 +12,9 @@ class HookApplication(
       output: HookOutput,
   ): Int {
     try {
-      val request = input.read() ?: return 0
-      val guidelines = provideGuidelines(request)
-      output.present(guidelines)
+      val request = Timing.measure("input") { input.read() } ?: return 0
+      val guidelines = Timing.measure("provide") { provideGuidelines(request) }
+      Timing.measure("response") { output.present(guidelines) }
       return 0
     } catch (exception: InvalidHookInputException) {
       output.diagnose("Codex Hook 입력 오류: ${exceptionMessages(exception)}")

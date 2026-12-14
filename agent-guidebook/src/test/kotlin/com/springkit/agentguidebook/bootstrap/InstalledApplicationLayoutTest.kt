@@ -62,22 +62,23 @@ class InstalledApplicationLayoutTest :
           val configuration = Json.parseToJsonElement(Files.readString(hookExample)).jsonObject
           val postToolUseHooks =
               configuration.getValue("hooks").jsonObject.getValue("PostToolUse").jsonArray
-          val applyPatchRegistration = postToolUseHooks.singleOrNull {
-            it.jsonObject.getValue("matcher").jsonPrimitive.content == "^apply_patch$"
-          }
-
-          val applyPatchHook =
-              withClue("PostToolUse의 apply_patch matcher가 없습니다.") {
-                applyPatchRegistration.shouldNotBeNull()
+          val postToolUseHook =
+              withClue("PostToolUse에 apply_patch와 Bash를 처리하는 matcher가 없습니다.") {
+                postToolUseHooks
+                    .singleOrNull {
+                      val matcher = Regex(it.jsonObject.getValue("matcher").jsonPrimitive.content)
+                      matcher.matches("apply_patch") && matcher.matches("Bash")
+                    }
+                    .shouldNotBeNull()
               }
 
           val commandHook =
-              applyPatchHook.jsonObject.getValue("hooks").jsonArray.singleOrNull {
+              postToolUseHook.jsonObject.getValue("hooks").jsonArray.singleOrNull {
                 it.jsonObject.getValue("type").jsonPrimitive.content == "command"
               }
 
           val configuredCommandHook =
-              withClue("apply_patch matcher에 command Hook이 없습니다.") {
+              withClue("apply_patch와 Bash matcher에 command Hook이 없습니다.") {
                 commandHook.shouldNotBeNull()
               }
 

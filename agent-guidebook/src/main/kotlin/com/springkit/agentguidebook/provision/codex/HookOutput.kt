@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.provision.codex
 
+import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.domain.MatchedGuideline
 import java.io.OutputStream
 import java.nio.charset.StandardCharsets.UTF_8
@@ -10,9 +11,11 @@ class HookOutput(
     private val outputAdapter: PostToolUseOutputAdapter,
 ) {
   fun present(guidelines: List<MatchedGuideline>) {
-    val response = outputAdapter.render(guidelines) ?: return
-    stdout.write(response.toByteArray(UTF_8))
-    stdout.flush()
+    val response = Timing.measure("render") { outputAdapter.render(guidelines) } ?: return
+    Timing.measure("write") {
+      stdout.write(response.toByteArray(UTF_8))
+      stdout.flush()
+    }
   }
 
   fun diagnose(message: String) {

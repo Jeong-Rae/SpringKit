@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.domain
 
+import com.springkit.agentguidebook.Timing
 import java.util.ArrayList
 import java.util.Collections
 import java.util.regex.PatternSyntaxException
@@ -18,7 +19,8 @@ class MatchCondition(patterns: Collection<String>) {
     regex = this.patterns.singleOrNull()?.let(::compilePattern)
   }
 
-  fun matches(source: String): Boolean = regex?.containsMatchIn(source) ?: false
+  fun matches(source: String): Boolean =
+      Timing.measure("regex") { regex?.containsMatchIn(source) ?: false }
 
   override fun equals(other: Any?): Boolean =
       this === other || (other is MatchCondition && patterns == other.patterns)
@@ -27,7 +29,7 @@ class MatchCondition(patterns: Collection<String>) {
 
   private fun compilePattern(pattern: String): Regex =
       try {
-        Regex(pattern)
+        Timing.measure("compile") { Regex(pattern) }
       } catch (exception: PatternSyntaxException) {
         throw IllegalArgumentException("정규식 패턴이 올바르지 않습니다.", exception)
       }

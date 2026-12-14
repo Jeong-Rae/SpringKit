@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.provision.sqlite
 
+import com.springkit.agentguidebook.Timing
 import java.nio.file.Files
 import java.nio.file.Path
 import org.jetbrains.exposed.v1.core.DatabaseConfig
@@ -22,7 +23,9 @@ class SqliteConfig(
 
     return Database.connect(
         getNewConnection = {
-          sqliteConfig.createConnection("jdbc:sqlite:$normalizedDatabasePath")
+          Timing.measure("connect") {
+            sqliteConfig.createConnection("jdbc:sqlite:$normalizedDatabasePath")
+          }
         },
         databaseConfig =
             DatabaseConfig {

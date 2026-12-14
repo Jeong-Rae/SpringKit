@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.search.filesystem
 
+import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.domain.Guideline
 import com.springkit.agentguidebook.domain.GuidelineEvent
 import com.springkit.agentguidebook.domain.GuidelineId
@@ -19,10 +20,10 @@ internal class GuidelineYamlParser {
 
   /** 엄격한 UTF-8로 읽고 알 수 없는 필드는 거부합니다. YAML 오류는 지침 로딩 오류로 전달합니다. */
   fun read(filepath: Path): Guideline {
-    val document = readDocument(filepath)
+    val document = Timing.measure("yamlRead") { readDocument(filepath) }
     val parsed =
         try {
-          yamlParser().load<Any?>(document)
+          Timing.measure("yamlParse") { yamlParser().load<Any?>(document) }
         } catch (exception: YAMLException) {
           throw GuidelineLoadException("지침 YAML을 해석할 수 없습니다: $filepath", exception)
         }
@@ -56,7 +57,7 @@ internal class GuidelineYamlParser {
           strings(requiredValue(document, "when", "문서"), "when").map(::GuidelineEvent).toSet()
       val match = MatchCondition(parsePatterns(requiredValue(document, "match", "문서")))
       val contentReference = string(requiredValue(document, "content", "문서"), "content")
-      val content = readContent(filepath, contentReference)
+      val content = Timing.measure("document") { readContent(filepath, contentReference) }
 
       Guideline(id, scope, events, match, content)
     } catch (exception: GuidelineLoadException) {

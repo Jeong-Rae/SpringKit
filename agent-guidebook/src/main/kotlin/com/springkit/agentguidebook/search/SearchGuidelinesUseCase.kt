@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.search
 
+import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.domain.GuidelineEvent
 import com.springkit.agentguidebook.domain.GuidelineSearch
 import com.springkit.agentguidebook.domain.MatchedGuideline
@@ -26,22 +27,27 @@ class SearchGuidelinesUseCase(
 
     inputReader.validateWorkingDirectory(cwd)
 
-    val sources = inputReader.readSources(filepaths).filter(request.includeSource)
+    val sources =
+        Timing.measure("sources") { inputReader.readSources(filepaths) }
+            .filter(request.includeSource)
 
     val hasNoSources = sources.isEmpty()
     if (hasNoSources) {
       return emptyList()
     }
 
-    val guidelines = inputReader.readGuidelines(cwd.resolve(GUIDELINE_DIRECTORY))
+    val guidelines =
+        Timing.measure("guides") { inputReader.readGuidelines(cwd.resolve(GUIDELINE_DIRECTORY)) }
 
     val hasNoGuidelines = guidelines.isEmpty()
     if (hasNoGuidelines) {
       return emptyList()
     }
 
-    val repository = inputReader.readRepositoryIdentity(cwd)
-    return guidelineSearch.search(repository, FILE_CHANGED, sources, guidelines)
+    val repository = Timing.measure("repository") { inputReader.readRepositoryIdentity(cwd) }
+    return Timing.measure("match") {
+      guidelineSearch.search(repository, FILE_CHANGED, sources, guidelines)
+    }
   }
 
   private fun validateAbsoluteWorkingDirectory(cwd: Path) {

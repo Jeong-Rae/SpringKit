@@ -23,4 +23,18 @@ if [[ ! -f "$app_executable" || ! -x "$app_executable" ]]; then
   exit 126
 fi
 
-exec "$app_executable"
+if [[ -z "${GUIDEBOOK_TRACE:-}" || -z "${EPOCHREALTIME:-}" ]]; then
+  exec "$app_executable"
+fi
+
+export GUIDEBOOK_CALL="$BASHPID-$EPOCHREALTIME"
+log_process() {
+  { printf '%s\tprocess\t%s\t%s\n' "$GUIDEBOOK_CALL" "$1" "$2" >> "$GUIDEBOOK_TRACE"; } 2>/dev/null || :
+}
+log_process start 0
+start=${EPOCHREALTIME/./}
+export GUIDEBOOK_STARTED_US="$start"
+"$app_executable"
+status=$?
+log_process "$status" "$(( (${EPOCHREALTIME/./} - start) * 1000 ))"
+exit "$status"
