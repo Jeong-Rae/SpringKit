@@ -94,9 +94,39 @@ cat "$GUIDEBOOK_TRACE"
 
 `guides`에는 경로 탐색(discover), YAML 읽기와 해석(yamlRead, yamlParse), 본문 조회(document), 정규식 컴파일(compile)이 포함됩니다. `match`에서 정규식을 평가한 시간은 `regex`입니다. `connect`는 JDBC 연결, `schema`는 테이블 확인, `history`와 `record`는 제공 이력 조회와 저장입니다. `response`는 응답 생성(render)과 쓰기(write)를 포함합니다. 각 호출에서 반복한 구간은 같은 이름의 완료 시간을 더해 비교합니다.
 
-## Linux에서 상주 서버 사용
+## 여러 Git 저장소에서 로컬 서버 공유
 
-반복 호출이 많은 세션에서 선택할 수 있습니다. Java 25, Bash 5, GNU coreutils, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. PATH에 native-image를 추가한 뒤 SpringKit 루트에서 실행합니다.
+Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. Java 25, Bash 5, GNU coreutils, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. SpringKit 루트에서 빌드하고 설치합니다.
+
+```bash
+cd agent-guidebook
+./gradlew --no-daemon nativeClient
+cd ..
+tools/agent-guidebook/bin/install-local.sh
+"$HOME/.local/bin/guidebook" serve
+```
+
+실행 파일과 라이브러리는 `~/.local/share/agent-guidebook`에 설치됩니다. 서버는 포그라운드에서 실행합니다. 다른 터미널에서도 같은 사용자의 `~/.local/bin/guidebook hook`이 전용 소켓을 찾습니다. 종료할 때는 서버 터미널에서 Ctrl+C를 누릅니다. 업데이트할 때는 먼저 서버를 종료하고 빌드와 설치를 다시 실행합니다.
+
+사용할 각 저장소의 `.codex/config.toml`에서 기존 Guidebook 등록을 아래 설정으로 교체합니다. Hook은 한 번만 등록합니다.
+
+```toml
+[[hooks.PostToolUse]]
+matcher = "^(apply_patch|Bash)$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = '"$HOME/.local/bin/guidebook" hook'
+timeout = 10
+```
+
+Codex에서 Hook을 신뢰한 뒤 각 저장소에서 사용합니다. 서버는 입력의 `cwd`에서 가장 가까운 Git 루트의 `.agents/guides`를 읽습니다. 상대 경로는 요청한 디렉터리 기준입니다. 각 저장소에 지침과 Git origin이 필요합니다. 같은 세션과 지침 ID는 저장소를 옮겨도 한 번만 제공합니다.
+
+`~/.cache/agent-guidebook`은 현재 사용자만 접근할 수 있는 권한 700 디렉터리입니다. 중복 기동은 거부합니다. 강제 종료 뒤 다시 시작하면 잠금을 얻은 프로세스가 남은 소켓을 정리합니다. 서버가 없으면 Hook은 오류로 종료합니다.
+
+## 임시 소켓으로 직접 실행
+
+전용 소켓 경로를 직접 정하려면 SpringKit 루트에서 아래 명령을 사용합니다.
 
 ```bash
 cd agent-guidebook
