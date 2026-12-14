@@ -4,22 +4,29 @@ import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.provision.Factory
 import java.io.FileDescriptor
 import java.io.FileOutputStream
+import java.io.InputStream
+import java.io.OutputStream
+import java.nio.file.Path
 import kotlin.system.exitProcess
 
-fun main() {
+fun main(args: Array<String>) {
   Timing.boot(System.currentTimeMillis())
-  val input =
-      HookInput(
-          input = System.`in`,
-          inputAdapter = PostToolUseInputAdapter(),
+  if (args.size == 2 && args[0] == "--serve") {
+    serve(Path.of(args[1]))
+    return
+  }
+  exitProcess(
+      runHook(
+          System.`in`,
+          FileOutputStream(FileDescriptor.out),
+          FileOutputStream(FileDescriptor.err),
       )
-  val output =
-      HookOutput(
-          stdout = FileOutputStream(FileDescriptor.out),
-          stderr = FileOutputStream(FileDescriptor.err),
-          outputAdapter = PostToolUseOutputAdapter(),
-      )
-  val application = Timing.measure("factory") { HookApplication(Factory.fileSystem()::execute) }
+  )
+}
 
-  exitProcess(Timing.measure("application") { application.run(input, output) })
+internal fun runHook(stdin: InputStream, stdout: OutputStream, stderr: OutputStream): Int {
+  val input = HookInput(stdin, PostToolUseInputAdapter())
+  val output = HookOutput(stdout, stderr, PostToolUseOutputAdapter())
+  val application = Timing.measure("factory") { HookApplication(Factory.fileSystem()::execute) }
+  return Timing.measure("application") { application.run(input, output) }
 }

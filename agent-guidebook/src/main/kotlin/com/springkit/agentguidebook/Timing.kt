@@ -4,7 +4,18 @@ import java.io.File
 
 internal object Timing {
   private val trace = System.getenv("GUIDEBOOK_TRACE")?.takeIf { it.isNotBlank() }?.let(::File)
-  private val id = System.getenv("GUIDEBOOK_CALL") ?: ProcessHandle.current().pid().toString()
+  private var id = System.getenv("GUIDEBOOK_CALL") ?: ProcessHandle.current().pid().toString()
+
+  // 서버는 요청을 하나씩 처리합니다.
+  fun <T> forCall(call: String, action: () -> T): T {
+    val previous = id
+    id = call
+    try {
+      return action()
+    } finally {
+      id = previous
+    }
+  }
 
   fun boot(enteredAtMillis: Long) {
     val started = System.getenv("GUIDEBOOK_STARTED_US")?.toLongOrNull() ?: return

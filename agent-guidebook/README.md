@@ -93,3 +93,35 @@ cat "$GUIDEBOOK_TRACE"
 `boot`는 Bash에서 앱을 호출하기 직전부터 JVM이 main에 진입할 때까지입니다. 벽시계 해상도는 1ms입니다. `stdin`, `parse`, `gitOpen`, `gitStatus`는 입력과 Git 처리에 속합니다. `sources`는 소스 검증과 읽기, `review`는 파일별 검증 이력 처리이며 `hash`를 포함합니다.
 
 `guides`에는 경로 탐색(discover), YAML 읽기와 해석(yamlRead, yamlParse), 본문 조회(document), 정규식 컴파일(compile)이 포함됩니다. `match`에서 정규식을 평가한 시간은 `regex`입니다. `connect`는 JDBC 연결, `schema`는 테이블 확인, `history`와 `record`는 제공 이력 조회와 저장입니다. `response`는 응답 생성(render)과 쓰기(write)를 포함합니다. 각 호출에서 반복한 구간은 같은 이름의 완료 시간을 더해 비교합니다.
+
+## Linux에서 상주 서버 사용
+
+반복 호출이 많은 세션에서 선택할 수 있습니다. Java 25, Bash 5, GNU coreutils, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. PATH에 native-image를 추가한 뒤 SpringKit 루트에서 실행합니다.
+
+```bash
+cd agent-guidebook
+./gradlew --no-daemon nativeClient
+cd ..
+build="$PWD/tools/agent-guidebook/build"
+export AGENT_GUIDEBOOK_APP_EXECUTABLE="$build/install/agent-guidebook/bin/agent-guidebook"
+export GUIDEBOOK_CLIENT="$build/guidebook-client"
+socket_dir=$(mktemp -d)
+export GUIDEBOOK_SOCKET="$socket_dir/guide.sock"
+"$AGENT_GUIDEBOOK_APP_EXECUTABLE" --serve "$GUIDEBOOK_SOCKET" &
+server_pid=$!
+```
+
+소켓이 생성되면 같은 셸에서 Codex를 실행합니다. MasterServer에서는 설치본의 `hooks/post-tool-use.sh`를 PostToolUse 명령으로 지정하고 환경 변수를 전달합니다. 내부 계측이 필요하면 서버를 시작하기 전에 `GUIDEBOOK_TRACE`를 내보냅니다. 서버와 클라이언트가 같은 경로에 호출 ID를 기록합니다.
+
+서버는 현재 사용자가 소유한 권한 700 디렉터리의 Unix 소켓에서 요청을 순서대로 처리합니다. 요청마다 입력의 cwd에서 지침을 다시 읽습니다. 소켓 연결이 실패하면 오류를 반환합니다. 클라이언트는 8초 뒤 종료 신호를 보내고 1초 더 지나면 강제 종료합니다. DB 기록 후 응답 전달이 실패하면 이력만 남을 수 있어 자동 재시도는 하지 않습니다. 연결 종료만으로 진행 중인 DB 작업이 취소되지는 않습니다.
+
+세션을 마치면 서버를 종료합니다. 강제 종료로 소켓이 남으면 다음 시작 시 새 임시 디렉터리를 사용합니다.
+
+```bash
+kill "$server_pid"
+wait "$server_pid" || true
+unset GUIDEBOOK_SOCKET GUIDEBOOK_CLIENT
+rmdir "$socket_dir"
+```
+
+서버 모드에서 `write`는 메모리 버퍼 쓰기, `transfer`는 소켓 응답 전송입니다. 서버 기동은 요청 전에 한 번 실행하므로 요청마다 `boot`를 기록하지 않습니다.
