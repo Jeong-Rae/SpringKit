@@ -46,7 +46,11 @@ class PostToolUseInputAdapter {
       return null
     }
 
-    return ProvisionRequest(sessionId, cwd, filepaths)
+    // 상대 파일 경로는 요청 디렉터리에서 해석하고 지침은 가장 가까운 Git 작업 사본에서 찾습니다.
+    val projectRoot =
+        generateSequence(cwd.normalize()) { it.parent }
+            .firstOrNull { Files.exists(it.resolve(".git")) } ?: cwd
+    return ProvisionRequest(sessionId, projectRoot, filepaths)
   }
 
   private fun parseInputObject(input: String): JsonObject {

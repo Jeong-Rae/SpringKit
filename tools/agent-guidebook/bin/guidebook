@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+app="$HOME/.local/share/agent-guidebook"
+runtime="$HOME/.cache/agent-guidebook"
+export AGENT_GUIDEBOOK_APP_EXECUTABLE="$app/bin/agent-guidebook"
+export GUIDEBOOK_CLIENT="$app/bin/guidebook-client"
+export GUIDEBOOK_SOCKET="$runtime/server.sock"
+
+case "${1:-}" in
+  serve)
+    umask 077
+    mkdir -p "$runtime"
+    if [[ -L "$runtime" || ! -O "$runtime" || "$(stat -c %a -- "$runtime")" != 700 ]]; then
+      echo "서버 디렉터리는 현재 사용자 소유이며 권한이 700이어야 합니다. $runtime" >&2
+      exit 1
+    fi
+    exec 9>"$runtime/server.lock"
+    if ! flock -n 9; then
+      echo 'Guidebook 서버가 이미 실행 중입니다.' >&2
+      exit 1
+    fi
+    # 강제 종료 후 남은 소켓만 잠금을 얻은 프로세스가 정리합니다.
+    if [[ -S "$GUIDEBOOK_SOCKET" ]]; then
+      rm -- "$GUIDEBOOK_SOCKET"
+    fi
+    exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --serve "$GUIDEBOOK_SOCKET"
+    ;;
+  hook)
+    exec "$app/hooks/post-tool-use.sh"
+    ;;
+  *)
+    echo '사용법: guidebook serve | guidebook hook' >&2
+    exit 64
+    ;;
+esac
