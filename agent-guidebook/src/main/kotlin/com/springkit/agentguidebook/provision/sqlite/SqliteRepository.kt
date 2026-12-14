@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.provision.sqlite
 
+import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.domain.GuidelineId
 import com.springkit.agentguidebook.domain.SourceFile
 import com.springkit.agentguidebook.provision.Provision
@@ -15,7 +16,10 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 
 class SqliteRepository : Repository {
   override fun recordIfNew(sessionId: SessionId, source: SourceFile): Boolean {
-    val hash = MessageDigest.getInstance("SHA-256").digest(source.content.toByteArray())
+    val hash =
+        Timing.measure("hash") {
+          MessageDigest.getInstance("SHA-256").digest(source.content.toByteArray())
+        }
     return ReviewedSourceTable.insertIgnore {
           it[ReviewedSourceTable.sessionId] = sessionId.value
           it[filepath] = source.filepath.toString()

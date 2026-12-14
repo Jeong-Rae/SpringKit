@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.search.filesystem
 
+import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.domain.Guideline
 import com.springkit.agentguidebook.domain.GuidelineId
 import com.springkit.agentguidebook.search.GuidelineLoadException
@@ -20,7 +21,7 @@ internal class GuidelineReader {
       throw GuidelineLoadException("지침 경로가 디렉터리가 아닙니다: $root")
     }
 
-    val files = findGuidelineFiles(root)
+    val files = Timing.measure("discover") { findGuidelineFiles(root) }
     val guidelines = files.map(yamlParser::read)
     validateUniqueIds(guidelines, root)
 

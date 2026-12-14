@@ -1,11 +1,13 @@
 package com.springkit.agentguidebook.provision.codex
 
+import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.provision.Factory
 import java.io.FileDescriptor
 import java.io.FileOutputStream
 import kotlin.system.exitProcess
 
 fun main() {
+  Timing.boot(System.currentTimeMillis())
   val input =
       HookInput(
           input = System.`in`,
@@ -17,7 +19,7 @@ fun main() {
           stderr = FileOutputStream(FileDescriptor.err),
           outputAdapter = PostToolUseOutputAdapter(),
       )
-  val application = HookApplication(Factory.fileSystem()::execute)
+  val application = Timing.measure("factory") { HookApplication(Factory.fileSystem()::execute) }
 
-  exitProcess(application.run(input, output))
+  exitProcess(Timing.measure("application") { application.run(input, output) })
 }

@@ -1,5 +1,6 @@
 package com.springkit.agentguidebook.provision.codex
 
+import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.provision.ProvisionRequest
 import com.springkit.agentguidebook.provision.SessionId
 import java.nio.file.Files
@@ -21,7 +22,7 @@ class PostToolUseInputAdapter {
    * 처리합니다.
    */
   fun read(input: String): ProvisionRequest? {
-    val inputObject = parseInputObject(input)
+    val inputObject = Timing.measure("parse") { parseInputObject(input) }
     val hookEventName = requiredString(inputObject, "hook_event_name")
     val toolName = requiredString(inputObject, "tool_name")
 
@@ -34,11 +35,11 @@ class PostToolUseInputAdapter {
     val cwd = absolutePath(requiredString(inputObject, "cwd"), "cwd")
     val filepaths =
         if (toolName == BASH_TOOL) {
-          changedFileReader.read(cwd)
+          Timing.measure("git") { changedFileReader.read(cwd) }
         } else {
           val toolResponse = requiredString(inputObject, "tool_response")
           val changes = parseChanges(toolResponse) ?: return null
-          existingFilepaths(cwd, changes)
+          Timing.measure("paths") { existingFilepaths(cwd, changes) }
         }
 
     if (filepaths.isEmpty()) {
