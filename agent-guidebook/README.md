@@ -125,3 +125,26 @@ rmdir "$socket_dir"
 ```
 
 서버 모드에서 `write`는 메모리 버퍼 쓰기, `transfer`는 소켓 응답 전송입니다. 서버 기동은 요청 전에 한 번 실행하므로 요청마다 `boot`를 기록하지 않습니다.
+
+## SQLite 제공 이력 조회
+
+Bash와 `-readonly`를 지원하는 sqlite3가 필요합니다. Guidebook 실행 후 SpringKit 루트에서 조회합니다. Java의 기본 사용자 디렉터리를 쓰면 DB는 `~/.adaptive-guidebook/adaptive-guidebook.db`에 있습니다. `-Duser.home`을 지정했다면 해당 디렉터리 아래의 DB를 선택합니다.
+
+```bash
+db="$HOME/.adaptive-guidebook/adaptive-guidebook.db"
+tools/agent-guidebook/bin/inspect-db.sh recent "$db"
+tools/agent-guidebook/bin/inspect-db.sh sessions "$db"
+tools/agent-guidebook/bin/inspect-db.sh guidelines "$db"
+tools/agent-guidebook/bin/inspect-db.sh schema "$db"
+```
+
+인자를 생략하면 기본 DB의 최근 30건을 표시합니다. sessions와 guidelines는 각각 세션별, 지침별 제공 횟수를 표시합니다. 파일이 없으면 오류로 종료합니다. provision의 기본 키는 session_id와 guideline_id이며 provided_at은 UTC 기준 제공 시각 문자열입니다. reviewed_source는 파일 내용 검증 이력입니다.
+
+같은 스키마와 최근 30건을 직접 조회할 수 있습니다.
+
+```bash
+sqlite3 -init /dev/null -readonly "$db" '.schema provision'
+sqlite3 -init /dev/null -readonly -header -column "$db" \
+  'SELECT session_id, guideline_id, provided_at FROM provision
+   ORDER BY julianday(provided_at) DESC, session_id, guideline_id LIMIT 30;'
+```
