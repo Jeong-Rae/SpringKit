@@ -1,7 +1,7 @@
 id: use-jpa-mapping-defaults-java
 scope:
   repositories:
-    - Jeong-Rae/MasterServer
+    - "*"
   languages:
     - java
 when:

@@ -1,7 +1,7 @@
 id: map-jpa-uuid-keys-java
 scope:
   repositories:
-    - Jeong-Rae/MasterServer
+    - "*"
   languages:
     - java
 when:

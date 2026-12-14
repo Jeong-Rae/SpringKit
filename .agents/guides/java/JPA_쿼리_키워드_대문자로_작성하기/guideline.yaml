@@ -1,7 +1,7 @@
 id: uppercase-jpa-query-keywords-java
 scope:
   repositories:
-    - Jeong-Rae/MasterServer
+    - "*"
   languages:
     - java
 when:

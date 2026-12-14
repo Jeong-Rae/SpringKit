@@ -52,9 +52,11 @@ codex
 
 Java 정규식은 변경된 파일 전체에서 관련 지침을 선택하는 조건입니다. 관련 지침의 검색 누락(False Negative)을 최소화하기 위해 Java 구문과 관련 토큰을 넓게 감지합니다. 주석, 문자열, 올바른 구현 또는 관련성이 낮은 코드가 일치하는 경우(False Positive)도 허용합니다. Agent는 제공된 본문을 참고해 적용 여부를 판단합니다. 정규식 일치는 설계 규칙 위반을 확정하지 않습니다. 모든 Do Not 예제와 관련 Java 구문을 검색 대상으로 검증합니다.
 
-## MasterServer Java 지침
+## JPA와 Spring Java 지침
 
-Javadoc 작성, JPA 조회와 매핑, Spring Boot 어노테이션 인자에 관한 지침은 `Jeong-Rae/MasterServer`의 Java 파일 변경에 적용합니다. MasterServer에서 사용하려면 `.agents/guides/java`에 Javadoc 지침과 분할된 JPA·트랜잭션·Spring 지침 디렉터리 12개를 복사하고, MasterServer 루트에서 설치된 Guidebook을 호출하도록 Codex Hook을 연결합니다. 기존 통합 JPA 및 Spring Boot 지침 디렉터리 두 개는 제거합니다. 지침 ID가 변경되므로 새 ID에 해당하는 지침은 기존 세션에서도 관련 파일을 다시 검색할 때 제공될 수 있습니다. 기존 인라인 YAML 지침이 있다면 Guidebook이 탐색하는 `.agents/guides` 밖으로 옮깁니다.
+JPA, 트랜잭션, Spring 지침 12개는 `scope.repositories: ["*"]`로 모든 저장소의 Java 파일 변경에 적용합니다. 지침을 사용하려면 대상 저장소에서 Guidebook이 탐색하는 디렉터리에 지침을 배치하고 Codex Hook을 연결합니다. 기존 통합 JPA 및 Spring Boot 지침 디렉터리 두 개는 제거합니다. 지침 ID가 변경되므로 기존 세션에서도 관련 파일을 다시 검색하면 새 지침이 제공될 수 있습니다.
+
+Javadoc 반환 및 예외 조건 지침은 기존과 같이 `Jeong-Rae/MasterServer`에만 적용합니다. 기존 인라인 YAML 지침이 있다면 Guidebook이 탐색하는 디렉터리 밖으로 옮깁니다.
 
 ## 지침 파일 구성
 

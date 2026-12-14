@@ -1,7 +1,7 @@
 id: limit-jpa-cascade-operations-java
 scope:
   repositories:
-    - Jeong-Rae/MasterServer
+    - "*"
   languages:
     - java
 when:

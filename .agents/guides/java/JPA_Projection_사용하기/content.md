@@ -19,7 +19,7 @@ Optional<PlayerEntity> findPlayerForNameById(UUID id);
 ### Do 예시
 
 ```java
-package org.codequistify.master.player.adapter.out.persistence.projection;
+package com.example.player.persistence.projection;
 
 public record PlayerNameProjection(String name) {}
 ```
@@ -45,7 +45,7 @@ Optional<PlayerNameProjection> findNameById(UUID id);
 
 ```java
 @Query("""
-        SELECT NEW org.codequistify.master.player.adapter.out.persistence.projection.PlayerNameProjection(p.name)
+        SELECT NEW com.example.player.persistence.projection.PlayerNameProjection(p.name)
         FROM PlayerEntity p
         WHERE p.id = :id
         """)

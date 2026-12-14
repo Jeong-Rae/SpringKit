@@ -1,7 +1,7 @@
 id: omit-redundant-spring-web-mapping-arguments-java
 scope:
   repositories:
-    - Jeong-Rae/MasterServer
+    - "*"
   languages:
     - java
 when:

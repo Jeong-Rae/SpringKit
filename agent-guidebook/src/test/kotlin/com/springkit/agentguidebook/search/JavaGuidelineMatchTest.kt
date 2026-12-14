@@ -268,38 +268,61 @@ class JavaGuidelineMatchTest :
           }
         }
 
-        scenario("MasterServer 지침은 해당 저장소의 Java 파일 변경에만 적용합니다.") {
-          val ids =
-              setOf(
-                  "document-return-and-exception-conditions-in-javadoc-java",
-                  "use-jpa-derived-queries-java",
-                  "uppercase-jpa-query-keywords-java",
-                  "omit-redundant-jpa-query-parameters-java",
-                  "declare-jpa-modifying-queries-java",
-                  "define-transaction-boundaries-java",
-                  "use-jpa-mapping-defaults-java",
-                  "limit-jpa-cascade-operations-java",
-                  "use-jpa-projections-java",
-                  "map-jpa-uuid-keys-java",
-                  "omit-redundant-spring-web-binding-arguments-java",
-                  "omit-redundant-spring-web-mapping-arguments-java",
-                  "omit-redundant-spring-bean-configuration-arguments-java",
-              )
+        scenario("Javadoc 지침은 MasterServer Java 파일 변경에만 적용합니다.") {
+          val guideline =
+              javaGuidelines.single {
+                it.id.value == "document-return-and-exception-conditions-in-javadoc-java"
+              }
           val context =
               ApplicabilityContext(
                   RepositoryIdentity("Jeong-Rae", "MasterServer"),
                   Language("java"),
                   GuidelineEvent("file_changed"),
               )
+
+          guideline.isApplicable(context) shouldBe true
+          guideline.isApplicable(
+              context.copy(repository = RepositoryIdentity("Jeong-Rae", "SpringKit"))
+          ) shouldBe false
+          guideline.isApplicable(context.copy(language = Language("kotlin"))) shouldBe false
+        }
+
+        scenario("JPA와 Spring 지침은 모든 저장소의 Java 파일 변경에 적용합니다.") {
+          val ids =
+              setOf(
+                  "limit-jpa-cascade-operations-java",
+                  "use-jpa-projections-java",
+                  "map-jpa-uuid-keys-java",
+                  "use-jpa-mapping-defaults-java",
+                  "declare-jpa-modifying-queries-java",
+                  "uppercase-jpa-query-keywords-java",
+                  "omit-redundant-jpa-query-parameters-java",
+                  "use-jpa-derived-queries-java",
+                  "omit-redundant-spring-bean-configuration-arguments-java",
+                  "omit-redundant-spring-web-mapping-arguments-java",
+                  "omit-redundant-spring-web-binding-arguments-java",
+                  "define-transaction-boundaries-java",
+              )
           val guidelines = javaGuidelines.filter { it.id.value in ids }
+          guidelines.map { it.id.value }.toSet() shouldBe ids
+          val repositories =
+              listOf(
+                  RepositoryIdentity("Jeong-Rae", "MasterServer"),
+                  RepositoryIdentity("Jeong-Rae", "SpringKit"),
+                  RepositoryIdentity("other-owner", "other-repository"),
+              )
 
           guidelines.forEach { guideline ->
-            withClue(guideline.id.value) {
-              guideline.isApplicable(context) shouldBe true
-              guideline.isApplicable(
-                  context.copy(repository = RepositoryIdentity("Jeong-Rae", "SpringKit"))
-              ) shouldBe false
-              guideline.isApplicable(context.copy(language = Language("kotlin"))) shouldBe false
+            guideline.scope.repositories shouldBe listOf("*")
+            repositories.forEach { repository ->
+              val context =
+                  ApplicabilityContext(repository, Language("java"), GuidelineEvent("file_changed"))
+              withClue("${guideline.id.value}: $repository") {
+                guideline.isApplicable(context) shouldBe true
+                guideline.isApplicable(context.copy(language = Language("kotlin"))) shouldBe false
+                guideline.isApplicable(context.copy(event = GuidelineEvent("other_event"))) shouldBe
+                    false
+              }
             }
           }
         }

@@ -1,7 +1,7 @@
 id: omit-redundant-spring-bean-configuration-arguments-java
 scope:
   repositories:
-    - Jeong-Rae/MasterServer
+    - "*"
   languages:
     - java
 when:
