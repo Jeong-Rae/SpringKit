@@ -14,15 +14,16 @@ Gradle 산출물은 `tools/agent-guidebook/build` 아래에 생성됩니다. 실
 
 ## 사용
 
-Codex는 SpringKit 프로젝트 루트에서 실행합니다.
+아래 설치 절차로 Guidebook을 설치한 뒤 한 터미널에서 `guidebook`을 실행합니다. 다른 터미널의 Git 작업 디렉터리에서 Hook을 등록하고 Codex를 시작합니다.
 
 ```sh
+guidebook hook
 codex
 ```
 
 프로젝트 `.codex/config.toml`은 `apply_patch`와 `Bash` 도구 실행 이후 Agent Guidebook Hook을 호출합니다. 최초 실행 때 `/hooks`에서 이 Hook 정의를 신뢰해야 합니다. 프로젝트 설정 등록은 Hook 신뢰를 대신하지 않습니다. 자세한 내용은 [Codex Hooks 문서](https://learn.chatgpt.com/docs/hooks)를 참고합니다.
 
-프로젝트별 지침은 `.agents/guides` 아래 지침별 디렉터리에 `guideline.yaml`과 `content.md`를 함께 둡니다. Hook은 프로젝트 Git `origin`과 지침 범위가 일치할 때 관련 지침을 제공합니다.
+프로젝트별 지침은 `.agent`(해당 디렉터리가 없으면 `.agents/guides`) 아래 지침별 디렉터리에 `guideline.yaml`과 `content.md`를 함께 둡니다. Hook은 프로젝트 Git `origin`과 지침 범위가 일치할 때 관련 지침을 제공합니다.
 
 같은 세션에서 `apply_patch`와 `Bash`는 검증 이력을 공유합니다. 절대 경로와 내용의 SHA-256이 이전에 검증한 파일과 같으면 지침 검색을 건너뜁니다. 검색에 실패한 파일은 다음 호출에서 다시 검증합니다.
 
@@ -96,31 +97,21 @@ cat "$GUIDEBOOK_TRACE"
 
 ## 여러 Git 저장소에서 로컬 서버 공유
 
-Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. Java 25, Bash 5, GNU coreutils, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. SpringKit 루트에서 빌드하고 설치합니다.
+Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. Java 25, Bash 5, GNU coreutils, Python 3.11 이상, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. SpringKit 루트에서 빌드하고 설치합니다.
 
 ```bash
 cd agent-guidebook
 ./gradlew --no-daemon nativeClient
 cd ..
 tools/agent-guidebook/bin/install-local.sh
-"$HOME/.local/bin/guidebook" serve
+"$HOME/.local/bin/guidebook"
 ```
 
-실행 파일과 라이브러리는 `~/.local/share/agent-guidebook`에 설치됩니다. 서버는 포그라운드에서 실행합니다. 다른 터미널에서도 같은 사용자의 `~/.local/bin/guidebook hook`이 전용 소켓을 찾습니다. 종료할 때는 서버 터미널에서 Ctrl+C를 누릅니다. 업데이트할 때는 먼저 서버를 종료하고 빌드와 설치를 다시 실행합니다.
+실행 파일과 라이브러리는 `~/.local/share/agent-guidebook`에 설치됩니다. 서버는 포그라운드에서 실행합니다. 다른 터미널에서도 같은 사용자의 `~/.local/bin/guidebook post-tool-use`이 전용 소켓을 찾습니다. 종료할 때는 서버 터미널에서 Ctrl+C를 누릅니다. 업데이트할 때는 먼저 서버를 종료하고 빌드와 설치를 다시 실행합니다.
 
-사용할 각 저장소의 `.codex/config.toml`에서 기존 Guidebook 등록을 아래 설정으로 교체합니다. Hook은 한 번만 등록합니다.
+사용할 각 저장소에서 `guidebook hook`을 실행합니다. 현재 Git 루트의 `.codex/config.toml`에 Bash와 apply_patch용 PostToolUse 명령을 등록합니다. 이 저장소의 기존 명령은 교체하고 같은 명령은 한 번만 등록합니다. `~/.local/bin`이 PATH에 없으면 `"$HOME/.local/bin/guidebook" hook`을 사용합니다.
 
-```toml
-[[hooks.PostToolUse]]
-matcher = "^(apply_patch|Bash)$"
-
-[[hooks.PostToolUse.hooks]]
-type = "command"
-command = '"$HOME/.local/bin/guidebook" hook'
-timeout = 10
-```
-
-Codex에서 Hook을 신뢰한 뒤 각 저장소에서 사용합니다. 서버는 입력의 `cwd`에서 가장 가까운 Git 루트의 `.agents/guides`를 읽습니다. 상대 경로는 요청한 디렉터리 기준입니다. 각 저장소에 지침과 Git origin이 필요합니다. 같은 세션과 지침 ID는 저장소를 옮겨도 한 번만 제공합니다.
+Codex에서 Hook을 신뢰한 뒤 각 저장소에서 사용합니다. 서버는 입력의 `cwd`에서 가장 가까운 Git 루트에서 `.agent`를 먼저 찾고 이 디렉터리가 없으면 `.agents/guides`를 읽습니다. 사용자 홈의 지침은 검색하지 않습니다. 상대 경로는 요청한 디렉터리 기준입니다. 각 저장소에 지침과 Git origin이 필요합니다. 같은 세션과 지침 ID는 저장소를 옮겨도 한 번만 제공합니다.
 
 `~/.cache/agent-guidebook`은 현재 사용자만 접근할 수 있는 권한 700 디렉터리입니다. 중복 기동은 거부합니다. 강제 종료 뒤 다시 시작하면 잠금을 얻은 프로세스가 남은 소켓을 정리합니다. 서버가 없으면 Hook은 오류로 종료합니다.
 

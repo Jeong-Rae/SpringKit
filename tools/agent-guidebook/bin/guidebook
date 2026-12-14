@@ -7,7 +7,7 @@ export AGENT_GUIDEBOOK_APP_EXECUTABLE="$app/bin/agent-guidebook"
 export GUIDEBOOK_CLIENT="$app/bin/guidebook-client"
 export GUIDEBOOK_SOCKET="$runtime/server.sock"
 
-case "${1:-}" in
+case "${1:-serve}" in
   serve)
     umask 077
     mkdir -p "$runtime"
@@ -27,10 +27,13 @@ case "${1:-}" in
     exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --serve "$GUIDEBOOK_SOCKET"
     ;;
   hook)
+    exec python3 "$app/bin/register-hook.py"
+    ;;
+  post-tool-use)
     exec "$app/hooks/post-tool-use.sh"
     ;;
   *)
-    echo '사용법: guidebook serve | guidebook hook' >&2
+    echo '사용법: guidebook | guidebook hook | guidebook post-tool-use' >&2
     exit 64
     ;;
 esac
