@@ -1,5 +1,20 @@
 # Agent Guidebook
 
+## Linux x86-64 릴리스 설치
+
+GitHub Releases에서 `agent-guidebook-linux-x64.tar.gz`와 같은 이름의 `.sha256` 파일을 받습니다. Java 25, Python 3.11 이상, Git, Bash 5, GNU coreutils와 flock이 필요합니다. 기존 서버는 먼저 종료합니다.
+
+```bash
+sha256sum -c agent-guidebook-linux-x64.tar.gz.sha256
+tar -xzf agent-guidebook-linux-x64.tar.gz
+agent-guidebook/bin/install-local.sh
+"$HOME/.local/bin/guidebook"
+```
+
+다른 터미널에서 사용할 Git 저장소로 이동한 다음 `"$HOME/.local/bin/guidebook" hook`을 실행합니다. SQLite 조회 도구는 압축을 푼 디렉터리의 `bin/inspect-db.sh`입니다.
+
+Guidebook 관련 PR, develop 변경과 수동 실행에서는 GitHub Actions가 테스트와 설치 확인 후 패키지와 체크섬을 실행 산출물로 보관합니다. `guidebook-v*` 태그를 푸시하면 같은 검증을 거쳐 해당 태그의 초안 릴리스에 첨부합니다. 같은 태그를 재실행할 때는 초안의 동일한 이름을 가진 파일만 교체합니다. 로컬에서는 agent-guidebook 디렉터리에서 GraalVM 25로 `./gradlew --no-daemon releaseTar`를 실행하면 tools/agent-guidebook/build/distributions 아래에 패키지가 생성됩니다.
+
 ## 준비
 
 필요한 도구는 Java 25, Bash, Gradle Wrapper, Codex CLI입니다. SpringKit 루트에서 JVM 앱의 배포본을 준비합니다.

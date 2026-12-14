@@ -1,0 +1,81 @@
+name: Agent Guidebook
+
+on:
+  pull_request:
+    paths:
+      - "agent-guidebook/**"
+      - "tools/agent-guidebook/bin/**"
+      - ".agents/guides/**"
+      - ".github/workflows/agent-guidebook.yml"
+  push:
+    branches: [develop]
+    tags: ["guidebook-v*"]
+    paths:
+      - "agent-guidebook/**"
+      - "tools/agent-guidebook/bin/**"
+      - ".agents/guides/**"
+      - ".github/workflows/agent-guidebook.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          version: "25.0"
+          distribution: graalvm
+          cache: gradle
+      - name: Format, test and package
+        working-directory: agent-guidebook
+        run: |
+          ./gradlew spotlessApply
+          ./gradlew test --tests 'com.springkit.agentguidebook.*'
+          ./gradlew build releaseTar
+      - name: Check installation and create checksum
+        working-directory: tools/agent-guidebook/build/distributions
+        run: |
+          archive=agent-guidebook-linux-x64.tar.gz
+          sha256sum "$archive" > "$archive.sha256"
+          tar -xzf "$archive"
+          agent-guidebook/bin/install-local.sh
+          "$HOME/.local/share/agent-guidebook/bin/guidebook-client"
+          git init --quiet "$RUNNER_TEMP/test-project"
+          cd "$RUNNER_TEMP/test-project"
+          "$HOME/.local/bin/guidebook" hook </dev/null
+          grep -F 'guidebook" post-tool-use' .codex/config.toml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: agent-guidebook-linux-x64
+          path: tools/agent-guidebook/build/distributions/agent-guidebook-linux-x64.tar.gz*
+          if-no-files-found: error
+
+  draft-release:
+    needs: package
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/guidebook-v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: agent-guidebook-linux-x64
+      - name: Attach verified files to the tag's draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          archive=agent-guidebook-linux-x64.tar.gz
+          sha256sum -c "$archive.sha256"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes
+          fi
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
+          gh release upload "$GITHUB_REF_NAME" "$archive" "$archive.sha256" --clobber
