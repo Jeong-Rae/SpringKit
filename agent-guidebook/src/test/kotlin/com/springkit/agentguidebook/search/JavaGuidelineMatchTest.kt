@@ -71,6 +71,12 @@ class JavaGuidelineMatchTest :
                       "record PlayerNameProjection(String name) {}",
                       "Optional<Player> findById(UUID id);",
                   ),
+              "nest-jpa-composite-key-types-java" to
+                  listOf(
+                      "@IdClass(MembershipKey.class)",
+                      "@jakarta.persistence.IdClass(MembershipEntity.Key.class)",
+                      "@Id\nprivate UUID teamId;\n@Id\nprivate UUID playerId;",
+                  ),
               "map-jpa-uuid-keys-java" to
                   listOf(
                       "@JdbcTypeCode(SqlTypes.BINARY)",
@@ -292,6 +298,7 @@ class JavaGuidelineMatchTest :
               setOf(
                   "limit-jpa-cascade-operations-java",
                   "use-jpa-projections-java",
+                  "nest-jpa-composite-key-types-java",
                   "map-jpa-uuid-keys-java",
                   "use-jpa-mapping-defaults-java",
                   "declare-jpa-modifying-queries-java",
@@ -338,6 +345,7 @@ class JavaGuidelineMatchTest :
                   "use-jpa-mapping-defaults-java" to "@Query(\"SELECT p FROM Player p\")",
                   "limit-jpa-cascade-operations-java" to "@Column",
                   "use-jpa-projections-java" to "@Entity class Player {}",
+                  "nest-jpa-composite-key-types-java" to "@Id private UUID id;",
                   "map-jpa-uuid-keys-java" to "UUID requestId;",
                   "omit-redundant-spring-web-binding-arguments-java" to "@Bean",
                   "omit-redundant-spring-web-mapping-arguments-java" to "@PathVariable",

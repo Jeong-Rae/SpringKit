@@ -1,0 +1,13 @@
+id: nest-jpa-composite-key-types-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '@(?:[\w$]+\.)*IdClass\b|@(?:[\w$]+\.)*Id\b[\s\S]*?@(?:[\w$]+\.)*Id\b'
+content: content.md
