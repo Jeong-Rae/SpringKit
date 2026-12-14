@@ -27,21 +27,70 @@ class JavaGuidelineMatchTest :
                       "/** Returns the current instance. */",
                       "/**\n * Confirms removal.\n */\nvoid confirmRemoval() {}",
                   ),
-              "write-jpa-queries-and-mappings-java" to
+              "use-jpa-derived-queries-java" to
                   listOf(
                       "interface PlayerRepository extends JpaRepository<Player, UUID> {}",
                       "interface PlayerRepository extends Repository<Player, UUID> {}",
-                      "@Query(\"SELECT p FROM Player p\")",
-                      "@Transactional(readOnly = true)",
-                      "@jakarta.persistence.ManyToOne",
-                      "@JdbcTypeCode(SqlTypes.BINARY)",
+                      "Optional<Player> findByPlayer_Id(UUID id);",
                   ),
-              "omit-redundant-spring-annotation-arguments-java" to
+              "uppercase-jpa-query-keywords-java" to
+                  listOf(
+                      "@Query(\"SELECT p FROM Player p\")",
+                  ),
+              "omit-redundant-jpa-query-parameters-java" to
+                  listOf(
+                      "@Param(\"id\") UUID id",
+                      "@Query(\"SELECT p FROM Player p WHERE p.id = :id\")",
+                  ),
+              "declare-jpa-modifying-queries-java" to
+                  listOf(
+                      "@Modifying",
+                      "@Query(\"DELETE FROM Player p\")",
+                  ),
+              "define-transaction-boundaries-java" to
+                  listOf(
+                      "@Transactional(readOnly = true)",
+                      "localCredentialJpaRepository.countByPlayerId(playerId);",
+                      "playerRepository.updateName(id, name);",
+                      "@Service",
+                  ),
+              "use-jpa-mapping-defaults-java" to
+                  listOf(
+                      "@Entity",
+                      "@Column",
+                      "@jakarta.persistence.ManyToOne",
+                  ),
+              "limit-jpa-cascade-operations-java" to
+                  listOf(
+                      "@jakarta.persistence.ManyToOne",
+                      "@OneToMany",
+                  ),
+              "use-jpa-projections-java" to
+                  listOf(
+                      "@Query(\"SELECT p FROM Player p\")",
+                      "record PlayerNameProjection(String name) {}",
+                      "Optional<Player> findById(UUID id);",
+                  ),
+              "map-jpa-uuid-keys-java" to
+                  listOf(
+                      "@JdbcTypeCode(SqlTypes.BINARY)",
+                      "@Id\nprivate UUID id;",
+                  ),
+              "omit-redundant-spring-web-binding-arguments-java" to
+                  listOf(
+                      "@PathVariable(\"id\") UUID id",
+                      "import org.springframework.web.bind.annotation.RequestPart;",
+                  ),
+              "omit-redundant-spring-web-mapping-arguments-java" to
                   listOf(
                       "@GetMapping(\"/players/{id}\")",
-                      "@PathVariable(\"id\") UUID id",
+                      "@ResponseStatus",
+                  ),
+              "omit-redundant-spring-bean-configuration-arguments-java" to
+                  listOf(
                       "@org.springframework.context.annotation.Bean",
-                      "import org.springframework.web.bind.annotation.RequestPart;",
+                      "@Autowired",
+                      "@ConfigurationProperties",
                   ),
               "make-missing-and-failure-states-explicit-java" to
                   listOf(
@@ -223,8 +272,18 @@ class JavaGuidelineMatchTest :
           val ids =
               setOf(
                   "document-return-and-exception-conditions-in-javadoc-java",
-                  "write-jpa-queries-and-mappings-java",
-                  "omit-redundant-spring-annotation-arguments-java",
+                  "use-jpa-derived-queries-java",
+                  "uppercase-jpa-query-keywords-java",
+                  "omit-redundant-jpa-query-parameters-java",
+                  "declare-jpa-modifying-queries-java",
+                  "define-transaction-boundaries-java",
+                  "use-jpa-mapping-defaults-java",
+                  "limit-jpa-cascade-operations-java",
+                  "use-jpa-projections-java",
+                  "map-jpa-uuid-keys-java",
+                  "omit-redundant-spring-web-binding-arguments-java",
+                  "omit-redundant-spring-web-mapping-arguments-java",
+                  "omit-redundant-spring-bean-configuration-arguments-java",
               )
           val context =
               ApplicabilityContext(
@@ -241,6 +300,30 @@ class JavaGuidelineMatchTest :
                   context.copy(repository = RepositoryIdentity("Jeong-Rae", "SpringKit"))
               ) shouldBe false
               guideline.isApplicable(context.copy(language = Language("kotlin"))) shouldBe false
+            }
+          }
+        }
+
+        scenario("세분화한 지침은 관련 없는 기술 구문에 일치하지 않습니다.") {
+          val unrelated =
+              mapOf(
+                  "use-jpa-derived-queries-java" to "@Entity class Player {}",
+                  "uppercase-jpa-query-keywords-java" to "@Id private UUID id;",
+                  "omit-redundant-jpa-query-parameters-java" to "@OneToMany",
+                  "declare-jpa-modifying-queries-java" to "@Entity",
+                  "define-transaction-boundaries-java" to "@Entity class Player {}",
+                  "use-jpa-mapping-defaults-java" to "@Query(\"SELECT p FROM Player p\")",
+                  "limit-jpa-cascade-operations-java" to "@Column",
+                  "use-jpa-projections-java" to "@Entity class Player {}",
+                  "map-jpa-uuid-keys-java" to "UUID requestId;",
+                  "omit-redundant-spring-web-binding-arguments-java" to "@Bean",
+                  "omit-redundant-spring-web-mapping-arguments-java" to "@PathVariable",
+                  "omit-redundant-spring-bean-configuration-arguments-java" to "@GetMapping",
+              )
+          unrelated.forEach { (id, snippet) ->
+            val guideline = javaGuidelines.single { it.id.value == id }
+            withClue("$id: $snippet") {
+              guideline.matches(snippet) shouldBe false
             }
           }
         }

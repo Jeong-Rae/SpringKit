@@ -1,0 +1,13 @@
+id: use-jpa-projections-java
+scope:
+  repositories:
+    - Jeong-Rae/MasterServer
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:Jpa|Crud|PagingAndSorting|ListCrud)Repository\b|\bRepository\s*<|@(?:[\w$]+\.)*(?:Query)\b|\b(?:find|read|get|query|search|stream|count|exists|delete|remove)(?:\w*)By\w*\s*\(|\b\w*Projection\b'
+content: content.md

@@ -1,0 +1,13 @@
+id: omit-redundant-spring-web-mapping-arguments-java
+scope:
+  repositories:
+    - Jeong-Rae/MasterServer
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '@(?:[\w$]+\.)*(?:RequestMapping|GetMapping|PostMapping|PutMapping|PatchMapping|DeleteMapping|ResponseStatus|ExceptionHandler)\b'
+content: content.md

@@ -54,7 +54,7 @@ Java 정규식은 변경된 파일 전체에서 관련 지침을 선택하는 �
 
 ## MasterServer Java 지침
 
-Javadoc 작성, JPA 조회와 매핑, Spring Boot 어노테이션 인자에 관한 지침은 `Jeong-Rae/MasterServer`의 Java 파일 변경에 적용합니다. MasterServer에서 사용하려면 `.agents/guides/java`에 해당 지침 디렉터리 세 개를 복사하고, MasterServer 루트에서 설치된 Guidebook을 호출하도록 Codex Hook을 연결합니다. 기존 인라인 YAML 지침이 있다면 Guidebook이 탐색하는 `.agents/guides` 밖으로 옮깁니다.
+Javadoc 작성, JPA 조회와 매핑, Spring Boot 어노테이션 인자에 관한 지침은 `Jeong-Rae/MasterServer`의 Java 파일 변경에 적용합니다. MasterServer에서 사용하려면 `.agents/guides/java`에 Javadoc 지침과 분할된 JPA·트랜잭션·Spring 지침 디렉터리 12개를 복사하고, MasterServer 루트에서 설치된 Guidebook을 호출하도록 Codex Hook을 연결합니다. 기존 통합 JPA 및 Spring Boot 지침 디렉터리 두 개는 제거합니다. 지침 ID가 변경되므로 새 ID에 해당하는 지침은 기존 세션에서도 관련 파일을 다시 검색할 때 제공될 수 있습니다. 기존 인라인 YAML 지침이 있다면 Guidebook이 탐색하는 `.agents/guides` 밖으로 옮깁니다.
 
 ## 지침 파일 구성
 
