@@ -640,7 +640,7 @@ class GuidelineProvisionIntegrationTest :
       }
     })
 
-private data class ProvisionProject(
+internal data class ProvisionProject(
     val cwd: Path,
     val sourceFile: Path,
 )
@@ -703,7 +703,7 @@ object ProvisionIntegrationJvmProbe {
   }
 }
 
-private fun provideGuidelinesUseCase(
+internal fun provideGuidelinesUseCase(
     cwd: Path,
     databasePath: Path,
     clock: Clock = FIXED_CLOCK,
@@ -728,7 +728,7 @@ private fun request(
         filepaths = listOf(project.sourceFile),
     )
 
-private fun withProvisionProject(action: (ProvisionProject) -> Unit) {
+internal fun withProvisionProject(action: (ProvisionProject) -> Unit) {
   val cwd = Files.createTempDirectory("guidebook-provision-")
 
   try {
@@ -752,14 +752,14 @@ private fun runGit(cwd: Path, vararg arguments: String) {
   check(exitCode == 0) { "테스트용 Git 명령이 실패했습니다: $output" }
 }
 
-private fun writeSource(cwd: Path, relativePath: String, content: String): Path {
+internal fun writeSource(cwd: Path, relativePath: String, content: String): Path {
   val filepath = cwd.resolve(relativePath)
   Files.createDirectories(filepath.parent)
   Files.writeString(filepath, content, StandardCharsets.UTF_8)
   return filepath
 }
 
-private fun writeGuideline(
+internal fun writeGuideline(
     cwd: Path,
     relativePath: String,
     id: String,
