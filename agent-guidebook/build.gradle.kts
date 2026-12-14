@@ -107,6 +107,7 @@ tasks.register<Exec>("nativeClient") {
   commandLine(
       "native-image",
       "-Ob",
+      "-march=compatibility",
       "--no-fallback",
       "-J-Xmx2400m",
       "--parallelism=2",
@@ -116,4 +117,29 @@ tasks.register<Exec>("nativeClient") {
       binary.get().asFile.absolutePath,
       "com.springkit.agentguidebook.provision.codex.SocketClient",
   )
+}
+
+tasks.register<Tar>("releaseTar") {
+  dependsOn("nativeClient")
+  archiveFileName.set("agent-guidebook-linux-x64.tar.gz")
+  compression = Compression.GZIP
+  filesMatching(
+      listOf("**/*.sh", "**/guidebook", "**/bin/agent-guidebook", "**/guidebook-client")
+  ) {
+    permissions { unix("rwxr-xr-x") }
+  }
+  destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+  into("agent-guidebook") {
+    from("../tools/agent-guidebook/bin") {
+      into("bin")
+      include("guidebook", "install-local.sh", "register-hook.py", "score.py", "inspect-db.sh")
+    }
+    from(layout.buildDirectory.dir("install/agent-guidebook")) {
+      into("build/install/agent-guidebook")
+    }
+    from(layout.buildDirectory.file("guidebook-client")) {
+      into("build")
+    }
+    from("README.md")
+  }
 }
