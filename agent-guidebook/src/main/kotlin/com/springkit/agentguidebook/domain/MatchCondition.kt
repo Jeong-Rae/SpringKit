@@ -22,6 +22,9 @@ class MatchCondition(patterns: Collection<String>) {
   fun matches(source: String): Boolean =
       Timing.measure("regex") { regex?.containsMatchIn(source) ?: false }
 
+  internal fun occurrences(source: String): Sequence<MatchResult> =
+      regex?.findAll(source) ?: emptySequence()
+
   override fun equals(other: Any?): Boolean =
       this === other || (other is MatchCondition && patterns == other.patterns)
 

@@ -169,3 +169,20 @@ sqlite3 -init /dev/null -readonly -header -column "$db" \
   'SELECT session_id, guideline_id, provided_at FROM provision
    ORDER BY julianday(provided_at) DESC, session_id, guideline_id LIMIT 30;'
 ```
+
+## 지침의 맥락과 정규식 평가
+
+조사할 작업 사본에서 `guidebook investigate`를 실행하면 `~/.adaptive-guidebook/research/run-*`에 조사 자료가 생깁니다. 출력된 경로를 사용합니다. 조사 명령은 세션의 제공 이력을 변경하지 않습니다.
+
+```bash
+run=$(guidebook investigate)
+cat "$run/snapshot.json"
+# labels.json의 각 relevant와 reason을 검토해 입력합니다.
+guidebook score "$run"
+```
+
+snapshot.json에는 변경된 일반 텍스트 파일의 HEAD와 현재 전문, 지침별 본문과 정규식, 저장소·언어·이벤트 조건, 각 일치 문자열과 위치가 들어갑니다. 위치는 0부터 세는 UTF-16 단위이며 end는 포함하지 않습니다. 신규 파일의 before는 null입니다. 파일마다 모든 지침을 조사하므로 첫 일치 이후의 후보와 미일치도 확인할 수 있습니다. Git이 무시하지 않은 미추적 파일도 포함됩니다. 삭제된 파일과 심볼릭 링크는 제외합니다. 매번 별도 디렉터리에 저장합니다.
+
+labels.json에서 파일 버전과 지침 한 쌍마다 지침의 설명과 적용 조건이 코드 맥락에 맞으면 true, 무관하면 false, 보류하면 null을 입력합니다. reason에 판단 근거를 남깁니다. 예를 들어 분기문 지침의 if가 기획 문장의 if에만 일치했다면 false입니다. 규칙을 잘 지킨 코드여도 지침이 관련되면 true입니다.
+
+score의 total과 guides는 적용 범위와 정규식을 모두 반영합니다. regex_only는 범위 필터 전 정규식만의 결과입니다. cases에서 누락(FN)을 먼저 검토합니다. 보류(pending)는 지표 계산에서 제외합니다. 분모가 0이면 지표는 null입니다. 규칙 개선은 재현율을 먼저 비교하고 누락이 늘지 않는 후보 중 오탐(FP)이 적은 후보를 선택합니다. 동일한 입력의 반복 성능 시험은 정확도 표본으로 중복 집계하지 않습니다.

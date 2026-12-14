@@ -37,13 +37,7 @@ class SearchGuidelinesUseCase(
       return emptyList()
     }
 
-    val guidelines =
-        Timing.measure("guides") {
-          val local = cwd.resolve(".agent")
-          inputReader.readGuidelines(
-              if (Files.isDirectory(local)) local else cwd.resolve(GUIDELINE_DIRECTORY)
-          )
-        }
+    val guidelines = Timing.measure("guides") { inputReader.readGuidelines(guidelineRoot(cwd)) }
 
     val hasNoGuidelines = guidelines.isEmpty()
     if (hasNoGuidelines) {
@@ -81,7 +75,11 @@ class SearchGuidelinesUseCase(
   }
 
   private companion object {
-    const val GUIDELINE_DIRECTORY = ".agents/guides"
     val FILE_CHANGED = GuidelineEvent("file_changed")
   }
+}
+
+internal fun guidelineRoot(cwd: Path): Path {
+  val local = cwd.resolve(".agent")
+  return if (Files.isDirectory(local)) local else cwd.resolve(".agents/guides")
 }
