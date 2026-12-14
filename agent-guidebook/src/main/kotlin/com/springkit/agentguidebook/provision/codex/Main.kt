@@ -11,6 +11,10 @@ import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
   Timing.boot(System.currentTimeMillis())
+  if (args.size == 2 && args[0] == "--investigate") {
+    investigate(Path.of(args[1]))
+    return
+  }
   if (args.size == 2 && args[0] == "--serve") {
     serve(Path.of(args[1]))
     return

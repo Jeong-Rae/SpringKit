@@ -26,6 +26,14 @@ case "${1:-serve}" in
     fi
     exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --serve "$GUIDEBOOK_SOCKET"
     ;;
+  investigate)
+    umask 077
+    root=$(git rev-parse --show-toplevel)
+    exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --investigate "$root"
+    ;;
+  score)
+    exec python3 "$app/bin/score.py" "${2:?조사 디렉터리를 지정하세요.}"
+    ;;
   hook)
     exec python3 "$app/bin/register-hook.py"
     ;;
@@ -33,7 +41,7 @@ case "${1:-serve}" in
     exec "$app/hooks/post-tool-use.sh"
     ;;
   *)
-    echo '사용법: guidebook | guidebook hook | guidebook post-tool-use' >&2
+    echo '사용법: guidebook | guidebook hook | guidebook investigate | guidebook score DIR' >&2
     exit 64
     ;;
 esac
