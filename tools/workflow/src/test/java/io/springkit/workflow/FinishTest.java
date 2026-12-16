@@ -29,7 +29,7 @@ class FinishTest extends RepositoryTest {
     head = cmd.git("rev-parse", "HEAD");
     cmd.git("push", "origin", "feature/A");
     squash = cmd.git("commit-tree", "HEAD^{tree}", "-p", "main", "-m", "[A] 제목");
-    cmd.git("push", "origin", squash + ":refs/heads/main");
+    Files.writeString(state.resolve("squash"), squash);
     String url = "https://github.com/example/project.git";
     cmd.git("remote", "set-url", "origin", url);
     cmd.git("config", "url." + repo.resolve("origin.git") + ".insteadOf", url);
@@ -48,18 +48,21 @@ class FinishTest extends RepositoryTest {
   }
 
   @Test
-  void gates() throws Exception {
+  void maintainerCannotMergeWithPendingChecksOrLocalChanges() throws Exception {
     prepare(false);
     Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pending\"}]");
     maintainer.at(at).denied("CI 통과", "change finish");
     assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
-    Files.writeString(at.resolve("dirty"), "保");
+    assertTrue(
+        main.git("ls-remote", "origin", "refs/heads/main")
+            .startsWith(main.git("rev-parse", "main")));
+    Files.writeString(at.resolve("dirty"), "보존");
     maintainer.at(at).denied("미커밋", "change finish");
     assertTrue(Files.isDirectory(at));
   }
 
   @Test
-  void retargetBeforeMerge() throws Exception {
+  void maintainerMustWaitForApprovalAfterRetargeting() throws Exception {
     prepare(true);
     var file = state.resolve("pr");
     var initial = Files.readString(file);
@@ -156,7 +159,7 @@ class FinishTest extends RepositoryTest {
     parent.git("push", "origin", "feature/A");
     var newHead = parent.git("rev-parse", "HEAD");
     var newSquash = parent.git("commit-tree", "HEAD^{tree}", "-p", "main", "-m", "[A] 제목");
-    parent.git("push", "--force", "origin", newSquash + ":refs/heads/main");
+    Files.writeString(state.resolve("squash"), newSquash);
     for (String name : new String[] {"pr", "merged"}) {
       var file = state.resolve(name);
       Files.writeString(

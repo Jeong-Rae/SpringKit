@@ -8,7 +8,7 @@ import org.junit.jupiter.api.*;
 
 class SpaceTest extends RepositoryTest {
   @Test
-  void open() throws Exception {
+  void developerReopensChangeOnlyWithMatchingGoal() throws Exception {
     developer.denied("잘못된 식별자", "space open A");
     assertEquals(developer.run("space open A --goal G"), developer.run("space open A"));
     developer.denied("기존 Change", "space open A --goal H");
@@ -16,7 +16,7 @@ class SpaceTest extends RepositoryTest {
   }
 
   @Test
-  void stack() throws Exception {
+  void developerCanExtendOnlyTheLastStackMember() throws Exception {
     developer.run("space open A --goal G --stack G");
     developer.run("space open B --goal G --after A");
     developer.denied("선형 Stack", "space open C --goal G --after A");
@@ -25,7 +25,7 @@ class SpaceTest extends RepositoryTest {
   }
 
   @Test
-  void lateStack() throws Exception {
+  void developerAddsDependencyWithoutAffectingIndependentWork() throws Exception {
     var first = Path.of(developer.run("space open C-101 --goal G-10"));
     var cmd = new Commands(first);
     cmd.git("commit", "--allow-empty", "-m", "first");
@@ -38,7 +38,7 @@ class SpaceTest extends RepositoryTest {
   }
 
   @Test
-  void rollback() throws Exception {
+  void developerKeepsOriginalBranchWhenSpaceCreationFails() throws Exception {
     var cmd = new Commands(repo);
     cmd.git("branch", "feature/A");
     developer.denied("git worktree", "space open A --goal G --stack G");

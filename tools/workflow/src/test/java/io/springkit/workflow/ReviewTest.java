@@ -23,7 +23,7 @@ class ReviewTest extends RepositoryTest {
     Files.writeString(
         state.resolve("pr"),
         """
- {"number":42,"state":"OPEN","headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G"}
+ {"number":42,"state":"OPEN","isDraft":true,"headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G"}
  """);
     body = Files.writeString(state.resolve("PR 본문.md"), "내용");
   }
@@ -43,6 +43,7 @@ class ReviewTest extends RepositoryTest {
     assertTrue(developer.run("review show").contains("diff"));
     assertTrue(calls().contains("statusCheckRollup"));
     assertEquals("closed", developer.run("review delete"));
+    assertTrue(reviewer.run("review show").contains("\"state\":\"CLOSED\""));
     assertTrue(Files.isDirectory(at));
   }
 
@@ -81,7 +82,7 @@ class ReviewTest extends RepositoryTest {
     assertEquals("A keep", maintainer.run("change keep"));
     assertFalse(Files.exists(state.resolve("calls")));
     assertEquals("ready", maintainer.run("change ready"));
-    assertTrue(calls().contains("pr ready 42"));
+    assertTrue(reviewer.run("review show").contains("\"isDraft\":false"));
   }
 
   @Test
@@ -93,12 +94,9 @@ class ReviewTest extends RepositoryTest {
     Files.delete(failure);
     assertEquals("draft", developer.publish("제목", body));
     developer.denied("기존 PR", open, "--body-file", body.toString());
-    var file = state.resolve("pr");
-    Files.writeString(
-        file,
-        Files.readString(file)
-            .replace("\"state\":\"OPEN\"", "\"state\":\"CLOSED\",\"isDraft\":true"));
+    developer.run("review delete");
     developer.publish("제목", body);
     assertTrue(calls().contains("pr reopen 42"));
+    assertTrue(reviewer.run("review show").contains("\"state\":\"OPEN\""));
   }
 }

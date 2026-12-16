@@ -13,13 +13,15 @@ case "$1 $2" in
   fi;;
  esac; echo "]";;
  "pr checks") cat "$state/checks";;
- "pr merge") cp "$state/merged" "$state/pr";;
+ "pr merge")
+  git push "$state/../../origin.git" "$(cat "$state/squash"):refs/heads/main"
+  cp "$state/merged" "$state/pr";;
  'pr view') cat "$state/pr";;
  'pr diff') case "$3" in 43) echo B;;44) echo C;;*) echo diff;;esac;;
  "pr create") if [ -f "$state/fail" ]; then exit 1; fi; mv "$state/new" "$state/pr"; echo draft;;
- "pr reopen") echo reopened;;
- "pr ready") echo ready;;
- 'pr close') echo closed;;
+ "pr reopen") sed -i 's/"state":"CLOSED"/"state":"OPEN"/' "$state/pr"; echo reopened;;
+ "pr ready") sed -i 's/"isDraft":true/"isDraft":false/' "$state/pr"; echo ready;;
+ 'pr close') sed -i 's/"state":"OPEN"/"state":"CLOSED"/' "$state/pr"; echo closed;;
  'pr edit') if [ "$3" = 43 ]; then echo "$5" > "$state/B.base"; elif [ "$3" = 44 ]; then echo "$5" > "$state/C.base"; fi; echo updated;;
  "api repos/example/project/issues/comments/1") echo '{"issue_url":"https://api.github.com/repos/example/project/issues/42"}';;
  "api repos/example/project/pulls/comments/2") echo '{"pull_request_url":"https://api.github.com/repos/example/project/pulls/42"}';;

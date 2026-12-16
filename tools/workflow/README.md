@@ -35,8 +35,7 @@ cd tools/workflow
 
 `nativeCompile`은 `build/native/workflow`를 만듭니다. `releaseTar`는 실행 파일과
 README를 `build/distributions/workflow-linux-x64.tar.gz`에 묶습니다.
-`nativeTest`는 두 작업을 순서대로 실행하고 압축을 푼 바이너리로 3단계 Stack의
-생성부터 종료까지 검증합니다. GitHub 응답은 테스트용 `gh`로 대체합니다.
+`nativeTest`는 두 작업을 순서대로 실행하고 압축을 푼 바이너리로 JVM 배포본과 같은 인수 시나리오를 실행합니다.
 
 GitHub Actions는 `workflow-v1.0.0`처럼 `workflow-v*` 태그를 푸시할 때만 실행됩니다.
 빌드와 테스트가 통과하면 압축 파일과 SHA-256 체크섬을 GitHub 초안 릴리즈에
@@ -80,8 +79,21 @@ workflow review show
 
 ## 구현 구조
 
-`Main`은 인자를 파싱하고 명령별 진입점을 호출합니다. `space`, `review`, `change`는
+picocli가 인자 검증과 명령별 도움말을 담당합니다. `Main`은 검증한 명령을 해당 Usecase에 전달합니다. `space`, `review`, `change`는
 각 명령의 실행 순서를 관리합니다. `domain/Change`가 브랜치 관계와 상태를 관리하고
 `infra`가 Git, GitHub 및 로컬 기록에 접근합니다.
 
-테스트는 임시 Git 저장소와 모의 `gh`를 사용합니다. 실제 GitHub에 게시하지 않습니다.
+GitHub PR 응답은 Gson으로 `PullRequest` 레코드에 매핑합니다. JSON으로 읽는
+레코드를 변경할 때는 GraalVM의 `reachability-metadata.json`도 확인합니다.
+
+## 인수 테스트
+
+`test`는 Gradle이 설치한 JVM 실행 파일을, `nativeTest`는 배포 압축 파일에서
+추출한 바이너리를 별도 프로세스로 실행합니다. 두 작업 모두 같은 시나리오를 사용합니다.
+
+개발자는 작업 공간을 열고 PR을 게시합니다. 리뷰어는 댓글을 작성하고 관리자는
+승인과 CI 상태를 확인한 뒤 Change를 종료합니다. 각 Actor는 작업 디렉터리에서
+CLI를 실행하고 종료 코드, 출력, 파일과 Git 이력으로 결과를 확인합니다.
+
+Git 저장소와 원격 저장소는 임시 디렉터리에 만듭니다. GitHub의 응답과 병합은
+테스트용 `gh`가 모사합니다. 실제 GitHub 계정 권한과 네트워크는 검증하지 않습니다.
