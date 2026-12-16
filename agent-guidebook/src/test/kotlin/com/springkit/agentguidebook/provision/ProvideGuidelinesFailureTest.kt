@@ -30,7 +30,7 @@ class ProvideGuidelinesFailureTest :
 
           val thrown =
               shouldThrow<IllegalArgumentException> {
-                fixture.useCase.execute(request("session-a"))
+                fixture.useCase(request("session-a"))
               }
 
           thrown shouldBe failure

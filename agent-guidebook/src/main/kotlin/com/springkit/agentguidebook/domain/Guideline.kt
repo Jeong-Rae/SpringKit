@@ -25,6 +25,17 @@ class Guideline(
 
   fun matches(source: String): Boolean = match.matches(source)
 
+  fun appliesTo(
+      repository: RepositoryIdentity,
+      event: GuidelineEvent,
+      sources: Collection<SourceFile>,
+  ) = sources.any { source ->
+    isApplicable(ApplicabilityContext(repository, source.language, event)) &&
+        matches(source.content)
+  }
+
+  fun matched() = MatchedGuideline(id, content)
+
   override fun equals(other: Any?): Boolean =
       this === other || (other is Guideline && id == other.id)
 
