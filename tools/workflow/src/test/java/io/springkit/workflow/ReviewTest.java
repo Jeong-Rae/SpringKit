@@ -11,7 +11,9 @@ class ReviewTest extends RepositoryTest {
 
   @BeforeEach
   void change() throws Exception {
-    at = Path.of(run("space open A --goal G"));
+    developer = developer.opens("A", "--goal", "G");
+    at = developer.directory();
+    maintainer = maintainer.at(at);
     state = Files.createDirectory(repo.resolve(".git/mock"));
     var cmd = new Commands(at);
     cmd.git("remote", "set-url", "origin", "https://github.com/example/project.git");
@@ -25,7 +27,7 @@ class ReviewTest extends RepositoryTest {
   }
 
   String execute(String args) throws Exception {
-    return Main.execute(at, args.replace("FILE", state.resolve("body").toString()).split(" "));
+    return developer.run(args.replace("FILE", state.resolve("body").toString()));
   }
 
   String calls() throws Exception {
@@ -33,7 +35,7 @@ class ReviewTest extends RepositoryTest {
   }
 
   @Test
-  void lifecycle() throws Exception {
+  void developerPublishesRevisesAndWithdrawsDraft() throws Exception {
     Files.move(state.resolve("pr"), state.resolve("new"));
     assertEquals("draft", execute("review open --title 제목 --body-file FILE"));
     assertTrue(
@@ -50,7 +52,7 @@ class ReviewTest extends RepositoryTest {
   void mismatch() throws Exception {
     var file = state.resolve("pr");
     Files.writeString(file, Files.readString(file).replace("Goal: G", "Goal: X"));
-    assertThrows(IllegalArgumentException.class, () -> execute("review delete"));
+    developer.denied("PR과 Change", "review delete");
     assertFalse(calls().contains("pr close"));
   }
 
@@ -62,7 +64,7 @@ class ReviewTest extends RepositoryTest {
     execute("review reply create --id 2 --body-file FILE");
     execute("review reply update --id 3 --body-file FILE");
     execute("review reply delete --id 3");
-    assertThrows(IllegalArgumentException.class, () -> execute("review reply delete --id 2"));
+    developer.denied("PR 또는 댓글", "review reply delete --id 2");
     assertTrue(calls().contains("issues/42/comments -X POST"));
     assertTrue(calls().contains("pulls/42/comments/2/replies -X POST"));
     for (String path : new String[] {"issues/comments/1", "pulls/comments/3"}) {
@@ -72,15 +74,15 @@ class ReviewTest extends RepositoryTest {
   }
 
   @Test
-  void decisions() throws Exception {
+  void maintainerKeepsDiscardedWorkBeforeRequestingReview() throws Exception {
     Files.writeString(at.resolve("work"), "보존");
-    assertEquals("A drop", execute("change drop"));
-    assertTrue(run("space list").contains("drop"));
-    assertThrows(IllegalStateException.class, () -> execute("change ready"));
+    assertEquals("A drop", maintainer.run("change drop"));
+    assertTrue(maintainer.run("space list").contains("drop"));
+    maintainer.denied("폐기", "change ready");
     assertEquals("보존", Files.readString(at.resolve("work")));
-    assertEquals("A keep", execute("change keep"));
+    assertEquals("A keep", maintainer.run("change keep"));
     assertFalse(Files.exists(state.resolve("calls")));
-    assertEquals("ready", execute("change ready"));
+    assertEquals("ready", maintainer.run("change ready"));
     assertTrue(calls().contains("pr ready 42"));
   }
 
@@ -89,10 +91,10 @@ class ReviewTest extends RepositoryTest {
     Files.move(state.resolve("pr"), state.resolve("new"));
     var failure = Files.createFile(state.resolve("fail"));
     String open = "review open --title 제목 --body-file FILE";
-    assertThrows(java.io.IOException.class, () -> execute(open));
+    developer.denied("gh pr", open.replace("FILE", state.resolve("body").toString()));
     Files.delete(failure);
     assertEquals("draft", execute(open));
-    assertThrows(IllegalStateException.class, () -> execute(open));
+    developer.denied("기존 PR", open.replace("FILE", state.resolve("body").toString()));
     var file = state.resolve("pr");
     Files.writeString(
         file,

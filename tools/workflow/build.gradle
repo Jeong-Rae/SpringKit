@@ -12,12 +12,19 @@ dependencies {
 }
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
-    systemProperty "workflow.classpath", sourceSets.main.runtimeClasspath.asPath
+    inputs.file("src/test/fixtures/gh")
     environment "PATH", "${file('src/test/fixtures')}:${System.getenv('PATH')}"
 }
 spotless {
     ratchetFrom providers.gradleProperty("spotlessRatchetFrom").orElse(providers.environmentVariable("SPOTLESS_RATCHET_FROM")).getOrElse("HEAD")
     java { googleJavaFormat('1.30.0') }
+}
+
+test {
+    dependsOn installDist
+    def installation = layout.buildDirectory.dir("install/workflow")
+    inputs.dir(installation)
+    systemProperty "workflow.executable", installation.get().file("bin/workflow").asFile.absolutePath
 }
 
 def nativeBinary = layout.buildDirectory.file("native/workflow")
@@ -54,7 +61,6 @@ tasks.register("nativeTest", Test) {
     dependsOn releaseTar
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
-    filter { includeTestsMatching("io.springkit.workflow.FinishTest.chain") }
     def archive = tasks.releaseTar.archiveFile
     inputs.file(archive)
     systemProperty "workflow.archive", archive.get().asFile.absolutePath
