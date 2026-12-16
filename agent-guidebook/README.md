@@ -1,75 +1,63 @@
 # Agent Guidebook
 
-## Linux x86-64 릴리스 설치
+## 목적 및 설명
 
-GitHub Releases에서 `agent-guidebook-linux-x64.tar.gz`와 같은 이름의 `.sha256` 파일을 받습니다. Java 25, Python 3.11 이상, Git, Bash 5, GNU coreutils와 flock이 필요합니다. 기존 서버는 먼저 종료합니다.
+Agent Guidebook은 Codex가 코드를 변경할 때 작업에 필요한 개발 지침을 자동으로 제공합니다. 프로젝트의 개발 규칙, 설계 원칙, 코딩 관례 등을 지침으로 작성해 사용할 수 있습니다.
+
+변경된 파일의 저장소, 언어, 코드 내용에 따라 관련 지침을 선택합니다. 같은 세션에서는 각 지침을 한 번만 제공하므로 에이전트가 작업과 무관한 지침을 읽거나 같은 지침을 반복해서 읽는 일을 줄일 수 있습니다.
+
+## 사용법
+
+### 설치법
+
+[GitHub Releases](https://github.com/Jeong-Rae/SpringKit/releases)에서 `agent-guidebook-linux-x64.tar.gz`를 내려받아 설치합니다.
 
 ```bash
-sha256sum -c agent-guidebook-linux-x64.tar.gz.sha256
 tar -xzf agent-guidebook-linux-x64.tar.gz
 agent-guidebook/bin/install-local.sh
-"$HOME/.local/bin/guidebook"
 ```
 
-다른 터미널에서 사용할 Git 저장소로 이동한 다음 `"$HOME/.local/bin/guidebook" hook`을 실행합니다. SQLite 조회 도구는 압축을 푼 디렉터리의 `bin/inspect-db.sh`입니다.
+### 실행법
 
-Guidebook 관련 PR, develop 변경과 수동 실행에서는 GitHub Actions가 테스트와 설치 확인 후 패키지와 체크섬을 실행 산출물로 보관합니다. `guidebook-v*` 태그를 푸시하면 같은 검증을 거쳐 해당 태그의 초안 릴리스에 첨부합니다. 같은 태그를 재실행할 때는 초안의 동일한 이름을 가진 파일만 교체합니다. 로컬에서는 agent-guidebook 디렉터리에서 GraalVM 25로 `./gradlew --no-daemon releaseTar`를 실행하면 tools/agent-guidebook/build/distributions 아래에 패키지가 생성됩니다.
+터미널에서 Guidebook을 실행합니다.
 
-## 준비
-
-필요한 도구는 Java 25, Bash, Gradle Wrapper, Codex CLI입니다. SpringKit 루트에서 JVM 앱의 배포본을 준비합니다.
-
-```sh
-cd agent-guidebook
-./gradlew installDist
-cd ..
+```bash
+~/.local/bin/guidebook
 ```
 
-Gradle 산출물은 `tools/agent-guidebook/build` 아래에 생성됩니다. 실행 앱은 `tools/agent-guidebook/build/install/agent-guidebook/bin/agent-guidebook`이고, 프로젝트 Hook 진입점은 `tools/agent-guidebook/bin/post-tool-use.sh`입니다.
+다른 터미널에서 사용할 Git 저장소의 루트로 이동해 Codex Hook을 등록하고 Codex를 실행합니다.
 
-## 사용
-
-아래 설치 절차로 Guidebook을 설치한 뒤 한 터미널에서 `guidebook`을 실행합니다. 다른 터미널의 Git 작업 디렉터리에서 Hook을 등록하고 Codex를 시작합니다.
-
-```sh
-guidebook hook
+```bash
+~/.local/bin/guidebook hook
 codex
 ```
 
-프로젝트 `.codex/config.toml`은 `apply_patch`와 `Bash` 도구 실행 이후 Agent Guidebook Hook을 호출합니다. 최초 실행 때 `/hooks`에서 이 Hook 정의를 신뢰해야 합니다. 프로젝트 설정 등록은 Hook 신뢰를 대신하지 않습니다. 자세한 내용은 [Codex Hooks 문서](https://learn.chatgpt.com/docs/hooks)를 참고합니다.
+최초 실행 시 Codex의 `/hooks`에서 Guidebook Hook을 신뢰합니다. 프로젝트에 지침을 작성하면 Codex가 파일을 변경할 때 관련 지침을 제공받습니다.
 
-프로젝트별 지침은 `.agent`(해당 디렉터리가 없으면 `.agents/guides`) 아래 지침별 디렉터리에 `guideline.yaml`과 `content.md`를 함께 둡니다. Hook은 프로젝트 Git `origin`과 지침 범위가 일치할 때 관련 지침을 제공합니다.
+여러 프로젝트에서 사용하려면 각 저장소에서 Hook을 등록합니다. Guidebook 서버는 하나만 실행하면 됩니다. 서버를 종료하려면 Ctrl+C를 누릅니다.
 
-같은 세션에서 `apply_patch`와 `Bash`는 검증 이력을 공유합니다. 절대 경로와 내용의 SHA-256이 이전에 검증한 파일과 같으면 지침 검색을 건너뜁니다. 검색에 실패한 파일은 다음 호출에서 다시 검증합니다.
+### 의존성
 
-같은 Session에는 각 지침을 한 번만 제공합니다. 제공 이력은 `~/.adaptive-guidebook/adaptive-guidebook.db`에 기록합니다.
+| 용도 | 요구 사항 |
+| --- | --- |
+| 실행 환경 | Linux x86-64 |
+| 필수 도구 | Java 25, Python 3.11 이상, Git, Bash 5 이상, GNU coreutils, `flock`, Codex CLI |
+| 로그 조회 | `sqlite3` (`-readonly` 지원) |
 
-## 언어별 지침
+### 지침 작성 방법
 
-`.agents/guides/kt`와 `.agents/guides/java`에 언어별 지침을 둡니다. 디렉터리 이름은 탐색 경로이며 실제 적용 언어는 YAML의 `scope.languages`로 결정합니다. Kotlin 지침은 기존 ID를 유지하고 Java 지침에는 `-java`를 붙입니다.
-
-변경된 파일은 무시 확장자 목록에 포함되지 않으면 UTF-8로 읽습니다. `.kt`와 `.kts`는 `kotlin`, 다른 확장자는 소문자 확장자 자체, 확장자가 없는 파일은 `unknown`으로 식별합니다. 일반적인 바이너리 확장자는 읽기 전에 제외합니다. 제외 목록에 없는 파일의 UTF-8 디코딩 오류는 기존 소스 읽기 오류로 전달합니다.
-
-Java 정규식은 변경된 파일 전체에서 관련 지침을 선택하는 조건입니다. 관련 지침의 검색 누락(False Negative)을 최소화하기 위해 Java 구문과 관련 토큰을 넓게 감지합니다. 주석, 문자열, 올바른 구현 또는 관련성이 낮은 코드가 일치하는 경우(False Positive)도 허용합니다. Agent는 제공된 본문을 참고해 적용 여부를 판단합니다. 정규식 일치는 설계 규칙 위반을 확정하지 않습니다. 모든 Do Not 예제와 관련 Java 구문을 검색 대상으로 검증합니다.
-
-## JPA와 Spring Java 지침
-
-JPA, 트랜잭션, Spring 지침 13개는 `scope.repositories: ["*"]`로 모든 저장소의 Java 파일 변경에 적용합니다. 지침을 사용하려면 대상 저장소에서 Guidebook이 탐색하는 디렉터리에 지침을 배치하고 Codex Hook을 연결합니다. 기존 통합 JPA 및 Spring Boot 지침 디렉터리 두 개는 제거합니다. 지침 ID가 변경되므로 기존 세션에서도 관련 파일을 다시 검색하면 새 지침이 제공될 수 있습니다.
-
-Javadoc 반환 및 예외 조건 지침은 기존과 같이 `Jeong-Rae/MasterServer`에만 적용합니다. 기존 인라인 YAML 지침이 있다면 Guidebook이 탐색하는 디렉터리 밖으로 옮깁니다.
-
-## 지침 파일 구성
+Git `origin`이 설정된 저장소의 `.agents/guides`에 지침별 디렉터리를 생성합니다. 저장소 루트에 `.agent`가 있으면 해당 디렉터리를 사용합니다.
 
 ```text
-.agents/guides/java/{guideline}/
+.agents/guides/interface-java/
   guideline.yaml
   content.md
 ```
 
-`guideline.yaml`에는 지침 ID, 적용 범위, 이벤트, 매칭 조건과 본문 참조를 둡니다.
+`guideline.yaml`에는 지침을 제공할 조건을 작성합니다. 아래 예시는 Java 파일에 `interface`가 포함되었을 때 제공할 지침입니다.
 
 ```yaml
-id: example-java
+id: interface-java
 scope:
   repositories: ["*"]
   languages: [java]
@@ -81,128 +69,70 @@ match:
 content: content.md
 ```
 
-`content.md`에는 에이전트에 제공할 Markdown 본문을 작성합니다. `content`는 같은 디렉터리의 `content.md`를 가리켜야 합니다. 본문 파일이 없거나 비어 있거나 UTF-8로 읽을 수 없으면 지침 로딩 오류가 발생합니다. 절대 경로, 상위 디렉터리 참조, 심볼릭 링크 및 인라인 본문은 허용하지 않습니다.
+| 필드 | 설명 |
+| --- | --- |
+| `id` | 지침의 고유 식별자 |
+| `scope.repositories` | 적용할 저장소 (`"*"`: 전체 저장소) |
+| `scope.languages` | 적용할 언어 (`java`, `kotlin`, `"*"` 등) |
+| `when` | 지침을 검색할 이벤트 (`file_changed`: 파일 변경) |
+| `match.any` | 변경된 파일에 하나 이상 일치해야 하는 정규식 목록 |
+| `content` | 지침 본문 (`content.md`) |
 
-## Shell 도구 변경 파일 검색
+`content.md`에는 에이전트가 따라야 할 지침을 Markdown으로 작성합니다. 예:
 
-`Bash` 도구 실행 이후 JGit으로 Worktree와 Index의 변경 파일을 조회합니다. `sed`, Python, 리다이렉션 등 명령의 종류와 종료 코드에 관계없이 현재 추가, 수정 또는 충돌 상태인 일반 파일을 기존 지침 검색에 전달합니다. 삭제된 파일은 제외합니다.
+```markdown
+# 인터페이스 설계
 
-이전에 변경한 파일도 검색 대상이 될 수 있습니다. 같은 Session에 이미 제공한 지침은 다시 제공하지 않습니다. Git에 무시된 파일, 명령 내부에서 커밋하거나 원래 내용으로 되돌린 파일은 Git 상태에 남지 않으면 검색하지 않습니다. Codex는 프로젝트 루트에서 실행합니다.
-
-## 호출별 시간 측정
-
-Bash 5 이상에서 기록할 일반 파일의 절대 경로를 지정합니다. Hook을 실행할 프로젝트 루트에서 설치 경로를 맞춰 실행합니다. 실제 세션 이력과 분리하려면 새 임시 디렉터리를 Java의 사용자 디렉터리로 지정합니다.
-
-```bash
-app=/workspaces/SpringKit/tools/agent-guidebook/build/install/agent-guidebook
-run_dir=$(mktemp -d)
-export GUIDEBOOK_TRACE="$run_dir/timing.tsv"
-export AGENT_GUIDEBOOK_APP_EXECUTABLE="$app/bin/agent-guidebook"
-export JAVA_OPTS="-Duser.home=$run_dir"
-printf '{"hook_event_name":"PostToolUse","tool_name":"Bash","session_id":"sample","cwd":"%s"}' "$PWD" |
-  "$app/hooks/post-tool-use.sh"
-cat "$GUIDEBOOK_TRACE"
+인터페이스는 호출자가 필요로 하는 행위를 정의합니다.
+구현체의 내부 상태와 구현 방식은 노출하지 않습니다.
 ```
 
-탭으로 구분한 열은 호출 ID, 작업, 상태, 경과 시간(ns) 순입니다. `process`는 Bash가 앱을 시작해 종료 코드를 받기까지의 벽시계 시간입니다. 내부 작업은 단조 시계로 측정합니다. `factory`와 `application`을 뺀 나머지에는 JVM 시작과 종료, 계측 비용도 포함됩니다. `input`은 `git` 또는 `paths`를 포함하며 `provide`는 DB와 검색을 포함합니다. 중첩 시간을 합산하면 중복됩니다.
+정규식은 관련 지침을 검색하는 조건입니다. 지침의 적용 여부는 에이전트가 코드의 맥락을 검토해 판단합니다.
 
-`start` 다음에 `ok` 또는 `error`가 기록됩니다. `process`의 종료 상태는 앱 종료 코드입니다. 강제 종료 시 완료 기록이 없는 가장 안쪽 작업부터 확인합니다. 처리 대상이 없으면 `provide`가 없습니다. 기록 실패는 무시합니다. `unset GUIDEBOOK_TRACE`로 끕니다.
+### 명령어별 기능
 
-`boot`는 Bash에서 앱을 호출하기 직전부터 JVM이 main에 진입할 때까지입니다. 벽시계 해상도는 1ms입니다. `stdin`, `parse`, `gitOpen`, `gitStatus`는 입력과 Git 처리에 속합니다. `sources`는 소스 검증과 읽기, `review`는 파일별 검증 이력 처리이며 `hash`를 포함합니다.
+| 명령어 | 기능 |
+| --- | --- |
+| `guidebook` | Guidebook 서버 실행 |
+| `guidebook hook` | 현재 프로젝트에 Codex Hook 등록 |
+| `guidebook investigate` | 변경된 파일과 지침의 일치 여부 조사 |
+| `guidebook score DIR` | 조사 결과를 바탕으로 지침 검색 정확도 평가 |
 
-`guides`에는 경로 탐색(discover), YAML 읽기와 해석(yamlRead, yamlParse), 본문 조회(document), 정규식 컴파일(compile)이 포함됩니다. `match`에서 정규식을 평가한 시간은 `regex`입니다. `connect`는 JDBC 연결, `schema`는 테이블 확인, `history`와 `record`는 제공 이력 조회와 저장입니다. `response`는 응답 생성(render)과 쓰기(write)를 포함합니다. 각 호출에서 반복한 구간은 같은 이름의 완료 시간을 더해 비교합니다.
+`~/.local/bin`이 `PATH`에 없으면 `~/.local/bin/guidebook`으로 실행합니다.
 
-## 여러 Git 저장소에서 로컬 서버 공유
-
-Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. Java 25, Bash 5, GNU coreutils, Python 3.11 이상, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. SpringKit 루트에서 빌드하고 설치합니다.
-
-```bash
-cd agent-guidebook
-./gradlew --no-daemon nativeClient
-cd ..
-tools/agent-guidebook/bin/install-local.sh
-"$HOME/.local/bin/guidebook"
-```
-
-실행 파일과 라이브러리는 `~/.local/share/agent-guidebook`에 설치됩니다. 서버는 포그라운드에서 실행합니다. 다른 터미널에서도 같은 사용자의 `~/.local/bin/guidebook post-tool-use`이 전용 소켓을 찾습니다. 종료할 때는 서버 터미널에서 Ctrl+C를 누릅니다. 업데이트할 때는 먼저 서버를 종료하고 빌드와 설치를 다시 실행합니다.
-
-사용할 각 저장소에서 `guidebook hook`을 실행합니다. 현재 Git 루트의 `.codex/config.toml`에 Bash와 apply_patch용 PostToolUse 명령을 등록합니다. 이 저장소의 기존 명령은 교체하고 같은 명령은 한 번만 등록합니다. `~/.local/bin`이 PATH에 없으면 `"$HOME/.local/bin/guidebook" hook`을 사용합니다.
-
-Codex에서 Hook을 신뢰한 뒤 각 저장소에서 사용합니다. 서버는 입력의 `cwd`에서 가장 가까운 Git 루트에서 `.agent`를 먼저 찾고 이 디렉터리가 없으면 `.agents/guides`를 읽습니다. 사용자 홈의 지침은 검색하지 않습니다. 상대 경로는 요청한 디렉터리 기준입니다. 각 저장소에 지침과 Git origin이 필요합니다. 같은 세션과 지침 ID는 저장소를 옮겨도 한 번만 제공합니다.
-
-`~/.cache/agent-guidebook`은 현재 사용자만 접근할 수 있는 권한 700 디렉터리입니다. 중복 기동은 거부합니다. 강제 종료 뒤 다시 시작하면 잠금을 얻은 프로세스가 남은 소켓을 정리합니다. 서버가 없으면 Hook은 오류로 종료합니다.
-
-## 임시 소켓으로 직접 실행
-
-전용 소켓 경로를 직접 정하려면 SpringKit 루트에서 아래 명령을 사용합니다.
+작성한 지침이 필요한 상황에서 제공되는지 평가하려면 프로젝트에서 다음 명령을 실행합니다.
 
 ```bash
-cd agent-guidebook
-./gradlew --no-daemon nativeClient
-cd ..
-build="$PWD/tools/agent-guidebook/build"
-export AGENT_GUIDEBOOK_APP_EXECUTABLE="$build/install/agent-guidebook/bin/agent-guidebook"
-export GUIDEBOOK_CLIENT="$build/guidebook-client"
-socket_dir=$(mktemp -d)
-export GUIDEBOOK_SOCKET="$socket_dir/guide.sock"
-"$AGENT_GUIDEBOOK_APP_EXECUTABLE" --serve "$GUIDEBOOK_SOCKET" &
-server_pid=$!
+run=$(~/.local/bin/guidebook investigate)
 ```
 
-소켓이 생성되면 같은 셸에서 Codex를 실행합니다. MasterServer에서는 설치본의 `hooks/post-tool-use.sh`를 PostToolUse 명령으로 지정하고 환경 변수를 전달합니다. 내부 계측이 필요하면 서버를 시작하기 전에 `GUIDEBOOK_TRACE`를 내보냅니다. 서버와 클라이언트가 같은 경로에 호출 ID를 기록합니다.
-
-서버는 현재 사용자가 소유한 권한 700 디렉터리의 Unix 소켓에서 요청을 순서대로 처리합니다. 요청마다 입력의 cwd에서 지침을 다시 읽습니다. 소켓 연결이 실패하면 오류를 반환합니다. 클라이언트는 8초 뒤 종료 신호를 보내고 1초 더 지나면 강제 종료합니다. DB 기록 후 응답 전달이 실패하면 이력만 남을 수 있어 자동 재시도는 하지 않습니다. 연결 종료만으로 진행 중인 DB 작업이 취소되지는 않습니다.
-
-세션을 마치면 서버를 종료합니다. 강제 종료로 소켓이 남으면 다음 시작 시 새 임시 디렉터리를 사용합니다.
+`$run/snapshot.json`에서 검색 결과를 확인하고 `$run/labels.json`에 실제 관련 여부(`relevant`: `true`, `false`, 보류 시 `null`)와 판단 근거(`reason`)를 작성합니다.
 
 ```bash
-kill "$server_pid"
-wait "$server_pid" || true
-unset GUIDEBOOK_SOCKET GUIDEBOOK_CLIENT
-rmdir "$socket_dir"
+~/.local/bin/guidebook score "$run"
 ```
 
-서버 모드에서 `write`는 메모리 버퍼 쓰기, `transfer`는 소켓 응답 전송입니다. 서버 기동은 요청 전에 한 번 실행하므로 요청마다 `boot`를 기록하지 않습니다.
+관련 지침이 누락되거나 무관한 지침이 선택되는지 확인할 수 있습니다.
 
-## SQLite 제공 이력 조회
+### 로그 조회
 
-Bash와 `-readonly`를 지원하는 sqlite3가 필요합니다. Guidebook 실행 후 SpringKit 루트에서 조회합니다. Java의 기본 사용자 디렉터리를 쓰면 DB는 `~/.adaptive-guidebook/adaptive-guidebook.db`에 있습니다. `-Duser.home`을 지정했다면 해당 디렉터리 아래의 DB를 선택합니다.
+어떤 지침이 에이전트에 제공되었는지 확인하려면 릴리스 압축을 푼 위치에서 다음 명령을 실행합니다.
 
 ```bash
-db="$HOME/.adaptive-guidebook/adaptive-guidebook.db"
-tools/agent-guidebook/bin/inspect-db.sh recent "$db"
-tools/agent-guidebook/bin/inspect-db.sh sessions "$db"
-tools/agent-guidebook/bin/inspect-db.sh guidelines "$db"
-tools/agent-guidebook/bin/inspect-db.sh schema "$db"
+agent-guidebook/bin/inspect-db.sh
 ```
 
-인자를 생략하면 기본 DB의 최근 30건을 표시합니다. sessions와 guidelines는 각각 세션별, 지침별 제공 횟수를 표시합니다. 파일이 없으면 오류로 종료합니다. provision의 기본 키는 session_id와 guideline_id이며 provided_at은 UTC 기준 제공 시각 문자열입니다. reviewed_source는 파일 내용 검증 이력입니다.
+| 조회 인자 | 기능 |
+| --- | --- |
+| `recent` (기본값) | 최근 제공 이력 30건 |
+| `sessions` | 세션별 지침 제공 횟수 |
+| `guidelines` | 지침별 제공 횟수 |
 
-같은 스키마와 최근 30건을 직접 조회할 수 있습니다.
+## JPA와 Spring Java 지침
 
-```bash
-sqlite3 -init /dev/null -readonly "$db" '.schema provision'
-sqlite3 -init /dev/null -readonly -header -column "$db" \
-  'SELECT session_id, guideline_id, provided_at FROM provision
-   ORDER BY julianday(provided_at) DESC, session_id, guideline_id LIMIT 30;'
-```
+JPA, 트랜잭션, Spring 지침 13개는 `scope.repositories: ["*"]`로 모든 저장소의 Java 파일 변경에 적용합니다. 지침을 사용하려면 대상 저장소에서 Guidebook이 탐색하는 디렉터리에 지침을 배치하고 Codex Hook을 연결합니다. 기존 통합 JPA 및 Spring Boot 지침 디렉터리 두 개는 제거합니다. 지침 ID가 변경되므로 기존 세션에서도 관련 파일을 다시 검색하면 새 지침이 제공될 수 있습니다.
 
-## 지침의 맥락과 정규식 평가
-
-조사할 작업 사본에서 `guidebook investigate`를 실행하면 `~/.adaptive-guidebook/research/run-*`에 조사 자료가 생깁니다. 출력된 경로를 사용합니다. 조사 명령은 세션의 제공 이력을 변경하지 않습니다.
-
-```bash
-run=$(guidebook investigate)
-cat "$run/snapshot.json"
-# labels.json의 각 relevant와 reason을 검토해 입력합니다.
-guidebook score "$run"
-```
-
-snapshot.json에는 변경된 일반 텍스트 파일의 HEAD와 현재 전문, 지침별 본문과 정규식, 저장소·언어·이벤트 조건, 각 일치 문자열과 위치가 들어갑니다. 위치는 0부터 세는 UTF-16 단위이며 end는 포함하지 않습니다. 신규 파일의 before는 null입니다. 파일마다 모든 지침을 조사하므로 첫 일치 이후의 후보와 미일치도 확인할 수 있습니다. Git이 무시하지 않은 미추적 파일도 포함됩니다. 삭제된 파일과 심볼릭 링크는 제외합니다. 매번 별도 디렉터리에 저장합니다.
-
-labels.json에서 파일 버전과 지침 한 쌍마다 지침의 설명과 적용 조건이 코드 맥락에 맞으면 true, 무관하면 false, 보류하면 null을 입력합니다. reason에 판단 근거를 남깁니다. 예를 들어 분기문 지침의 if가 기획 문장의 if에만 일치했다면 false입니다. 규칙을 잘 지킨 코드여도 지침이 관련되면 true입니다.
-
-score의 total과 guides는 적용 범위와 정규식을 모두 반영합니다. regex_only는 범위 필터 전 정규식만의 결과입니다. cases에서 누락(FN)을 먼저 검토합니다. 보류(pending)는 지표 계산에서 제외합니다. 분모가 0이면 지표는 null입니다. 규칙 개선은 재현율을 먼저 비교하고 누락이 늘지 않는 후보 중 오탐(FP)이 적은 후보를 선택합니다. 동일한 입력의 반복 성능 시험은 정확도 표본으로 중복 집계하지 않습니다.
+Javadoc 반환 및 예외 조건 지침은 기존과 같이 `Jeong-Rae/MasterServer`에만 적용합니다. 기존 인라인 YAML 지침이 있다면 Guidebook이 탐색하는 디렉터리 밖으로 옮깁니다.
 
 ## 저장소별 로컬 HTTP 서버
 
