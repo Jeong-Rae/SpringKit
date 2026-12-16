@@ -6,6 +6,7 @@ case "$1 $2" in
  'pr view') cat "$state/pr";;
  'pr diff') echo diff;;
  'pr create') echo draft;;
+ "pr ready") echo ready;;
  'pr close') echo closed;;
  'pr edit') echo updated;;
  "api repos/example/project/issues/comments/1") echo '{"issue_url":"https://api.github.com/repos/example/project/issues/42"}';;

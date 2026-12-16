@@ -1,5 +1,6 @@
 package io.springkit.workflow;
 
+import io.springkit.workflow.change.*;
 import io.springkit.workflow.infra.*;
 import io.springkit.workflow.review.*;
 import io.springkit.workflow.space.*;
@@ -77,6 +78,9 @@ public class Main {
                 .updateReply(opts.get("--id"), opts.get("--body-file"));
         case "review reply delete" ->
             new Conversation(Github.current(w)).deleteReply(opts.get("--id"));
+        case "change ready" -> new ReadyChange(Github.current(w)).execute();
+        case "change keep" -> new KeepChange(w).execute();
+        case "change drop" -> new DropChange(w).execute();
         default -> throw new IllegalArgumentException(command);
       };
     }

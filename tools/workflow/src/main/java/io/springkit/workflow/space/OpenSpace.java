@@ -23,6 +23,7 @@ public record OpenSpace(Workspace w) {
       var parent = w.get(after);
       w.verify(parent);
       if (parent.stack() == null
+          || "drop".equals(parent.decision())
           || !parent.goal().equals(goal)
           || stack != null && !stack.equals(parent.stack())
           || w.all().stream().anyMatch(c -> after.equals(c.after())))

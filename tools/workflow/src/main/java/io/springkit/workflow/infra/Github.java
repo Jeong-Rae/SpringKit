@@ -8,6 +8,8 @@ import java.util.*;
 public record Github(Workspace w, Change change, String repo) {
   public static Github current(Workspace w) throws Exception {
     var c = w.current();
+    if ("drop".equals(c.decision()))
+      throw new IllegalStateException("폐기한 Change입니다. 유지하려면 change keep을 실행하세요.");
     var remote = w.cmd.git("remote", "get-url", "origin");
     var repo =
         remote

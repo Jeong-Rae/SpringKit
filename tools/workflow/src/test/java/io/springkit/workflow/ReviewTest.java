@@ -69,4 +69,17 @@ class ReviewTest extends RepositoryTest {
       assertTrue(calls().contains(path + " -X DELETE"));
     }
   }
+
+  @Test
+  void decisions() throws Exception {
+    Files.writeString(at.resolve("work"), "보존");
+    assertEquals("A drop", execute("change drop"));
+    assertTrue(run("space list").contains("drop"));
+    assertThrows(IllegalStateException.class, () -> execute("change ready"));
+    assertEquals("보존", Files.readString(at.resolve("work")));
+    assertEquals("A keep", execute("change keep"));
+    assertFalse(Files.exists(state.resolve("calls")));
+    assertEquals("ready", execute("change ready"));
+    assertTrue(calls().contains("pr ready 42"));
+  }
 }
