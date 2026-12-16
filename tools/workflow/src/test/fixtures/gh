@@ -3,6 +3,9 @@ set -eu
 state=$(git rev-parse --path-format=absolute --git-common-dir)/mock
 echo "$*" >> "$state/calls"
 case "$1 $2" in
+ "pr list") echo "["; cat "$state/pr"; echo "]";;
+ "pr checks") cat "$state/checks";;
+ "pr merge") cp "$state/merged" "$state/pr";;
  'pr view') cat "$state/pr";;
  'pr diff') echo diff;;
  'pr create') echo draft;;

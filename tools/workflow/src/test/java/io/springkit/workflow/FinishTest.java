@@ -1,0 +1,81 @@
+package io.springkit.workflow;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.springkit.workflow.infra.*;
+import java.nio.file.*;
+import org.junit.jupiter.api.*;
+
+class FinishTest extends RepositoryTest {
+  Path state, at;
+  Commands main;
+  String head, squash;
+
+  void prepare(boolean stack) throws Exception {
+    main = new Commands(repo);
+    at = Path.of(run("space open A --goal G" + (stack ? " --stack G" : "")));
+    state = Files.createDirectory(repo.resolve(".git/mock"));
+    var cmd = new Commands(at);
+    Files.writeString(
+        at.resolve("gradlew"),
+        """
+ #!/bin/sh
+ echo "$1" >> .git/mock/tasks
+ test ! -f .git/mock/fail
+ """);
+    at.resolve("gradlew").toFile().setExecutable(true);
+    cmd.git("add", "gradlew");
+    cmd.git("commit", "-m", "Feature: 작업");
+    head = cmd.git("rev-parse", "HEAD");
+    cmd.git("push", "origin", "feature/A");
+    squash = cmd.git("commit-tree", "HEAD^{tree}", "-p", "main", "-m", "[A] 제목");
+    cmd.git("push", "origin", squash + ":refs/heads/main");
+    String url = "https://github.com/example/project.git";
+    cmd.git("remote", "set-url", "origin", url);
+    cmd.git("config", "url." + repo.resolve("origin.git") + ".insteadOf", url);
+    String open =
+        """
+ {"number":42,"state":"OPEN","headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G","baseRefName":"main","headRefOid":"%s","reviewDecision":"APPROVED","isDraft":false,"mergeCommit":{"oid":"%s"}}
+ """
+            .formatted(head, squash);
+    Files.writeString(state.resolve("pr"), open);
+    Files.writeString(state.resolve("merged"), open.replace("OPEN", "MERGED"));
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pass\"}]");
+  }
+
+  String finish() throws Exception {
+    return Main.execute(at, "change", "finish");
+  }
+
+  @Test
+  void gates() throws Exception {
+    prepare(false);
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pending\"}]");
+    assertThrows(IllegalStateException.class, this::finish);
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
+    Files.writeString(at.resolve("dirty"), "保");
+    assertThrows(java.io.IOException.class, this::finish);
+    assertTrue(Files.isDirectory(at));
+  }
+
+  @Test
+  void resume() throws Exception {
+    prepare(false);
+    var fail = Files.createFile(state.resolve("fail"));
+    assertThrows(java.io.IOException.class, this::finish);
+    assertTrue(Files.exists(at));
+    assertEquals(squash, main.git("rev-parse", "HEAD"));
+    Files.delete(fail);
+    assertEquals("A " + squash, finish());
+    assertFalse(Files.exists(at));
+    assertEquals("", run("space list"));
+    assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/A"));
+    assertEquals(
+        1,
+        Files.readAllLines(state.resolve("calls")).stream()
+            .filter(s -> s.startsWith("pr merge"))
+            .count());
+    assertEquals(
+        "spotlessApply\nspotlessApply\ntest\nbuild\n", Files.readString(state.resolve("tasks")));
+  }
+}

@@ -64,6 +64,11 @@ public class Workspace {
             .equals(dir.getParent())) throw new IOException("작업 공간 불일치");
   }
 
+  public void clean(Path path) throws Exception {
+    if (!new Commands(path).git("status", "--porcelain").isEmpty())
+      throw new IOException("미커밋 작업이 있습니다 " + path);
+  }
+
   public Change current() throws Exception {
     var c = get(Path.of(cmd.git("rev-parse", "--show-toplevel")).getFileName().toString());
     verify(c);

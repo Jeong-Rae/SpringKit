@@ -33,6 +33,7 @@ public class Main {
       String id = command.equals("space open") ? a.remove() : null;
       var allowed =
           switch (command) {
+            case "change finish" -> Set.of("--id");
             case "space open" -> Set.of("--goal", "--after", "--stack");
             case "review open", "review update" -> Set.of("--title", "--body-file");
             case "review comment create" -> Set.of("--body-file");
@@ -49,7 +50,8 @@ public class Main {
         if (!allowed.contains(key) || a.isEmpty() || opts.put(key, a.remove()) != null)
           throw new IllegalArgumentException("잘못된 옵션 " + key);
       }
-      if (!command.equals("space open")
+      if (!command.equals("change finish")
+          && !command.equals("space open")
           && !command.equals("review update")
           && !opts.keySet().containsAll(allowed))
         throw new IllegalArgumentException("필수 옵션 " + allowed);
@@ -81,6 +83,7 @@ public class Main {
         case "change ready" -> new ReadyChange(Github.current(w)).execute();
         case "change keep" -> new KeepChange(w).execute();
         case "change drop" -> new DropChange(w).execute();
+        case "change finish" -> new FinishChange(w).execute(opts.get("--id"));
         default -> throw new IllegalArgumentException(command);
       };
     }

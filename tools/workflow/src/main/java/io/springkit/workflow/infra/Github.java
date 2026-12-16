@@ -7,10 +7,13 @@ import java.util.*;
 
 public record Github(Workspace w, Change change, String repo) {
   public static Github current(Workspace w) throws Exception {
-    var c = w.current();
+    return forChange(w, w.current());
+  }
+
+  public static Github forChange(Workspace w, Change c) throws Exception {
     if ("drop".equals(c.decision()))
       throw new IllegalStateException("폐기한 Change입니다. 유지하려면 change keep을 실행하세요.");
-    var remote = w.cmd.git("remote", "get-url", "origin");
+    var remote = w.cmd.git("config", "--get", "remote.origin.url");
     var repo =
         remote
             .replaceFirst("^(https://github.com/|git@github.com:|ssh://git@github.com/)", "")
@@ -37,11 +40,21 @@ public record Github(Workspace w, Change change, String repo) {
     var pr =
         JsonParser.parseString(
                 gh(
-                    "view",
+                    "list",
+                    "--state",
+                    "all",
+                    "--limit",
+                    "1",
+                    "--head",
                     change.branch(),
                     "--json",
                     "number,state,headRefName,headRefOid,baseRefName,title,body,isDraft,isCrossRepository,reviewDecision,mergeCommit"))
-            .getAsJsonObject();
+            .getAsJsonArray();
+    if (pr.isEmpty()) throw new IllegalStateException("PR을 찾을 수 없습니다");
+    return validate(pr.get(0).getAsJsonObject());
+  }
+
+  private JsonObject validate(JsonObject pr) {
     if (pr.get("isCrossRepository").getAsBoolean()
         || !change.branch().equals(pr.get("headRefName").getAsString())
         || !pr.get("title").getAsString().startsWith("[" + change.id() + "] ")
