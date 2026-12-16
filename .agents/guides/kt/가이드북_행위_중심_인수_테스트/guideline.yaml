@@ -1,0 +1,13 @@
+id: guidebook-acceptance-drivers
+scope:
+  repositories:
+    - "Jeong-Rae/SpringKit"
+  languages:
+    - kotlin
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:ProvisionDriver|CodingAgent|HttpDriver|ProvisionAcceptanceTest|HttpProvisionTest|withProvisionProject|shouldProvide)\b'
+content: content.md

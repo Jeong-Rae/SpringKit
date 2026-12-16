@@ -1,0 +1,13 @@
+id: guidebook-transaction-policy
+scope:
+  repositories:
+    - "Jeong-Rae/SpringKit"
+  languages:
+    - kotlin
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '@Transactional\b|\b(?:TransactionInterceptor|SqliteConfig|SqliteRepository|ProvideGuidelinesUseCase|ReviewedSourceTable|ProvisionTable)\b'
+content: content.md
