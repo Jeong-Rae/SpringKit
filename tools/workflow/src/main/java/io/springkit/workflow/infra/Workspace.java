@@ -70,7 +70,9 @@ public class Workspace {
   }
 
   public Change current() throws Exception {
-    var c = get(Path.of(cmd.git("rev-parse", "--show-toplevel")).getFileName().toString());
+    var top = Path.of(cmd.git("rev-parse", "--show-toplevel"));
+    var c = get(top.getFileName().toString());
+    if (!path(c.id()).equals(top)) throw new IOException("관리 대상 작업 공간이 아닙니다");
     verify(c);
     return c;
   }

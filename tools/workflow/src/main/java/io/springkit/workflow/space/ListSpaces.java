@@ -12,6 +12,8 @@ public record ListSpaces(Workspace w) {
       } catch (Exception error) {
         out.append(" [확인 필요]");
       }
+      if (c.stack() != null) out.append(" stack=" + c.stack());
+      if (c.after() != null) out.append(" after=" + c.after());
       if (c.decision() != null) out.append(" " + c.decision());
       out.append("\n");
     }
