@@ -1,0 +1,4 @@
+interface:
+  display_name: "Workflow"
+  short_description: "Goal과 Change 단위의 개발 및 리뷰 관리"
+  default_prompt: "$workflow를 사용하여 Change의 작업 공간과 PR을 관리해 주세요."
