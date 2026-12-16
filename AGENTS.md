@@ -1,6 +1,21 @@
 # Workflow
 
-- [Must] Goal과 Change 단위의 개발, Git 작업 및 PR 관리는 `$workflow`를 사용해야 합니다.
+개발 작업에는 [$workflow](.agents/skills/workflow/SKILL.md)를 적용합니다.
+사용자와 Agent는 같은 `workflow` CLI로 작업 공간, PR, 리뷰 대화와 병합을 관리합니다.
+
+- 사용자가 지정한 Goal ID와 Change ID를 유지합니다. Change 하나를 PR 하나로 검토합니다.
+- 독립적인 Change는 별도 Worktree에서 진행합니다. 선행 코드가 필요할 때만 선형 Stack을 구성합니다.
+- 각 Change를 독립적으로 검증할 수 있는 단계로 나누고 각 단계의 검증 후 커밋합니다.
+- 초안 PR을 게시하고 Diff, 상태, CI, 승인 및 리뷰 의견을 보고합니다.
+  사용자가 요청한 의견만 같은 Space에서 반영하고 검증한 뒤 `workflow review update`로 게시합니다.
+- Agent는 사용자가 해당 행위를 개별적으로 승인한 경우에만 `change ready`, `change keep`,
+  `change drop`, `change finish`를 실행합니다. 유지와 병합은 별도 결정입니다.
+- Agent가 GitHub PR 및 Issue에 작성하는 댓글과 답글은 `[Agent]`로 시작합니다.
+- SpringKit은 `.workflow.properties`에서 병합 대상을 `develop`으로 지정합니다.
+  원격 PR의 Squash Commit을 기준으로 로컬 브랜치를 fast-forward하고 검증 후 정리합니다.
+
+[명령](.agents/skills/workflow/references/cli.md)과
+[커밋 및 PR 형식](.agents/skills/workflow/references/commit-pr.md)을 따릅니다.
 
 # 빌드 명령
 
@@ -25,7 +40,7 @@ Spotless의 기준 Git ref는 `-PspotlessRatchetFrom` 또는 `SPOTLESS_RATCHET_F
 
 # 주요 디렉터리
 
-아직 작성하지 않았습니다.
+- `tools/workflow`에 Java 25 CLI와 [설치 안내](tools/workflow/README.md)가 있습니다.
 
 # 전문 스킬
 

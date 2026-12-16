@@ -1,6 +1,6 @@
 # ClickUp downstream 동기화
 
-`tasks/*.json` source는 `$task-graph` 규칙을 따릅니다.
+ClickUp에 동기화할 `tasks/*.json` 파일은 [Task 카드 형식](task-graph/README.md)을 따릅니다.
 
 루트 `config/task-sync.config.json`에 downstream target별 설정을 저장합니다. 현재 지원하는 target은 ClickUp입니다.
 

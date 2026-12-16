@@ -1,0 +1,68 @@
+plugins {
+    id 'application'
+    id 'com.diffplug.spotless' version '8.10.2'
+}
+repositories { mavenCentral() }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+application { mainClass = 'io.springkit.workflow.Main' }
+dependencies {
+    implementation 'info.picocli:picocli:4.7.7'
+    implementation 'com.google.code.gson:gson:2.13.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+}
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    inputs.file("src/test/fixtures/gh")
+    environment "PATH", "${file('src/test/fixtures')}:${System.getenv('PATH')}"
+}
+spotless {
+    ratchetFrom providers.gradleProperty("spotlessRatchetFrom").orElse(providers.environmentVariable("SPOTLESS_RATCHET_FROM")).getOrElse("HEAD")
+    java { googleJavaFormat('1.30.0') }
+}
+
+test {
+    dependsOn installDist
+    def installation = layout.buildDirectory.dir("install/workflow")
+    inputs.dir(installation)
+    systemProperty "workflow.executable", installation.get().file("bin/workflow").asFile.absolutePath
+}
+
+def nativeBinary = layout.buildDirectory.file("native/workflow")
+tasks.register("nativeCompile", Exec) {
+    dependsOn installDist
+    def libraries = layout.buildDirectory.dir("install/workflow/lib")
+    inputs.dir(libraries)
+    outputs.file(nativeBinary)
+    doFirst {
+        if (System.getProperty("os.name") != "Linux" || System.getProperty("os.arch") != "amd64") {
+            throw new GradleException("Linux x64에서 빌드하세요.")
+        }
+        nativeBinary.get().asFile.parentFile.mkdirs()
+    }
+    commandLine "native-image", "-Ob", "-march=compatibility", "--no-fallback",
+        "-J-Xmx2400m", "--parallelism=2", "-cp", libraries.get().asFile.absolutePath + "/*",
+        "-o", nativeBinary.get().asFile.absolutePath, application.mainClass.get()
+}
+
+tasks.register("releaseTar", Tar) {
+    dependsOn nativeCompile
+    archiveFileName = "workflow-linux-x64.tar.gz"
+    compression = Compression.GZIP
+    destinationDirectory = layout.buildDirectory.dir("distributions")
+    into("workflow") {
+        from(nativeBinary) {
+            filePermissions { unix("rwxr-xr-x") }
+        }
+        from("README.md")
+    }
+}
+
+tasks.register("nativeTest", Test) {
+    dependsOn releaseTar
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    def archive = tasks.releaseTar.archiveFile
+    inputs.file(archive)
+    systemProperty "workflow.archive", archive.get().asFile.absolutePath
+}
