@@ -281,3 +281,20 @@ guidebook evaluate --model "$MODEL_VERSION" --only "$SNAPSHOT_ID" --run-key revi
 - 판정과 발송 대기 행은 함께 저장됩니다. 이 명령은 메일을 보내지 않습니다.
 
 저장소 루트에서 `PYTHONPATH=tools/agent-guidebook/bin python3 -B -m unittest discover -s tools/agent-guidebook/tests`로 외부 호출 없이 Worker를 시험합니다.
+
+## 평가 요약을 메일로 보내기
+
+운영 발송은 기본적으로 꺼져 있습니다. `guidebook notify`는 현재 사용자의 중앙 DB에서 발송 대기 중인 모든 저장소의 판정을 한 번에 최대 100건씩 집계합니다. 재평가도 별도 판정으로 셉니다. 관련성 및 위반 여부별 건수만 보내며 파일명, 코드, 정규식과 Agent의 설명은 제외합니다.
+
+운영자가 발송을 활성화할 때는 모든 대상 저장소의 통계를 받을 수 있는 수신자 한 명을 지정하세요. 발송 프로세스에만 다음 환경 변수를 주입합니다.
+
+| 변수 | 값 |
+| --- | --- |
+| GUIDEBOOK_SMTP_HOST | TLS를 사용하는 SMTP 서버 주소(포트 465) |
+| GUIDEBOOK_SMTP_FROM | 로그인 계정으로 사용할 발신 이메일 주소 |
+| GUIDEBOOK_SMTP_PASSWORD | 비밀 저장소에서 읽은 앱 비밀번호 |
+| GUIDEBOOK_SMTP_TO | 승인된 수신 이메일 주소 |
+
+평가와 발송을 자동화하려면 운영 스케줄러에 `guidebook evaluate --model "$MODEL_VERSION"`과 `guidebook notify`를 독립 작업으로 등록합니다. 설치 시 예약 작업을 만들지 않습니다.
+
+발송 실패 시 같은 명령으로 기존 묶음부터 재시도합니다. 판정은 바뀌지 않습니다. SMTP 서버가 메일을 받고 DB에 완료를 기록하기 전에 프로세스가 중단되면 같은 Message-ID로 중복 전달될 수 있습니다.
