@@ -20,7 +20,6 @@ layout.buildDirectory.set(
 
 application {
   mainClass.set("com.springkit.agentguidebook.provision.codex.MainKt")
-  applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
 
 distributions {
@@ -45,18 +44,23 @@ repositories {
 
 java {
   toolchain {
-    languageVersion = JavaLanguageVersion.of(25)
+    languageVersion = JavaLanguageVersion.of(17)
   }
 }
 
 kotlin {
   compilerOptions {
-    freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
+    freeCompilerArgs.addAll(
+        "-Xjdk-release=17",
+        "-Xjsr305=strict",
+        "-Xannotation-default-target=param-property",
+    )
   }
 }
 
 dependencies {
   implementation(kotlin("reflect"))
+  implementation("org.tomlj:tomlj:1.1.1")
   implementation(platform("io.ktor:ktor-bom:3.4.4"))
   implementation("io.ktor:ktor-server-cio")
   implementation("io.ktor:ktor-server-content-negotiation")
@@ -142,7 +146,7 @@ tasks.register<Tar>("releaseTar") {
       include(
           "guidebook",
           "install-local.sh",
-          "register-hook.py",
+          "java-min-version",
           "score.py",
           "snapshot_worker.py",
           "snapshot_mail.py",

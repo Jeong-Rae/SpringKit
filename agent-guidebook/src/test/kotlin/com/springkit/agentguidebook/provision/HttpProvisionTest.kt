@@ -46,7 +46,6 @@ internal class HttpDriver(private val project: ProvisionProject) : ProvisionDriv
   }
 
   override fun close() {
-    client.close()
     server.stop(0, 1000)
   }
 }
@@ -82,9 +81,12 @@ class HttpProvisionTest :
               Files.exists(http.config.databasePath) shouldBe false
               val request =
                   ProvisionRequest(SessionId("session-a"), project.cwd, listOf(project.sourceFile))
-              Executors.newFixedThreadPool(2).use { pool ->
+              val pool = Executors.newFixedThreadPool(2)
+              try {
                 val calls = List(2) { pool.submit<List<String>> { http.provide(request) } }
                 calls.flatMap { it.get() } shouldBe listOf("service-rule")
+              } finally {
+                pool.shutdownNow()
               }
               Factory.fileSystem(http.config)(request) shouldBe emptyList()
             }

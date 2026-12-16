@@ -32,6 +32,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: graalvm/setup-graalvm@v1
         with:
           version: "25.0"
@@ -53,7 +57,7 @@ jobs:
           sha256sum "$archive" > "$archive.sha256"
           assets="$PWD"
           cd "$GITHUB_WORKSPACE"
-          bash tools/agent-guidebook/tests/test-install.sh "$assets"
+          JAVA_HOME="$JAVA_HOME_17_X64" bash tools/agent-guidebook/tests/test-install.sh "$assets"
       - uses: actions/upload-artifact@v7
         with:
           name: agent-guidebook-linux-x64
