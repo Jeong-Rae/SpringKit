@@ -80,6 +80,13 @@ public class Workspace {
       throw new IOException("미커밋 작업이 있습니다 " + path);
   }
 
+  public Change select(String id) throws Exception {
+    if (id == null) return current();
+    Change c = get(id);
+    verify(c);
+    return c;
+  }
+
   public Change current() throws Exception {
     var top = Path.of(cmd.git("rev-parse", "--show-toplevel"));
     var c = get(top.getFileName().toString());
