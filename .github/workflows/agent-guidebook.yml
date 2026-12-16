@@ -5,6 +5,7 @@ on:
     paths:
       - "agent-guidebook/**"
       - "tools/agent-guidebook/bin/**"
+      - "tools/agent-guidebook/tests/**"
       - ".agents/guides/**"
       - ".github/workflows/agent-guidebook.yml"
   push:
@@ -13,6 +14,7 @@ on:
     paths:
       - "agent-guidebook/**"
       - "tools/agent-guidebook/bin/**"
+      - "tools/agent-guidebook/tests/**"
       - ".agents/guides/**"
       - ".github/workflows/agent-guidebook.yml"
   workflow_dispatch:
@@ -33,6 +35,9 @@ jobs:
           version: "25.0"
           distribution: graalvm
           cache: gradle
+      - name: Test snapshot worker
+        working-directory: tools/agent-guidebook
+        run: PYTHONPATH=bin python3 -B -m unittest discover -s tests
       - name: Format, test and package
         working-directory: agent-guidebook
         run: |
