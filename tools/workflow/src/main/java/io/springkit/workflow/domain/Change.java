@@ -1,6 +1,15 @@
 package io.springkit.workflow.domain;
 
-public record Change(String id, String goal, String stack, String after, String decision) {
+public record Change(
+    String id, String goal, String stack, String after, String decision, boolean promoted) {
+  public Change(String id, String goal, String stack, String after, String decision) {
+    this(id, goal, stack, after, decision, false);
+  }
+
+  public Change promote() {
+    return new Change(id, goal, stack, null, decision, true);
+  }
+
   public Change {
     valid(id);
     valid(goal);
@@ -22,10 +31,12 @@ public record Change(String id, String goal, String stack, String after, String 
   }
 
   public String base(String target) {
-    return after != null ? "feature/" + after : stack != null ? "stack/" + stack : target;
+    return after != null
+        ? "feature/" + after
+        : stack != null && !promoted ? "stack/" + stack : target;
   }
 
   public Change decide(String value) {
-    return new Change(id, goal, stack, after, value);
+    return new Change(id, goal, stack, after, value, promoted);
   }
 }

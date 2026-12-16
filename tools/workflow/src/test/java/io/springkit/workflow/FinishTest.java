@@ -78,4 +78,60 @@ class FinishTest extends RepositoryTest {
     assertEquals(
         "spotlessApply\nspotlessApply\ntest\nbuild\n", Files.readString(state.resolve("tasks")));
   }
+
+  @Test
+  void chain() throws Exception {
+    prepare(true);
+    String parent = "A";
+    for (String id : new String[] {"B", "C"}) {
+      var path = Path.of(run("space open " + id + " --goal G --after " + parent));
+      var git = new Commands(path);
+      Files.writeString(path.resolve(id), id);
+      git.git("add", id);
+      git.git("commit", "-m", id);
+      git.git("push", "origin", "feature/" + id);
+      Files.writeString(state.resolve(id), id.equals("B") ? "43" : "44");
+      Files.writeString(state.resolve(id + ".base"), "feature/" + parent);
+      parent = id;
+    }
+    assertEquals("A " + squash, finish());
+    assertEquals("main", Files.readString(state.resolve("B.base")).trim());
+    assertTrue(Files.readString(state.resolve("calls")).contains("pr diff 44 --name-only"));
+    assertEquals("B", main.git("diff", "--name-only", squash, "feature/B"));
+    assertEquals("C", main.git("diff", "--name-only", "feature/B", "feature/C"));
+    assertEquals("main", new Workspace(repo).get("B").base("main"));
+    assertEquals("feature/B", new Workspace(repo).get("C").base("main"));
+    assertEquals("", main.git("branch", "--list", "stack/G"));
+  }
+
+  @Test
+  void conflict() throws Exception {
+    prepare(true);
+    var child = Path.of(run("space open B --goal G --after A"));
+    var git = new Commands(child);
+    Files.writeString(child.resolve("same"), "child");
+    git.git("add", "same");
+    git.git("commit", "-m", "child");
+    var parent = new Commands(at);
+    Files.writeString(at.resolve("same"), "parent");
+    parent.git("add", "same");
+    parent.git("commit", "-m", "parent");
+    parent.git("push", "origin", "feature/A");
+    var newHead = parent.git("rev-parse", "HEAD");
+    var newSquash = parent.git("commit-tree", "HEAD^{tree}", "-p", "main", "-m", "[A] 제목");
+    parent.git("push", "--force", "origin", newSquash + ":refs/heads/main");
+    for (String name : new String[] {"pr", "merged"}) {
+      var file = state.resolve(name);
+      Files.writeString(
+          file, Files.readString(file).replace(head, newHead).replace(squash, newSquash));
+    }
+    assertThrows(java.io.IOException.class, this::finish);
+    assertTrue(Files.exists(at));
+    assertTrue(git.git("status", "--porcelain").contains("AA same"));
+    Files.writeString(child.resolve("same"), "resolved");
+    git.git("add", "same");
+    git.git("-c", "core.editor=true", "rebase", "--continue");
+    assertEquals("A " + newSquash, finish());
+    assertEquals("resolved", Files.readString(child.resolve("same")));
+  }
 }

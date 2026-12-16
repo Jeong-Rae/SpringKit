@@ -72,8 +72,7 @@ public record FinishChange(Workspace w) {
     if (!main.git("rev-parse", "HEAD").equals(tip)) throw new IllegalStateException("원격과 로컬이 다릅니다");
     verifyBuild();
     w.clean(w.root);
-    if (w.all().stream().anyMatch(child -> c.id().equals(child.after())))
-      throw new IllegalStateException("후속 Change 갱신이 필요합니다");
+    if (c.stack() != null) new AdvanceStack(w).execute(c, squash);
     removeRemote(main, c.branch(), head);
     if (Files.exists(path)) {
       w.verify(c);

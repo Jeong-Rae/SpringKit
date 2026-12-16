@@ -10,7 +10,7 @@ public record OpenReview(Github hub) {
     var w = hub.w();
     var base = c.base(w.target);
     if (c.after() != null) new Github(w, w.get(c.after()), hub.repo()).number();
-    else if (c.stack() != null) w.cmd.git("push", "origin", base);
+    else if (c.stack() != null && !c.promoted()) w.cmd.git("push", "origin", base);
     hub.push();
     return hub.gh(
         "create",

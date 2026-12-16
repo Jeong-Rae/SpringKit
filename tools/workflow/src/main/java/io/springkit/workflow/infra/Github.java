@@ -37,6 +37,12 @@ public record Github(Workspace w, Change change, String repo) {
   }
 
   public JsonObject pr() throws Exception {
+    var result = find();
+    if (result == null) throw new IllegalStateException("PR을 찾을 수 없습니다");
+    return result;
+  }
+
+  public JsonObject find() throws Exception {
     var pr =
         JsonParser.parseString(
                 gh(
@@ -50,7 +56,7 @@ public record Github(Workspace w, Change change, String repo) {
                     "--json",
                     "number,state,headRefName,headRefOid,baseRefName,title,body,isDraft,isCrossRepository,reviewDecision,mergeCommit"))
             .getAsJsonArray();
-    if (pr.isEmpty()) throw new IllegalStateException("PR을 찾을 수 없습니다");
+    if (pr.isEmpty()) return null;
     return validate(pr.get(0).getAsJsonObject());
   }
 
