@@ -11,6 +11,10 @@ import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
   Timing.boot(System.currentTimeMillis())
+  if (args.size >= 3 && args[0] == "--snapshot-plan") {
+    com.springkit.agentguidebook.snapshot.plan(Path.of(args[1]), args.drop(2))
+    return
+  }
   if (args.size == 3 && args[0] == "--http") {
     val token =
         requireNotNull(System.getenv("GUIDEBOOK_HTTP_TOKEN")) { "GUIDEBOOK_HTTP_TOKEN이 필요합니다." }

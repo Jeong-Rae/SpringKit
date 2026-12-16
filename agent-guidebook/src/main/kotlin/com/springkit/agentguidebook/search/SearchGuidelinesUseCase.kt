@@ -45,7 +45,7 @@ class SearchGuidelinesUseCase(
 
     val repository = Timing.measure("repository") { inputReader.readRepositoryIdentity(cwd) }
     return Timing.measure("match") {
-      guidelineSearch.search(repository, FILE_CHANGED, sources, guidelines)
+      guidelineSearch.search(repository, FILE_CHANGED, sources, guidelines, request.onMatch)
     }
   }
 

@@ -31,6 +31,12 @@ case "${1:-serve}" in
     root=$(git rev-parse --show-toplevel)
     exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --http "$root" "${2:-8787}"
     ;;
+  snapshot-plan)
+    shift
+    root=$(git rev-parse --show-toplevel)
+    (( $# > 0 )) || exit 64
+    exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --snapshot-plan "$root" "$@"
+    ;;
   investigate)
     umask 077
     root=$(git rev-parse --show-toplevel)
@@ -46,7 +52,7 @@ case "${1:-serve}" in
     exec "$app/hooks/post-tool-use.sh"
     ;;
   *)
-    echo '사용법: guidebook | guidebook http [PORT] | guidebook hook | guidebook investigate | guidebook score DIR' >&2
+    echo '사용법: guidebook | guidebook http [PORT] | guidebook hook | guidebook snapshot-plan FILE... | guidebook investigate | guidebook score DIR' >&2
     exit 64
     ;;
 esac

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -u
+[[ "${GUIDEBOOK_EVALUATOR:-}" == 1 ]] && exit 0
 
 app_executable="${AGENT_GUIDEBOOK_APP_EXECUTABLE-}"
 
