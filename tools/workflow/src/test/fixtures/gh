@@ -8,6 +8,9 @@ case "$1 $2" in
  'pr create') echo draft;;
  'pr close') echo closed;;
  'pr edit') echo updated;;
+ "api repos/example/project/issues/comments/1") echo '{"issue_url":"https://api.github.com/repos/example/project/issues/42"}';;
+ "api repos/example/project/pulls/comments/2") echo '{"pull_request_url":"https://api.github.com/repos/example/project/pulls/42"}';;
+ "api repos/example/project/pulls/comments/3") echo '{"pull_request_url":"https://api.github.com/repos/example/project/pulls/42","in_reply_to_id":2}';;
  'api '*) echo '[]';;
  *) exit 2;;
 esac

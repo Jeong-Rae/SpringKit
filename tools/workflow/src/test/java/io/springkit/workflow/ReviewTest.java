@@ -52,4 +52,21 @@ class ReviewTest extends RepositoryTest {
     assertThrows(IllegalArgumentException.class, () -> execute("review delete"));
     assertFalse(calls().contains("pr close"));
   }
+
+  @Test
+  void conversation() throws Exception {
+    execute("review comment create --body-file FILE");
+    execute("review comment update --id 1 --body-file FILE");
+    execute("review comment delete --id 1");
+    execute("review reply create --id 2 --body-file FILE");
+    execute("review reply update --id 3 --body-file FILE");
+    execute("review reply delete --id 3");
+    assertThrows(IllegalArgumentException.class, () -> execute("review reply delete --id 2"));
+    assertTrue(calls().contains("issues/42/comments -X POST"));
+    assertTrue(calls().contains("pulls/42/comments/2/replies -X POST"));
+    for (String path : new String[] {"issues/comments/1", "pulls/comments/3"}) {
+      assertTrue(calls().contains(path + " -X PATCH"));
+      assertTrue(calls().contains(path + " -X DELETE"));
+    }
+  }
 }

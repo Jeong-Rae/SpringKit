@@ -27,11 +27,19 @@ public class Main {
         var lock = f.lock()) {
       var a = new ArrayDeque<>(List.of(args));
       String command = a.remove() + " " + a.remove();
+      if (command.equals("review comment") || command.equals("review reply"))
+        command += " " + a.remove();
       String id = command.equals("space open") ? a.remove() : null;
       var allowed =
           switch (command) {
             case "space open" -> Set.of("--goal", "--after", "--stack");
             case "review open", "review update" -> Set.of("--title", "--body-file");
+            case "review comment create" -> Set.of("--body-file");
+            case "review comment update" -> Set.of("--id", "--body-file");
+            case "review comment delete" -> Set.of("--id");
+            case "review reply create" -> Set.of("--id", "--body-file");
+            case "review reply update" -> Set.of("--id", "--body-file");
+            case "review reply delete" -> Set.of("--id");
             default -> Set.of();
           };
       var opts = new HashMap<String, String>();
@@ -40,6 +48,10 @@ public class Main {
         if (!allowed.contains(key) || a.isEmpty() || opts.put(key, a.remove()) != null)
           throw new IllegalArgumentException("잘못된 옵션 " + key);
       }
+      if (!command.equals("space open")
+          && !command.equals("review update")
+          && !opts.keySet().containsAll(allowed))
+        throw new IllegalArgumentException("필수 옵션 " + allowed);
       return switch (command) {
         case "space open" -> new OpenSpace(w).execute(id, opts);
         case "space list" -> new ListSpaces(w).execute();
@@ -50,6 +62,21 @@ public class Main {
                 .execute(opts.get("--title"), opts.get("--body-file"));
         case "review show" -> new ShowReview(Github.current(w)).execute();
         case "review delete" -> new DeleteReview(Github.current(w)).execute();
+        case "review comment create" ->
+            new Conversation(Github.current(w)).createComment(opts.get("--body-file"));
+        case "review comment update" ->
+            new Conversation(Github.current(w))
+                .updateComment(opts.get("--id"), opts.get("--body-file"));
+        case "review comment delete" ->
+            new Conversation(Github.current(w)).deleteComment(opts.get("--id"));
+        case "review reply create" ->
+            new Conversation(Github.current(w))
+                .createReply(opts.get("--id"), opts.get("--body-file"));
+        case "review reply update" ->
+            new Conversation(Github.current(w))
+                .updateReply(opts.get("--id"), opts.get("--body-file"));
+        case "review reply delete" ->
+            new Conversation(Github.current(w)).deleteReply(opts.get("--id"));
         default -> throw new IllegalArgumentException(command);
       };
     }
