@@ -139,7 +139,14 @@ tasks.register<Tar>("releaseTar") {
   into("agent-guidebook") {
     from("../tools/agent-guidebook/bin") {
       into("bin")
-      include("guidebook", "install-local.sh", "register-hook.py", "score.py", "inspect-db.sh")
+      include(
+          "guidebook",
+          "install-local.sh",
+          "register-hook.py",
+          "score.py",
+          "snapshot_worker.py",
+          "inspect-db.sh",
+      )
     }
     from(layout.buildDirectory.dir("install/agent-guidebook")) {
       into("build/install/agent-guidebook")
