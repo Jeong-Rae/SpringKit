@@ -1,0 +1,28 @@
+{
+  "reflection": [
+    {
+      "type": "io.springkit.workflow.domain.Change",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.springkit.workflow.change.AdvanceStack$Step",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.springkit.workflow.infra.Github$PullRequest",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.springkit.workflow.infra.Github$Commit",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    }
+  ]
+}

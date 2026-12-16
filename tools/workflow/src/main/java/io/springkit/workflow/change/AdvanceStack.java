@@ -45,21 +45,20 @@ record AdvanceStack(Workspace w) {
       at.git("merge-base", "--is-ancestor", base, "HEAD");
       var hub = Github.forChange(w, c);
       var pr = hub.find();
-      if (pr != null && "OPEN".equals(pr.get("state").getAsString())) {
+      if (pr != null && pr.open()) {
         String ref = "refs/heads/" + c.branch();
         var updated = at.git("rev-parse", "HEAD");
-        if (!updated.equals(pr.get("headRefOid").getAsString())) {
-          if (!step.head().equals(pr.get("headRefOid").getAsString()))
+        if (!updated.equals(pr.headRefOid())) {
+          if (!step.head().equals(pr.headRefOid()))
             throw new IllegalStateException("후속 PR에 동기화되지 않은 변경이 있습니다");
           at.git("push", "--force-with-lease=" + ref + ":" + step.head(), "origin", "HEAD:" + ref);
         }
-        String id = pr.get("number").getAsString();
+        String id = pr.id();
         String target = i == 0 ? w.target : c.base(w.target);
-        if (!target.equals(pr.get("baseRefName").getAsString()))
-          hub.gh("edit", id, "--base", target);
+        if (!target.equals(pr.baseRefName())) hub.gh("edit", id, "--base", target);
         var actual = hub.pr();
-        if (!target.equals(actual.get("baseRefName").getAsString())
-            || !updated.equals(actual.get("headRefOid").getAsString())
+        if (!target.equals(actual.baseRefName())
+            || !updated.equals(actual.headRefOid())
             || !hub.gh("diff", id, "--name-only")
                 .lines()
                 .sorted()

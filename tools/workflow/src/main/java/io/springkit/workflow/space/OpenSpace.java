@@ -3,13 +3,10 @@ package io.springkit.workflow.space;
 import io.springkit.workflow.domain.Change;
 import io.springkit.workflow.infra.Workspace;
 import java.nio.file.*;
-import java.util.*;
 
 public record OpenSpace(Workspace w) {
-  public String execute(String id, Map<String, String> options) throws Exception {
-    var goal = options.get("--goal");
-    var after = options.get("--after");
-    var stack = options.get("--stack");
+  public String execute(String id, String goal, String after, String stack) throws Exception {
+    if (id.equals(after)) throw new IllegalArgumentException("잘못된 선행 Change");
     if (Files.exists(w.file(id))) {
       var c = w.get(id);
       if (goal != null && !goal.equals(c.goal())

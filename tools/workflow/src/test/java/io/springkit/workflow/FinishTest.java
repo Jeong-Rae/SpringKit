@@ -13,7 +13,7 @@ class FinishTest extends RepositoryTest {
 
   void prepare(boolean stack) throws Exception {
     main = new Commands(repo);
-    at = Path.of(run("space open A --goal G" + (stack ? " --stack G" : "")));
+    at = Path.of(developer.run("space open A --goal G" + (stack ? " --stack G" : "")));
     state = Files.createDirectory(repo.resolve(".git/mock"));
     var cmd = new Commands(at);
     Files.writeString(
@@ -29,7 +29,7 @@ class FinishTest extends RepositoryTest {
     head = cmd.git("rev-parse", "HEAD");
     cmd.git("push", "origin", "feature/A");
     squash = cmd.git("commit-tree", "HEAD^{tree}", "-p", "main", "-m", "[A] 제목");
-    cmd.git("push", "origin", squash + ":refs/heads/main");
+    Files.writeString(state.resolve("squash"), squash);
     String url = "https://github.com/example/project.git";
     cmd.git("remote", "set-url", "origin", url);
     cmd.git("config", "url." + repo.resolve("origin.git") + ".insteadOf", url);
@@ -44,22 +44,25 @@ class FinishTest extends RepositoryTest {
   }
 
   String finish() throws Exception {
-    return Main.execute(at, "change", "finish");
+    return maintainer.at(at).run("change finish");
   }
 
   @Test
-  void gates() throws Exception {
+  void maintainerCannotMergeWithPendingChecksOrLocalChanges() throws Exception {
     prepare(false);
     Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pending\"}]");
-    assertThrows(IllegalStateException.class, this::finish);
+    maintainer.at(at).denied("CI 통과", "change finish");
     assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
-    Files.writeString(at.resolve("dirty"), "保");
-    assertThrows(java.io.IOException.class, this::finish);
+    assertTrue(
+        main.git("ls-remote", "origin", "refs/heads/main")
+            .startsWith(main.git("rev-parse", "main")));
+    Files.writeString(at.resolve("dirty"), "보존");
+    maintainer.at(at).denied("미커밋", "change finish");
     assertTrue(Files.isDirectory(at));
   }
 
   @Test
-  void retargetBeforeMerge() throws Exception {
+  void maintainerMustWaitForApprovalAfterRetargeting() throws Exception {
     prepare(true);
     var file = state.resolve("pr");
     var initial = Files.readString(file);
@@ -67,23 +70,23 @@ class FinishTest extends RepositoryTest {
     assertTrue(finish().contains("PR 대상"));
     assertTrue(Files.readString(state.resolve("calls")).contains("pr edit 42 --base main"));
     Files.writeString(file, initial.replace("APPROVED", "CHANGES_REQUESTED"));
-    assertThrows(IllegalStateException.class, this::finish);
+    maintainer.at(at).denied("리뷰 승인", "change finish");
     Files.writeString(file, initial.replace("isDraft\":false", "isDraft\":true"));
-    assertThrows(IllegalStateException.class, this::finish);
+    maintainer.at(at).denied("리뷰 승인", "change finish");
     assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
   }
 
   @Test
-  void resume() throws Exception {
+  void maintainerResumesAfterBuildFailureWithoutMergingTwice() throws Exception {
     prepare(false);
     var fail = Files.createFile(state.resolve("fail"));
-    assertThrows(java.io.IOException.class, this::finish);
+    maintainer.at(at).denied("gradlew spotlessApply", "change finish");
     assertTrue(Files.exists(at));
     assertEquals(squash, main.git("rev-parse", "HEAD"));
     Files.delete(fail);
-    assertEquals("A " + squash, finish());
+    assertEquals("A " + squash, maintainer.run("change finish A"));
     assertFalse(Files.exists(at));
-    assertEquals("", run("space list"));
+    assertEquals("", developer.run("space list"));
     assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/A"));
     assertEquals(
         1,
@@ -95,11 +98,11 @@ class FinishTest extends RepositoryTest {
   }
 
   @Test
-  void chain() throws Exception {
+  void maintainerIntegratesThreeDeveloperChangesInOrder() throws Exception {
     prepare(true);
     String parent = "A";
     for (String id : new String[] {"B", "C"}) {
-      var path = Path.of(run("space open " + id + " --goal G --after " + parent));
+      var path = Path.of(developer.run("space open " + id + " --goal G --after " + parent));
       var git = new Commands(path);
       Files.writeString(path.resolve(id), id);
       git.git("add", id);
@@ -109,13 +112,13 @@ class FinishTest extends RepositoryTest {
       Files.writeString(state.resolve(id + ".base"), "feature/" + parent);
       parent = id;
     }
-    assertEquals("A " + squash, finish());
+    assertEquals("A " + squash, maintainer.run("change finish A"));
     assertEquals("main", Files.readString(state.resolve("B.base")).trim());
     assertTrue(Files.readString(state.resolve("calls")).contains("pr diff 44 --name-only"));
     assertEquals("B", main.git("diff", "--name-only", squash, "feature/B"));
     assertEquals("C", main.git("diff", "--name-only", "feature/B", "feature/C"));
-    assertEquals("main", new Workspace(repo).get("B").base("main"));
-    assertEquals("feature/B", new Workspace(repo).get("C").base("main"));
+    assertFalse(developer.run("space list").contains("after=A"));
+    assertTrue(developer.run("space list").contains("after=B"));
     assertEquals("", main.git("branch", "--list", "stack/G"));
     for (String id : new String[] {"B", "C"}) {
       String branch = "feature/" + id;
@@ -133,18 +136,18 @@ class FinishTest extends RepositoryTest {
                   main.git("rev-parse", branch),
                   id,
                   sha));
-      assertEquals(id + " " + sha, run("change finish --id " + id));
+      assertEquals(id + " " + sha, maintainer.run("change finish --id " + id));
       assertEquals("", main.git("ls-remote", "origin", "refs/heads/" + branch));
     }
-    assertEquals("", run("space list"));
+    assertEquals("", developer.run("space list"));
     assertEquals("[C] 제목\n[B] 제목\n[A] 제목\nbase", main.git("log", "--format=%s"));
     assertEquals("main", main.git("branch", "--format=%(refname:short)"));
   }
 
   @Test
-  void conflict() throws Exception {
+  void developerResolvesConflictBeforeMaintainerRetries() throws Exception {
     prepare(true);
-    var child = Path.of(run("space open B --goal G --after A"));
+    var child = Path.of(developer.run("space open B --goal G --after A"));
     var git = new Commands(child);
     Files.writeString(child.resolve("same"), "child");
     git.git("add", "same");
@@ -156,13 +159,13 @@ class FinishTest extends RepositoryTest {
     parent.git("push", "origin", "feature/A");
     var newHead = parent.git("rev-parse", "HEAD");
     var newSquash = parent.git("commit-tree", "HEAD^{tree}", "-p", "main", "-m", "[A] 제목");
-    parent.git("push", "--force", "origin", newSquash + ":refs/heads/main");
+    Files.writeString(state.resolve("squash"), newSquash);
     for (String name : new String[] {"pr", "merged"}) {
       var file = state.resolve(name);
       Files.writeString(
           file, Files.readString(file).replace(head, newHead).replace(squash, newSquash));
     }
-    assertThrows(java.io.IOException.class, this::finish);
+    maintainer.at(at).denied("git rebase", "change finish");
     assertTrue(Files.exists(at));
     assertTrue(git.git("status", "--porcelain").contains("AA same"));
     Files.writeString(child.resolve("same"), "resolved");
