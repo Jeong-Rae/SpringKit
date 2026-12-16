@@ -1,5 +1,6 @@
 plugins {
   application
+  kotlin("plugin.serialization") version "2.3.21"
   kotlin("jvm") version "2.3.21"
   id("com.diffplug.spotless") version "8.10.2"
 }
@@ -56,6 +57,11 @@ kotlin {
 
 dependencies {
   implementation(kotlin("reflect"))
+  implementation(platform("io.ktor:ktor-bom:3.4.4"))
+  implementation("io.ktor:ktor-server-cio")
+  implementation("io.ktor:ktor-server-content-negotiation")
+  implementation("io.ktor:ktor-server-status-pages")
+  implementation("io.ktor:ktor-serialization-kotlinx-json")
   implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
   implementation("org.eclipse.jgit:org.eclipse.jgit:7.8.0.202609011348-r")
   runtimeOnly("org.slf4j:slf4j-nop:2.0.18")

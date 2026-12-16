@@ -201,3 +201,26 @@ snapshot.json에는 변경된 일반 텍스트 파일의 HEAD와 현재 전문, 
 labels.json에서 파일 버전과 지침 한 쌍마다 지침의 설명과 적용 조건이 코드 맥락에 맞으면 true, 무관하면 false, 보류하면 null을 입력합니다. reason에 판단 근거를 남깁니다. 예를 들어 분기문 지침의 if가 기획 문장의 if에만 일치했다면 false입니다. 규칙을 잘 지킨 코드여도 지침이 관련되면 true입니다.
 
 score의 total과 guides는 적용 범위와 정규식을 모두 반영합니다. regex_only는 범위 필터 전 정규식만의 결과입니다. cases에서 누락(FN)을 먼저 검토합니다. 보류(pending)는 지표 계산에서 제외합니다. 분모가 0이면 지표는 null입니다. 규칙 개선은 재현율을 먼저 비교하고 누락이 늘지 않는 후보 중 오탐(FP)이 적은 후보를 선택합니다. 동일한 입력의 반복 성능 시험은 정확도 표본으로 중복 집계하지 않습니다.
+
+## 저장소별 로컬 HTTP 서버
+
+설치한 CLI에서 HTTP를 사용할 때만 별도 프로세스를 실행합니다. `guidebook`의 기본 동작은 기존 Unix 소켓 서버입니다. HTTP 서버는 신뢰하는 일반 Git 저장소 한 곳을 시작 시 고정합니다. Git worktree처럼 루트의 `.git`이 파일인 경우에는 시작하지 않습니다.
+
+```bash
+export GUIDEBOOK_HTTP_TOKEN="$(openssl rand -hex 32)"
+guidebook http 8787 &
+server=$!
+# 서버가 준비된 뒤 같은 터미널에서 실행합니다.
+curl --fail-with-body http://127.0.0.1:8787/guidelines/search \
+  -H "Authorization: Bearer $GUIDEBOOK_HTTP_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"files":["agent-guidebook/build.gradle.kts"]}'
+kill "$server"
+unset GUIDEBOOK_HTTP_TOKEN
+```
+
+- 서버는 127.0.0.1에서만 수신합니다. 기본 포트는 8787입니다. 공백 없는 32자 이상의 임의 토큰을 사용하고 외부로 포트를 전달하지 마세요.
+- 두 경로는 POST 요청과 길이를 명시한 1~65,536바이트 JSON 본문을 받습니다. 응답은 `id`와 `content`를 가진 객체의 배열입니다.
+- `/guidelines/search`는 제공 이력을 변경하지 않습니다. `/guidelines/provide`에는 같은 본문에 `sessionId`를 추가해 실제 Codex 세션 ID를 전달합니다. CLI와 동일한 SQLite 이력을 공유하며 커밋 후 응답합니다.
+- `files`에는 저장소 기준 상대 경로만 지정합니다. 절대 경로, 상위 디렉터리 이동, Git 메타데이터, 심볼릭 링크 경로는 거부합니다. 지침 트리에도 링크를 두지 마세요. 파일 검사와 읽기 사이에 경로를 바꿀 수 있는 신뢰하지 않는 사용자가 쓰는 디렉터리에서 실행하지 마세요.
+- 잘못된 요청은 400, 인증 오류는 401, 크기 제한 위반은 413, JSON 외 형식은 415, 내부 처리 실패는 500을 반환합니다.

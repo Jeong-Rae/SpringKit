@@ -11,6 +11,14 @@ import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
   Timing.boot(System.currentTimeMillis())
+  if (args.size == 3 && args[0] == "--http") {
+    val token =
+        requireNotNull(System.getenv("GUIDEBOOK_HTTP_TOKEN")) { "GUIDEBOOK_HTTP_TOKEN이 필요합니다." }
+    com.springkit.agentguidebook.http
+        .localHttp(Path.of(args[1]), args[2].toInt(), token)
+        .start(wait = true)
+    return
+  }
   if (args.size == 2 && args[0] == "--investigate") {
     investigate(Path.of(args[1]))
     return

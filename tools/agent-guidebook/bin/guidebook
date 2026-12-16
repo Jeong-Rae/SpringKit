@@ -26,6 +26,11 @@ case "${1:-serve}" in
     fi
     exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --serve "$GUIDEBOOK_SOCKET"
     ;;
+  http)
+    umask 077
+    root=$(git rev-parse --show-toplevel)
+    exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --http "$root" "${2:-8787}"
+    ;;
   investigate)
     umask 077
     root=$(git rev-parse --show-toplevel)
@@ -41,7 +46,7 @@ case "${1:-serve}" in
     exec "$app/hooks/post-tool-use.sh"
     ;;
   *)
-    echo '사용법: guidebook | guidebook hook | guidebook investigate | guidebook score DIR' >&2
+    echo '사용법: guidebook | guidebook http [PORT] | guidebook hook | guidebook investigate | guidebook score DIR' >&2
     exit 64
     ;;
 esac

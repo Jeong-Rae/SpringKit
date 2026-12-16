@@ -15,14 +15,15 @@ class ProvisionAcceptanceTest :
               val developer = Developer(project)
               developer.writes("service-rule", "OrderService")
               developer.writes("audit-rule", "Audit")
-              val driver = create(project)
-              val agent = CodingAgent(project, driver, "session-a")
-              agent.review() shouldProvide listOf("service-rule")
-              agent.review() shouldProvide emptyList()
-              developer.changesService("class OrderService : Audit")
-              agent.review() shouldProvide listOf("audit-rule")
-              CodingAgent(project, driver, "session-b").review() shouldProvide
-                  listOf("audit-rule", "service-rule")
+              create(project).use { driver ->
+                val agent = CodingAgent(project, driver, "session-a")
+                agent.review() shouldProvide listOf("service-rule")
+                agent.review() shouldProvide emptyList()
+                developer.changesService("class OrderService : Audit")
+                agent.review() shouldProvide listOf("audit-rule")
+                CodingAgent(project, driver, "session-b").review() shouldProvide
+                    listOf("audit-rule", "service-rule")
+              }
             }
           }
         }
@@ -51,12 +52,15 @@ private infix fun List<String>.shouldProvide(expected: List<String>) {
   this shouldBe expected
 }
 
-private fun interface ProvisionDriver {
+internal fun interface ProvisionDriver : AutoCloseable {
+  override fun close() {}
+
   fun provide(request: ProvisionRequest): List<String>
 }
 
 private val drivers =
     mapOf<String, (ProvisionProject) -> ProvisionDriver>(
+        "Ktor HTTP" to ::HttpDriver,
         "메모리" to
             {
               val service =
