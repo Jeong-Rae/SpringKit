@@ -13,7 +13,7 @@ Git은 Change별 코드의 이력과 로컬 작업 공간을 관리합니다.
 
 ## 식별자 및 작업 공간
 
-Change ID로 브랜치와 Worktree의 연결을 식별합니다. Goal ID와 관련 Task ID는
+Change ID로 브랜치와 Worktree의 연결을 식별합니다. Change ID와 Goal ID는
 브랜치 description, tag 또는 Workflow의 관리 메타데이터에 기록할 수 있습니다.
 Change 브랜치 이름은 `<type>/<change-id>` 형식을 사용합니다. 예:
 `feature/C-101`.

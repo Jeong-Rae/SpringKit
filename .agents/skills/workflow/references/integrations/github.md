@@ -14,8 +14,7 @@ GitHub은 Change의 검토, 리뷰 대화 및 통합을 관리합니다.
 
 ## PR과 리뷰 대화
 
-PR에서 Change ID, 소속 Goal ID 및 필요한 경우 관련 Task ID를 확인할 수 있게
-합니다. 사용자와 Agent는 같은 Workflow 도구를 통해 PR 및 리뷰 대화를 관리합니다.
+PR에서 Change ID와 소속 Goal ID를 확인할 수 있게 합니다. 사용자와 Agent는 같은 Workflow 도구를 통해 PR 및 리뷰 대화를 관리합니다.
 
 PR과 리뷰 대화의 생성·수정·삭제는 지원되는 원격 동작으로 반영합니다.
 PR의 게시 철회는 GitHub의 PR 닫기로 표현하며, Change 자체의 폐기는 별도의

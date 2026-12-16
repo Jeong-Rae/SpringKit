@@ -11,7 +11,7 @@
 
 ```sh
 ./gradlew spotlessApply # HEAD 이후 변경된 파일에 기계적 포맷을 적용합니다.
-./gradlew test --tests "com.example.mypackage.*" # Task 범위의 패키지 테스트를 실행합니다.
+./gradlew test --tests "com.example.mypackage.*" # Change 범위의 패키지 테스트를 실행합니다.
 ./gradlew build # clean 없이 증분 빌드를 실행합니다.
 ```
 

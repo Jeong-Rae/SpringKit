@@ -17,7 +17,6 @@ Workflow 도구를 대체하며, 이 문서와 도메인 규칙을 기준으로 
 | 옵션 | 의미 |
 | --- | --- |
 | `--goal <goal-id>` | 소속 Goal 지정 |
-| `--task <task-id>` | 관련 Task 지정 |
 | `--after <change-id>` | 실제로 의존하는 선행 Change 지정 |
 | `--stack <id>` | Goal ID 또는 대표 Change ID로 Stack 식별 |
 
@@ -27,7 +26,7 @@ Workflow 도구를 대체하며, 이 문서와 도메인 규칙을 기준으로 
 사용 예시:
 
 ```sh
-workflow space open C-101 --goal G-10 --task SK-30
+workflow space open C-101 --goal G-10
 workflow space open C-102 --goal G-10 --after C-101
 workflow space open C-101
 ```
@@ -71,7 +70,7 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 상태에는 필요한 범위에서 다음 정보를 기록할 수 있습니다.
 
-- Goal ID, Change ID, 관련 Task ID
+- Goal ID, Change ID
 - 브랜치와 작업 공간의 연결 정보
 - PR 등 외부 시스템의 식별자
 - Stack의 식별자와 선행 의존관계
