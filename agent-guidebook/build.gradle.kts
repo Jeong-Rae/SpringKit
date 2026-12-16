@@ -55,6 +55,7 @@ kotlin {
 }
 
 dependencies {
+  implementation(kotlin("reflect"))
   implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
   implementation("org.eclipse.jgit:org.eclipse.jgit:7.8.0.202609011348-r")
   runtimeOnly("org.slf4j:slf4j-nop:2.0.18")

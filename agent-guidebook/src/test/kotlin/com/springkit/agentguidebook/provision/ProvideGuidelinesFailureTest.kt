@@ -45,30 +45,30 @@ private data class ProvideGuidelinesFixture(
 )
 
 private data class MemoryProvisionPersistence(
-    val unitOfWork: FailureProvisionUnitOfWork,
+    val transaction: FailureProvisionTransaction,
     val repository: FailureRepository,
     val store: FailureProvisionStore,
 )
 
 private class FailureInputReader(
-    private val requireSearchOutsideUnitOfWork: () -> Unit,
+    private val requireSearchOutsideTransaction: () -> Unit,
 ) : InputReader {
   override fun validateWorkingDirectory(cwd: Path) {
-    requireSearchOutsideUnitOfWork()
+    requireSearchOutsideTransaction()
   }
 
   override fun readSources(filepaths: Collection<Path>): List<SourceFile> {
-    requireSearchOutsideUnitOfWork()
+    requireSearchOutsideTransaction()
     return listOf(SOURCE).filter { source -> source.filepath in filepaths }
   }
 
   override fun readGuidelines(root: Path): List<Guideline> {
-    requireSearchOutsideUnitOfWork()
+    requireSearchOutsideTransaction()
     return GUIDELINES
   }
 
   override fun readRepositoryIdentity(cwd: Path): RepositoryIdentity {
-    requireSearchOutsideUnitOfWork()
+    requireSearchOutsideTransaction()
     return RepositoryIdentity("acme", "backend-order")
   }
 }
@@ -81,7 +81,7 @@ private class FailureProvisionStore(
   private var pending: MutableList<Provision>? = null
 
   fun begin() {
-    check(pending == null) { "Fake UnitOfWork transaction은 중첩할 수 없습니다." }
+    check(pending == null) { "Fake Transaction transaction은 중첩할 수 없습니다." }
     pending = ArrayList(committed)
   }
 
@@ -97,25 +97,25 @@ private class FailureProvisionStore(
   }
 
   fun requireActive() {
-    check(pending != null) { "Guideline 검색은 활성 UnitOfWork 안에서 수행해야 합니다." }
+    check(pending != null) { "Guideline 검색은 활성 Transaction 안에서 수행해야 합니다." }
   }
 
   fun activeProvisions(): MutableList<Provision> =
-      checkNotNull(pending) { "Fake Repository는 활성 UnitOfWork 안에서만 사용할 수 있습니다." }
+      checkNotNull(pending) { "Fake Repository는 활성 Transaction 안에서만 사용할 수 있습니다." }
 
   fun allProvisions(): List<Provision> = committed.toList()
 
   fun readFailure(): RuntimeException = readFailure
 }
 
-private class FailureProvisionUnitOfWork(
+private class FailureProvisionTransaction(
     private val store: FailureProvisionStore,
-) : UnitOfWork {
-  override fun <T> execute(operation: () -> T): T {
+) {
+  fun bind(action: Provide): Provide = { request ->
     store.begin()
 
-    return try {
-      val result = operation()
+    try {
+      val result = action(request)
       store.commit()
       result
     } catch (failure: Throwable) {
@@ -146,7 +146,7 @@ private fun fixture(persistence: MemoryProvisionPersistence): ProvideGuidelinesF
   val useCase =
       ProvideGuidelinesUseCase(
           guidelineSearchService = SearchGuidelinesUseCase(reader),
-          unitOfWork = persistence.unitOfWork,
+          bind = persistence.transaction::bind,
           provisionRepository = persistence.repository,
           clock = FIXED_CLOCK,
       )
@@ -161,7 +161,7 @@ private fun memoryProvisionPersistence(
   val store = FailureProvisionStore(initialHistory, readFailure)
 
   return MemoryProvisionPersistence(
-      unitOfWork = FailureProvisionUnitOfWork(store),
+      transaction = FailureProvisionTransaction(store),
       repository = FailureRepository(store),
       store = store,
   )
