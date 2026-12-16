@@ -7,6 +7,14 @@ export AGENT_GUIDEBOOK_APP_EXECUTABLE="$app/bin/agent-guidebook"
 export GUIDEBOOK_CLIENT="$app/bin/guidebook-client"
 export GUIDEBOOK_SOCKET="$runtime/server.sock"
 
+run_python() {
+  if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+    echo '이 명령에는 Python 3.11 이상이 필요합니다.' >&2
+    exit 1
+  fi
+  exec python3 "$@"
+}
+
 case "${1:-serve}" in
   serve)
     umask 077
@@ -34,12 +42,12 @@ case "${1:-serve}" in
   notify)
     [[ $# == 1 ]] || exit 2
     umask 077
-    exec python3 "$app/bin/snapshot_mail.py"
+    run_python "$app/bin/snapshot_mail.py"
     ;;
   evaluate)
     shift
     umask 077
-    exec python3 "$app/bin/snapshot_worker.py" "$@"
+    run_python "$app/bin/snapshot_worker.py" "$@"
     ;;
   snapshot-plan)
     shift
@@ -53,10 +61,26 @@ case "${1:-serve}" in
     exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --investigate "$root"
     ;;
   score)
-    exec python3 "$app/bin/score.py" "${2:?조사 디렉터리를 지정하세요.}"
+    run_python "$app/bin/score.py" "${2:?조사 디렉터리를 지정하세요.}"
     ;;
   hook)
-    exec python3 "$app/bin/register-hook.py"
+    # Older Codex configs call "hook" and pipe the event on stdin.
+    if [[ ! -t 0 ]] && IFS= read -r -N 1 first; then
+      { printf '%s' "$first"; cat; } | "$app/hooks/post-tool-use.sh"
+      exit $?
+    fi
+    root=$(git rev-parse --show-toplevel)
+    directory="$root/.codex"
+    config="$directory/config.toml"
+    if [[ -L "$directory" || -L "$config" ]]; then
+      echo '심볼릭 링크로 연결된 Codex 설정은 변경할 수 없습니다.' >&2
+      exit 1
+    fi
+    umask 077
+    mkdir -p -- "$directory"
+    exec 9<"$directory"
+    flock -x 9
+    exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --register-hook "$config"
     ;;
   post-tool-use)
     exec "$app/hooks/post-tool-use.sh"

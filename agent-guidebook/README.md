@@ -4,7 +4,11 @@ Codex가 Git 저장소에서 파일을 변경하면 Guidebook이 관련 지침�
 
 ## 설치와 실행
 
-Linux x86-64에서 Java 25, Python 3.11 이상, Git, Bash 5 이상, GNU coreutils, flock, curl, tar와 Codex CLI를 준비합니다.
+Linux x86-64에서 Java 17 이상, Git, Bash 5 이상, GNU coreutils, flock, curl, tar와 Codex CLI를 준비합니다.
+
+기본 설치, 서버 실행과 Hook 등록은 셸과 JVM으로 처리합니다. 조사 결과 채점(`score`), Codex 평가(`evaluate`), 메일 발송(`notify`)에는 Python 3.11 이상이 필요합니다.
+
+기존 공개 릴리스 `guidebook-v0.1.0`은 Java 25와 Python 3.11 이상을 사용합니다. 웹 설치 시 내려받은 릴리스에 맞춰 요구 사항을 확인합니다.
 
 ### 1. Guidebook 설치
 
@@ -51,7 +55,7 @@ Guidebook 관련 PR, develop 변경과 수동 실행에서는 GitHub Actions가 
 
 ## 개발용 빌드
 
-필요한 도구는 Java 25, Bash, Gradle Wrapper, Codex CLI입니다. SpringKit 루트에서 JVM 앱의 배포본을 준비합니다.
+필요한 도구는 JDK 17, Bash, Gradle Wrapper, Codex CLI입니다. SpringKit 루트에서 JVM 앱의 배포본을 준비합니다.
 
 ```sh
 cd agent-guidebook
@@ -141,7 +145,7 @@ cat "$GUIDEBOOK_TRACE"
 
 ## 여러 Git 저장소에서 로컬 서버 공유
 
-Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. Java 25, Bash 5, GNU coreutils, Python 3.11 이상, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. SpringKit 루트에서 빌드하고 설치합니다.
+Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. JDK 17, Bash 5, GNU coreutils, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. SpringKit 루트에서 빌드하고 설치합니다.
 
 ```bash
 cd agent-guidebook

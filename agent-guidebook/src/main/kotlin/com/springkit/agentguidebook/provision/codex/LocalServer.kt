@@ -23,7 +23,8 @@ internal fun serve(path: Path) {
   ServerSocketChannel.open(StandardProtocolFamily.UNIX).use { server ->
     server.bind(UnixDomainSocketAddress.of(path))
     Runtime.getRuntime().addShutdownHook(Thread { Files.deleteIfExists(path) })
-    ScheduledThreadPoolExecutor(1).use { timer ->
+    val timer = ScheduledThreadPoolExecutor(1)
+    try {
       timer.removeOnCancelPolicy = true
       while (true) {
         server.accept().use { socket ->
@@ -37,6 +38,8 @@ internal fun serve(path: Path) {
           }
         }
       }
+    } finally {
+      timer.shutdownNow()
     }
   }
 }
