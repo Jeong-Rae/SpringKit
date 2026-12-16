@@ -59,6 +59,21 @@ class FinishTest extends RepositoryTest {
   }
 
   @Test
+  void retargetBeforeMerge() throws Exception {
+    prepare(true);
+    var file = state.resolve("pr");
+    var initial = Files.readString(file);
+    Files.writeString(file, initial.replace("main", "stack/G"));
+    assertTrue(finish().contains("PR 대상"));
+    assertTrue(Files.readString(state.resolve("calls")).contains("pr edit 42 --base main"));
+    Files.writeString(file, initial.replace("APPROVED", "CHANGES_REQUESTED"));
+    assertThrows(IllegalStateException.class, this::finish);
+    Files.writeString(file, initial.replace("isDraft\":false", "isDraft\":true"));
+    assertThrows(IllegalStateException.class, this::finish);
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
+  }
+
+  @Test
   void resume() throws Exception {
     prepare(false);
     var fail = Files.createFile(state.resolve("fail"));
@@ -102,6 +117,28 @@ class FinishTest extends RepositoryTest {
     assertEquals("main", new Workspace(repo).get("B").base("main"));
     assertEquals("feature/B", new Workspace(repo).get("C").base("main"));
     assertEquals("", main.git("branch", "--list", "stack/G"));
+    for (String id : new String[] {"B", "C"}) {
+      String branch = "feature/" + id;
+      String sha =
+          main.git("commit-tree", branch + "^{tree}", "-p", "main", "-m", "[" + id + "] 제목");
+      main.git("push", "origin", sha + ":refs/heads/main");
+      Files.writeString(
+          state.resolve(id + ".merged"),
+          """
+        {"number":%s,"state":"MERGED","headRefName":"%s","headRefOid":"%s","isCrossRepository":false,"title":"[%s] 제목","body":"Goal: G","baseRefName":"main","mergeCommit":{"oid":"%s"}}
+        """
+              .formatted(
+                  Files.readString(state.resolve(id)),
+                  branch,
+                  main.git("rev-parse", branch),
+                  id,
+                  sha));
+      assertEquals(id + " " + sha, run("change finish --id " + id));
+      assertEquals("", main.git("ls-remote", "origin", "refs/heads/" + branch));
+    }
+    assertEquals("", run("space list"));
+    assertEquals("[C] 제목\n[B] 제목\n[A] 제목\nbase", main.git("log", "--format=%s"));
+    assertEquals("main", main.git("branch", "--format=%(refname:short)"));
   }
 
   @Test

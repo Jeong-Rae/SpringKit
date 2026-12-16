@@ -7,7 +7,7 @@ case "$1 $2" in
  feature/A) if [ -f "$state/pr" ]; then cat "$state/pr"; fi;;
  feature/B|feature/C)
   id=${8#feature/}
-  if [ -f "$state/$id" ]; then
+  if [ -f "$state/$id.merged" ]; then cat "$state/$id.merged"; elif [ -f "$state/$id" ]; then
    head=$(git ls-remote origin "refs/heads/$8" | cut -f1)
    printf '{"number":%s,"state":"OPEN","headRefName":"%s","headRefOid":"%s","isCrossRepository":false,"title":"[%s] 제목","body":"Goal: G","baseRefName":"%s"}' "$(cat "$state/$id")" "$8" "$head" "$id" "$(cat "$state/$id.base")"
   fi;;
@@ -20,7 +20,7 @@ case "$1 $2" in
  "pr reopen") echo reopened;;
  "pr ready") echo ready;;
  'pr close') echo closed;;
- 'pr edit') if [ "$3" = 43 ]; then echo "$5" > "$state/B.base"; fi; echo updated;;
+ 'pr edit') if [ "$3" = 43 ]; then echo "$5" > "$state/B.base"; elif [ "$3" = 44 ]; then echo "$5" > "$state/C.base"; fi; echo updated;;
  "api repos/example/project/issues/comments/1") echo '{"issue_url":"https://api.github.com/repos/example/project/issues/42"}';;
  "api repos/example/project/pulls/comments/2") echo '{"pull_request_url":"https://api.github.com/repos/example/project/pulls/42"}';;
  "api repos/example/project/pulls/comments/3") echo '{"pull_request_url":"https://api.github.com/repos/example/project/pulls/42","in_reply_to_id":2}';;
