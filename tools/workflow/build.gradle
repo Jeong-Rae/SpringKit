@@ -10,7 +10,7 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
 }
-test {
+tasks.withType(Test).configureEach {
     useJUnitPlatform()
     systemProperty "workflow.classpath", sourceSets.main.runtimeClasspath.asPath
     environment "PATH", "${file('src/test/fixtures')}:${System.getenv('PATH')}"
@@ -48,4 +48,14 @@ tasks.register("releaseTar", Tar) {
         }
         from("README.md")
     }
+}
+
+tasks.register("nativeTest", Test) {
+    dependsOn releaseTar
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter { includeTestsMatching("io.springkit.workflow.FinishTest.chain") }
+    def archive = tasks.releaseTar.archiveFile
+    inputs.file(archive)
+    systemProperty "workflow.archive", archive.get().asFile.absolutePath
 }

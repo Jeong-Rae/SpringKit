@@ -44,7 +44,7 @@ class FinishTest extends RepositoryTest {
   }
 
   String finish() throws Exception {
-    return Main.execute(at, "change", "finish");
+    return runAt(at, "change finish");
   }
 
   @Test
