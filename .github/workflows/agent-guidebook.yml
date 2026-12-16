@@ -3,6 +3,7 @@ name: Agent Guidebook
 on:
   pull_request:
     paths:
+      - "install.sh"
       - "agent-guidebook/**"
       - "tools/agent-guidebook/bin/**"
       - "tools/agent-guidebook/tests/**"
@@ -12,6 +13,7 @@ on:
     branches: [develop]
     tags: ["guidebook-v*"]
     paths:
+      - "install.sh"
       - "agent-guidebook/**"
       - "tools/agent-guidebook/bin/**"
       - "tools/agent-guidebook/tests/**"
@@ -49,13 +51,9 @@ jobs:
         run: |
           archive=agent-guidebook-linux-x64.tar.gz
           sha256sum "$archive" > "$archive.sha256"
-          tar -xzf "$archive"
-          agent-guidebook/bin/install-local.sh
-          "$HOME/.local/share/agent-guidebook/bin/guidebook-client"
-          git init --quiet "$RUNNER_TEMP/test-project"
-          cd "$RUNNER_TEMP/test-project"
-          "$HOME/.local/bin/guidebook" hook </dev/null
-          grep -F 'guidebook" post-tool-use' .codex/config.toml
+          assets="$PWD"
+          cd "$GITHUB_WORKSPACE"
+          bash tools/agent-guidebook/tests/test-install.sh "$assets"
       - uses: actions/upload-artifact@v7
         with:
           name: agent-guidebook-linux-x64
