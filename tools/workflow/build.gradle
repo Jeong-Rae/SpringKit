@@ -1,0 +1,14 @@
+plugins {
+    id 'application'
+    id 'com.diffplug.spotless' version '8.10.2'
+}
+repositories { mavenCentral() }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+application { mainClass = 'io.springkit.workflow.Main' }
+dependencies {
+    implementation 'com.google.code.gson:gson:2.13.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+}
+test { useJUnitPlatform() }
+spotless { java { googleJavaFormat('1.30.0') } }

@@ -1,0 +1,72 @@
+package io.springkit.workflow.infra;
+
+import com.google.gson.Gson;
+import io.springkit.workflow.domain.Change;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+public class Workspace {
+  public final Commands cmd;
+  public final Path root, dir;
+  public final String target;
+  public static final Gson JSON = new Gson();
+
+  public Workspace(Path at) throws Exception {
+    cmd = new Commands(at.toAbsolutePath());
+    var common = Path.of(cmd.git("rev-parse", "--path-format=absolute", "--git-common-dir"));
+    root = common.getParent();
+    dir = Files.createDirectories(common.resolve("workflow"));
+    var config = root.resolve(".workflow.properties");
+    var props = new Properties();
+    if (Files.exists(config))
+      try (var in = Files.newInputStream(config)) {
+        props.load(in);
+      }
+    target = props.getProperty("target", "main");
+    cmd.git("check-ref-format", "--branch", target);
+  }
+
+  public Path path(String id) {
+    return root.resolve(".worktree").resolve(Change.valid(id));
+  }
+
+  public Path file(String id) {
+    return dir.resolve(Change.valid(id) + ".json");
+  }
+
+  public Change get(String id) throws Exception {
+    var c = JSON.fromJson(Files.readString(file(id)), Change.class);
+    if (!c.id().equals(id)) throw new IOException("Change ID 불일치");
+    return c;
+  }
+
+  public List<Change> all() throws Exception {
+    var result = new ArrayList<Change>();
+    try (var files = Files.newDirectoryStream(dir, "*.json")) {
+      for (var f : files) result.add(get(f.getFileName().toString().replace(".json", "")));
+    }
+    return result;
+  }
+
+  public void save(Change c) throws IOException {
+    var tmp = Files.createTempFile(dir, "change", ".tmp");
+    Files.writeString(tmp, JSON.toJson(c));
+    Files.move(
+        tmp, file(c.id()), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+  }
+
+  public void verify(Change c) throws Exception {
+    var at = new Commands(path(c.id()));
+    if (!at.git("branch", "--show-current").equals(c.branch())
+        || !Path.of(at.git("rev-parse", "--show-toplevel")).equals(at.cwd())
+        || !Path.of(at.git("rev-parse", "--path-format=absolute", "--git-common-dir"))
+            .equals(dir.getParent())) throw new IOException("작업 공간 불일치");
+  }
+
+  public Change current() throws Exception {
+    var c = get(Path.of(cmd.git("rev-parse", "--show-toplevel")).getFileName().toString());
+    verify(c);
+    return c;
+  }
+}
