@@ -1,26 +1,39 @@
 # Agent Guidebook
 
-## Linux x86-64 릴리스 설치
+Codex가 Git 저장소에서 파일을 변경하면 Guidebook이 관련 지침을 찾아 전달합니다.
 
-Java 25, Python 3.11 이상, Git, Bash 5 이상, GNU coreutils, flock, curl과 tar가 필요합니다. 업데이트할 때는 기존 서버를 먼저 종료합니다.
+## 설치와 실행
+
+Linux x86-64에서 Java 25, Python 3.11 이상, Git, Bash 5 이상, GNU coreutils, flock, curl, tar와 Codex CLI를 준비합니다.
+
+### 1. Guidebook 설치
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Jeong-Rae/SpringKit/refs/heads/develop/install.sh | sh
+curl -fsSL https://tool.jeongrae.me/guidebook | sh
 ```
 
-설치 스크립트는 최신 공개 릴리스의 SHA-256을 확인하고 현재 사용자의 `~/.local`에 설치합니다. 서버와 Hook은 자동으로 실행하지 않습니다.
+설치 스크립트는 최신 공개 릴리스의 SHA-256을 확인하고 현재 사용자의 `~/.local`에 설치합니다. 업데이트할 때는 서버를 먼저 종료한 뒤 같은 명령을 실행합니다.
+
+### 2. 서버 시작
 
 ```sh
-# 첫 번째 터미널
 "$HOME/.local/bin/guidebook"
 ```
 
+서버 터미널을 열어 둡니다. 같은 사용자의 여러 Git 저장소가 이 서버를 공유합니다. 서버를 종료하려면 Ctrl+C를 누릅니다.
+
+### 3. 저장소에 Codex Hook 등록
+
+다른 터미널에서 Guidebook을 사용할 Git 저장소로 이동한 뒤 다음 명령을 실행합니다.
+
 ```sh
-# 두 번째 터미널에서 사용할 Git 저장소마다 실행
 "$HOME/.local/bin/guidebook" hook
+codex
 ```
 
-`~/.local/bin`이 PATH에 있으면 `guidebook`과 `guidebook hook`으로 실행할 수 있습니다.
+등록 명령은 저장소의 `.codex/config.toml`에 파일 변경 후 실행할 Hook을 추가합니다. Codex의 `/hooks`에서 Guidebook Hook을 신뢰합니다. 사용할 저장소마다 등록합니다. `~/.local/bin`을 PATH에 추가했다면 `guidebook`과 `guidebook hook`으로 실행할 수 있습니다.
+
+저장소에 Git `origin`을 설정하고 [지침 파일](#지침-파일-구성)을 배치하면 변경된 파일에 맞는 지침을 받을 수 있습니다.
 
 ### 직접 설치
 
@@ -30,14 +43,13 @@ curl -fsSL https://raw.githubusercontent.com/Jeong-Rae/SpringKit/refs/heads/deve
 sha256sum -c agent-guidebook-linux-x64.tar.gz.sha256
 tar -xzf agent-guidebook-linux-x64.tar.gz
 agent-guidebook/bin/install-local.sh
-"$HOME/.local/bin/guidebook"
 ```
 
-다른 터미널에서 사용할 Git 저장소로 이동한 다음 `"$HOME/.local/bin/guidebook" hook`을 실행합니다. SQLite 조회 도구는 압축을 푼 디렉터리의 `bin/inspect-db.sh`입니다.
+설치가 끝나면 [서버 시작](#2-서버-시작)부터 같은 절차를 따릅니다. SQLite 조회 도구는 압축을 푼 디렉터리의 `bin/inspect-db.sh`입니다.
 
 Guidebook 관련 PR, develop 변경과 수동 실행에서는 GitHub Actions가 테스트와 설치 확인 후 패키지와 체크섬을 실행 산출물로 보관합니다. `guidebook-v*` 태그를 푸시하면 같은 검증을 거쳐 해당 태그의 초안 릴리스에 첨부합니다. 같은 태그를 재실행할 때는 초안의 동일한 이름을 가진 파일만 교체합니다. 로컬에서는 agent-guidebook 디렉터리에서 GraalVM 25로 `./gradlew --no-daemon releaseTar`를 실행하면 tools/agent-guidebook/build/distributions 아래에 패키지가 생성됩니다.
 
-## 준비
+## 개발용 빌드
 
 필요한 도구는 Java 25, Bash, Gradle Wrapper, Codex CLI입니다. SpringKit 루트에서 JVM 앱의 배포본을 준비합니다.
 
@@ -49,16 +61,9 @@ cd ..
 
 Gradle 산출물은 `tools/agent-guidebook/build` 아래에 생성됩니다. 실행 앱은 `tools/agent-guidebook/build/install/agent-guidebook/bin/agent-guidebook`이고, 프로젝트 Hook 진입점은 `tools/agent-guidebook/bin/post-tool-use.sh`입니다.
 
-## 사용
+## 지침 제공 방식
 
-아래 설치 절차로 Guidebook을 설치한 뒤 한 터미널에서 `guidebook`을 실행합니다. 다른 터미널의 Git 작업 디렉터리에서 Hook을 등록하고 Codex를 시작합니다.
-
-```sh
-guidebook hook
-codex
-```
-
-프로젝트 `.codex/config.toml`은 `apply_patch`와 `Bash` 도구 실행 이후 Agent Guidebook Hook을 호출합니다. 최초 실행 때 `/hooks`에서 이 Hook 정의를 신뢰해야 합니다. 프로젝트 설정 등록은 Hook 신뢰를 대신하지 않습니다. 자세한 내용은 [Codex Hooks 문서](https://learn.chatgpt.com/docs/hooks)를 참고합니다.
+`apply_patch`와 Bash 도구 실행 후 Hook이 파일 변경을 확인합니다.
 
 프로젝트별 지침은 `.agent`(해당 디렉터리가 없으면 `.agents/guides`) 아래 지침별 디렉터리에 `guideline.yaml`과 `content.md`를 함께 둡니다. Hook은 프로젝트 Git `origin`과 지침 범위가 일치할 때 관련 지침을 제공합니다.
 
