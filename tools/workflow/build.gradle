@@ -15,4 +15,7 @@ test {
     systemProperty "workflow.classpath", sourceSets.main.runtimeClasspath.asPath
     environment "PATH", "${file('src/test/fixtures')}:${System.getenv('PATH')}"
 }
-spotless { java { googleJavaFormat('1.30.0') } }
+spotless {
+    ratchetFrom providers.gradleProperty("spotlessRatchetFrom").orElse(providers.environmentVariable("SPOTLESS_RATCHET_FROM")).getOrElse("HEAD")
+    java { googleJavaFormat('1.30.0') }
+}
