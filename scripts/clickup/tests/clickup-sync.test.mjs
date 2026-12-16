@@ -23,7 +23,7 @@ const card = {
   scope: { in: ["Task ID 발급과 JSON Task Card 등록"], out: ["사용자 인터페이스"] },
   verification: ["단일 Card와 전체 DAG 검증 테스트가 모두 통과한다."],
   issues: [],
-  references: [".agents/skills/task-graph/references/task-card.example.json"],
+  references: ["scripts/clickup/task-graph/references/task-card.example.json"],
   steps: [
     {
       id: "sk-5-1",
