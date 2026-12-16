@@ -1,0 +1,16 @@
+{
+  "reflection": [
+    {
+      "type": "io.springkit.workflow.domain.Change",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.springkit.workflow.change.AdvanceStack$Step",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    }
+  ]
+}
