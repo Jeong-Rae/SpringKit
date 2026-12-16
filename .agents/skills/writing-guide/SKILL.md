@@ -46,8 +46,8 @@ that match the language and format of the finished text.
   or sequence easier to understand.
 
 The user's requested tone and deliverable format take precedence over these
-defaults. Preserve mandatory formats and authorization boundaries defined in
-`AGENTS.md`.
+defaults. Preserve mandatory formats and authorization boundaries defined by `$workflow`
+and project-wide instructions.
 
 ## Deliverables
 
@@ -59,6 +59,5 @@ decision.
 
 ### Commits and Pull Requests
 
-Follow the exact title, footer, branch, and authorization contracts in
-`AGENTS.md`. Write title descriptions and bodies in Korean. In a pull request
+Follow the title, footer, branch, and authorization rules in `$workflow`. Write title descriptions and bodies in Korean. In a pull request
 body, focus on what changed, why it changed, and how the change was verified.
