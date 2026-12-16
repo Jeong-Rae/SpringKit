@@ -3,7 +3,7 @@ package com.springkit.agentguidebook.provision
 import com.springkit.agentguidebook.domain.GuidelineId
 import com.springkit.agentguidebook.provision.sqlite.SqliteConfig
 import com.springkit.agentguidebook.provision.sqlite.SqliteRepository
-import com.springkit.agentguidebook.provision.sqlite.SqliteUnitOfWork
+import com.springkit.agentguidebook.provision.sqlite.TransactionInterceptor
 import com.springkit.agentguidebook.search.GuidelineLoadException
 import com.springkit.agentguidebook.search.InvalidSearchRequestException
 import io.kotest.assertions.throwables.shouldThrow
@@ -402,6 +402,12 @@ class GuidelineProvisionIntegrationTest :
                   .invoke(request(project, "session-a"))
             }
             rows(databasePath) shouldBe emptyList()
+            DriverManager.getConnection("jdbc:sqlite:$databasePath").use { connection ->
+              connection.createStatement().use { it.execute("DROP TRIGGER fail_second_provision") }
+            }
+            val retry = Factory.fileSystem(SqliteConfig(databasePath))
+            retry(request(project, "session-a")).map { it.id.value } shouldContainExactly
+                listOf("alpha-rule", "zeta-rule")
           }
         }
 
@@ -508,11 +514,12 @@ class GuidelineProvisionIntegrationTest :
                     GuidelineId("new-rule"),
                     FIXED_INSTANT,
                 )
-            val unitOfWork = SqliteUnitOfWork(SqliteConfig(databasePath))
+            val transact =
+                TransactionInterceptor(SqliteConfig(databasePath)).bind(::transactionProbe)
             val repository = SqliteRepository()
 
             shouldThrow<IllegalArgumentException> {
-              unitOfWork.execute {
+              transact {
                 repository.record(listOf(newProvision))
                 throw failure
               }
@@ -708,14 +715,7 @@ internal fun provideGuidelinesUseCase(
     databasePath: Path,
     clock: Clock = FIXED_CLOCK,
 ): ProvideGuidelinesUseCase {
-  val unitOfWork = SqliteUnitOfWork(SqliteConfig(databasePath))
-
-  return ProvideGuidelinesUseCase(
-      guidelineSearchService = com.springkit.agentguidebook.search.Factory.fileSystem(),
-      unitOfWork = unitOfWork,
-      provisionRepository = SqliteRepository(),
-      clock = clock,
-  )
+  return Factory.fileSystem(SqliteConfig(databasePath), clock)
 }
 
 private fun request(
@@ -1055,3 +1055,5 @@ private val FIXED_CLOCK: Clock = Clock.fixed(FIXED_INSTANT, ZoneOffset.UTC)
 private val OLD_TIMESTAMP: String = "2026-10-17T08:30:00Z"
 private const val PROBE_TIMEOUT_SECONDS = 45L
 private const val PROBE_TERMINATION_TIMEOUT_SECONDS = 5L
+
+@Transactional internal fun transactionProbe(action: () -> Unit) = action()

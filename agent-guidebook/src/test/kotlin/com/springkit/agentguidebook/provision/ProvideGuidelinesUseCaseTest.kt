@@ -171,8 +171,8 @@ class ProvideGuidelinesUseCaseTest :
           provisionValues(fixture.store.allProvisions()) shouldBe before
         }
 
-        scenario("검색과 이력 기록은 같은 UnitOfWork에서 실행합니다.") {
-          val fixture = fixture(requireSearchInsideUnitOfWork = true)
+        scenario("검색과 이력 기록은 같은 Transaction에서 실행합니다.") {
+          val fixture = fixture(requireSearchInsideTransaction = true)
 
           val result = fixture.useCase(request("session-a"))
 
@@ -228,25 +228,25 @@ private class UseCaseFakeInputReader(
     var guidelines: List<Guideline> = GUIDELINES,
     private val sources: List<SourceFile> = listOf(SOURCE),
     private val searchFailure: RuntimeException? = null,
-    private val requireInsideUnitOfWork: () -> Unit = {},
+    private val requireInsideTransaction: () -> Unit = {},
 ) : InputReader {
   override fun validateWorkingDirectory(cwd: Path) {
-    requireInsideUnitOfWork()
+    requireInsideTransaction()
   }
 
   override fun readSources(filepaths: Collection<Path>): List<SourceFile> {
-    requireInsideUnitOfWork()
+    requireInsideTransaction()
     return sources.filter { source -> source.filepath in filepaths }
   }
 
   override fun readGuidelines(root: Path): List<Guideline> {
-    requireInsideUnitOfWork()
+    requireInsideTransaction()
     searchFailure?.let { throw it }
     return guidelines
   }
 
   override fun readRepositoryIdentity(cwd: Path): RepositoryIdentity {
-    requireInsideUnitOfWork()
+    requireInsideTransaction()
     return RepositoryIdentity("acme", "backend-order")
   }
 }
@@ -259,7 +259,7 @@ private class UseCaseProvisionStore(
   private var pending: MutableList<Provision>? = null
 
   fun begin() {
-    check(pending == null) { "Fake UnitOfWork transaction은 중첩할 수 없습니다." }
+    check(pending == null) { "Fake Transaction transaction은 중첩할 수 없습니다." }
     pending = ArrayList(committed)
   }
 
@@ -276,10 +276,10 @@ private class UseCaseProvisionStore(
   }
 
   fun activeProvisions(): MutableList<Provision> =
-      checkNotNull(pending) { "Fake Repository는 활성 UnitOfWork 안에서만 사용할 수 있습니다." }
+      checkNotNull(pending) { "Fake Repository는 활성 Transaction 안에서만 사용할 수 있습니다." }
 
   fun requireActive() {
-    check(pending != null) { "Guideline 검색은 활성 UnitOfWork 안에서 수행해야 합니다." }
+    check(pending != null) { "Guideline 검색은 활성 Transaction 안에서 수행해야 합니다." }
   }
 
   fun provisionsFor(sessionId: SessionId): List<Provision> = committed.filter { provision ->
@@ -289,14 +289,14 @@ private class UseCaseProvisionStore(
   fun allProvisions(): List<Provision> = committed.toList()
 }
 
-private class UseCaseFakeUnitOfWork(
+private class UseCaseFakeTransaction(
     private val store: UseCaseProvisionStore,
-) : UnitOfWork {
-  override fun <T> execute(operation: () -> T): T {
+) {
+  fun bind(action: Provide): Provide = { request ->
     store.begin()
 
-    return try {
-      val result = operation()
+    try {
+      val result = action(request)
       store.commit()
       result
     } catch (failure: Throwable) {
@@ -337,15 +337,15 @@ private fun fixture(
     failOnGuidelineId: GuidelineId? = null,
     saveFailure: RuntimeException? = null,
     commitFailure: RuntimeException? = null,
-    requireSearchInsideUnitOfWork: Boolean = false,
+    requireSearchInsideTransaction: Boolean = false,
 ): ProvisionFixture {
   val store = UseCaseProvisionStore(initialHistory, commitFailure)
   val reader =
       UseCaseFakeInputReader(
           sources = sources,
           searchFailure = searchFailure,
-          requireInsideUnitOfWork =
-              if (requireSearchInsideUnitOfWork) {
+          requireInsideTransaction =
+              if (requireSearchInsideTransaction) {
                 { store.requireActive() }
               } else {
                 {}
@@ -356,7 +356,7 @@ private fun fixture(
   val useCase =
       ProvideGuidelinesUseCase(
           guidelineSearchService = SearchGuidelinesUseCase(reader),
-          unitOfWork = UseCaseFakeUnitOfWork(store),
+          bind = UseCaseFakeTransaction(store)::bind,
           provisionRepository = repository,
           clock = FIXED_CLOCK,
       )

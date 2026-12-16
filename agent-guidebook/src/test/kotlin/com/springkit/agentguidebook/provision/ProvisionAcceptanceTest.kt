@@ -62,9 +62,7 @@ private val drivers =
               val service =
                   ProvideGuidelinesUseCase(
                       Factory.fileSystem(),
-                      object : UnitOfWork {
-                        override fun <T> execute(operation: () -> T) = operation()
-                      },
+                      { action -> action },
                       MemoryHistory(),
                       Clock.systemUTC(),
                   )
