@@ -7,28 +7,73 @@ on:
       - ".github/workflows/workflow.yml"
       - ".workflow.properties"
       - "AGENTS.md"
+  push:
+    branches: [develop]
+    tags: ["workflow-v*"]
+    paths:
+      - "tools/workflow/**"
+      - ".agents/skills/workflow/**"
+      - ".github/workflows/workflow.yml"
+      - ".workflow.properties"
+      - "AGENTS.md"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: tools/workflow
     env:
-      SPOTLESS_RATCHET_FROM: ${{ github.event.pull_request.base.sha }}
+      SPOTLESS_RATCHET_FROM: ${{ github.event.pull_request.base.sha || 'HEAD' }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-java@v6
+      - uses: graalvm/setup-graalvm@v1
         with:
-          distribution: temurin
-          java-version: "25"
+          version: "25.0"
+          distribution: graalvm
+          cache: gradle
       - run: ./gradlew spotlessApply
       - run: git diff --exit-code
       - run: ./gradlew test
-      - run: ./gradlew build
+      - run: ./gradlew build nativeTest
+      - name: Checksum verified archive
+        working-directory: tools/workflow/build/distributions
+        run: |
+          archive=workflow-linux-x64.tar.gz
+          sha256sum "$archive" > "$archive.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: workflow-linux-x64
+          path: tools/workflow/build/distributions/workflow-linux-x64.tar.gz*
+          if-no-files-found: error
+
+  draft-release:
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/workflow-v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: workflow-linux-x64
+      - name: Attach verified files to the tag's draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          archive=workflow-linux-x64.tar.gz
+          sha256sum -c "$archive.sha256"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes
+          fi
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
+          gh release upload "$GITHUB_REF_NAME" "$archive" "$archive.sha256" --clobber
