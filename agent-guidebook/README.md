@@ -2,7 +2,29 @@
 
 ## Linux x86-64 릴리스 설치
 
-GitHub Releases에서 `agent-guidebook-linux-x64.tar.gz`와 같은 이름의 `.sha256` 파일을 받습니다. Java 25, Python 3.11 이상, Git, Bash 5, GNU coreutils와 flock이 필요합니다. 기존 서버는 먼저 종료합니다.
+Java 25, Python 3.11 이상, Git, Bash 5 이상, GNU coreutils, flock, curl과 tar가 필요합니다. 업데이트할 때는 기존 서버를 먼저 종료합니다.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Jeong-Rae/SpringKit/refs/heads/develop/install.sh | sh
+```
+
+설치 스크립트는 최신 공개 릴리스의 SHA-256을 확인하고 현재 사용자의 `~/.local`에 설치합니다. 서버와 Hook은 자동으로 실행하지 않습니다.
+
+```sh
+# 첫 번째 터미널
+"$HOME/.local/bin/guidebook"
+```
+
+```sh
+# 두 번째 터미널에서 사용할 Git 저장소마다 실행
+"$HOME/.local/bin/guidebook" hook
+```
+
+`~/.local/bin`이 PATH에 있으면 `guidebook`과 `guidebook hook`으로 실행할 수 있습니다.
+
+### 직접 설치
+
+[GitHub Releases](https://github.com/Jeong-Rae/SpringKit/releases)에서 `agent-guidebook-linux-x64.tar.gz`와 같은 이름의 `.sha256` 파일을 받습니다.
 
 ```bash
 sha256sum -c agent-guidebook-linux-x64.tar.gz.sha256
