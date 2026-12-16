@@ -82,7 +82,8 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 [Java 25 CLI 설치 안내](../../../../tools/workflow/README.md)를 따릅니다.
 기본 Worktree 루트의 `.workflow.properties`에서 `target=develop`을 읽습니다.
-설정이 없으면 현재 Worktree의 설정을 확인하고 기본값 `main`을 사용합니다.
+설정 파일이 없으면 현재 Worktree의 파일을 확인합니다. 대상 설정이 없으면
+저장소 로컬 Git 설정 `workflow.target`을 사용하며 기본값은 `main`입니다.
 관리 기록은 Git 공통 디렉터리의 `workflow/`에 둡니다. 직접 편집하지 않습니다.
 
 - `space open`은 이동할 절대 경로를 출력합니다. `cd "$(workflow space open C-101)"`으로 이동합니다.

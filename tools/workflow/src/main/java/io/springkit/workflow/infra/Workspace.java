@@ -25,7 +25,16 @@ public class Workspace {
       try (var in = Files.newInputStream(config)) {
         props.load(in);
       }
-    target = props.getProperty("target", "main");
+    if (props.containsKey("target")) target = props.getProperty("target");
+    else {
+      var local = cmd.run("git", "config", "--local", "--get", "workflow.target");
+      target =
+          switch (local.status()) {
+            case 0 -> local.output();
+            case 1 -> "main";
+            default -> throw new IOException("workflow.target 설정을 읽을 수 없습니다");
+          };
+    }
     cmd.git("check-ref-format", "--branch", target);
   }
 

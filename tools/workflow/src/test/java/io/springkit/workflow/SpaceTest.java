@@ -70,4 +70,13 @@ class SpaceTest extends RepositoryTest {
       assertEquals(1, run("space list").lines().count());
     }
   }
+
+  @Test
+  void target() throws Exception {
+    assertEquals("main", new Workspace(repo).target);
+    new Commands(repo).git("config", "--local", "workflow.target", "develop");
+    assertEquals("develop", new Workspace(repo).target);
+    Files.writeString(repo.resolve(".workflow.properties"), "target=integration\n");
+    assertEquals("integration", new Workspace(repo).target);
+  }
 }
