@@ -49,10 +49,10 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 | 명령 | 동작 |
 | --- | --- |
-| `change ready` | PR을 리뷰 준비 상태로 전환 |
-| `change keep` | Change 유지 결정 |
-| `change drop` | Change 폐기 결정 |
-| `change finish` | Change 스쿼시 병합, 검증 및 작업 공간 정리. 이미 병합된 경우 후속 절차 재개 |
+| `change ready [change-id]` | PR을 리뷰 준비 상태로 전환 |
+| `change keep [change-id]` | Change 유지 결정 |
+| `change drop [change-id]` | Change 폐기 결정 |
+| `change finish [change-id]` | Change 스쿼시 병합, 검증 및 작업 공간 정리. 이미 병합된 경우 후속 절차 재개 |
 
 실행 권한과 사용자 의사결정은 [Workflow 지침](../SKILL.md)에 따릅니다.
 
@@ -102,8 +102,9 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 ## 종료 및 복구
 
-`change finish`는 현재 Space를 대상으로 합니다. 기본 Worktree에서는
-`workflow change finish --id C-101`처럼 대상을 지정합니다.
+네 가지 `change` 명령에서 ID를 생략하면 현재 Space를 사용합니다.
+기본 Worktree나 다른 Space에서도 `workflow change ready C-101`처럼 ID를 지정할 수 있습니다.
+`change finish`는 `--id C-101`도 지원합니다. 위치 인자와 함께 사용할 수 없습니다.
 기본 Worktree와 대상 Space의 미커밋 변경을 먼저 정리합니다.
 
 Stack 첫 PR의 대상이 대표 브랜치이면 병합 대상으로 변경한 뒤 멈춥니다.

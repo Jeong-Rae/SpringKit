@@ -84,7 +84,7 @@ class FinishTest extends RepositoryTest {
     assertTrue(Files.exists(at));
     assertEquals(squash, main.git("rev-parse", "HEAD"));
     Files.delete(fail);
-    assertEquals("A " + squash, finish());
+    assertEquals("A " + squash, maintainer.run("change finish A"));
     assertFalse(Files.exists(at));
     assertEquals("", developer.run("space list"));
     assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/A"));
@@ -112,7 +112,7 @@ class FinishTest extends RepositoryTest {
       Files.writeString(state.resolve(id + ".base"), "feature/" + parent);
       parent = id;
     }
-    assertEquals("A " + squash, finish());
+    assertEquals("A " + squash, maintainer.run("change finish A"));
     assertEquals("main", Files.readString(state.resolve("B.base")).trim());
     assertTrue(Files.readString(state.resolve("calls")).contains("pr diff 44 --name-only"));
     assertEquals("B", main.git("diff", "--name-only", squash, "feature/B"));

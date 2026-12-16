@@ -111,11 +111,31 @@ public final class Main {
         required("--body-file"));
     bind(reply, "delete", (w, a) -> conversation(w).deleteReply(id(a)), required("--id"));
 
-    bind(change, "ready", (w, a) -> new ReadyChange(Github.current(w)).execute());
-    bind(change, "keep", (w, a) -> new KeepChange(w).execute());
-    bind(change, "drop", (w, a) -> new DropChange(w).execute());
-    bind(change, "finish", (w, a) -> new FinishChange(w).execute(id(a)), optional("--id"));
+    bind(
+        change,
+        "ready",
+        (w, a) -> new ReadyChange(Github.forChange(w, w.select(changeId(a)))).execute(),
+        changeArg());
+    bind(change, "keep", (w, a) -> new KeepChange(w).execute(changeId(a)), changeArg());
+    bind(change, "drop", (w, a) -> new DropChange(w).execute(changeId(a)), changeArg());
+    bind(
+        change,
+        "finish",
+        (w, a) -> new FinishChange(w).execute(changeId(a)),
+        changeArg(),
+        optional("--id"));
     return root;
+  }
+
+  private static PositionalParamSpec changeArg() {
+    return PositionalParamSpec.builder().arity("0..1").paramLabel("CHANGE_ID").build();
+  }
+
+  private static String changeId(CommandLine.ParseResult args) {
+    String positional = args.matchedPositionalValue(0, null);
+    if (positional != null && args.hasMatchedOption("--id"))
+      throw new IllegalArgumentException("Change ID는 한 번만 지정하세요");
+    return positional == null ? id(args) : positional;
   }
 
   private static CommandSpec group(String name) {

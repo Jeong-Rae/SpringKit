@@ -99,4 +99,31 @@ class ReviewTest extends RepositoryTest {
     assertTrue(calls().contains("pr reopen 42"));
     assertTrue(reviewer.run("review show").contains("\"state\":\"OPEN\""));
   }
+
+  @Test
+  void maintainerTargetsNamedChangeFromRootAndAnotherSpace() throws Exception {
+    var root = maintainer.at(repo);
+    new Commands(repo)
+        .git(
+            "config",
+            "url." + repo.resolve("origin.git") + ".insteadOf",
+            "https://github.com/example/project.git");
+    var other = root.opens("B", "--goal", "G");
+    assertEquals("A drop", other.run("change drop A"));
+    root.denied("폐기", "change ready A");
+    assertEquals("A keep", root.run("change keep A"));
+    assertEquals("ready", root.run("change ready A"));
+    assertTrue(calls().contains("pr ready 42"));
+    assertTrue(
+        root.run("space list")
+            .lines()
+            .anyMatch(line -> line.contains("feature/A") && line.endsWith(" keep")));
+  }
+
+  @Test
+  void unknownChangeDoesNotFallBackToCurrentOne() throws Exception {
+    maintainer.denied("missing.json", "change ready missing");
+    maintainer.denied("한 번만", "change finish A --id B");
+    assertFalse(Files.exists(state.resolve("calls")));
+  }
 }
