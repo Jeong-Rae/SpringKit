@@ -68,7 +68,7 @@ class GuidelineSearchIntegrationTest :
                 )
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches shouldBe
                 listOf(
@@ -101,7 +101,7 @@ class GuidelineSearchIntegrationTest :
 
             val matches =
                 Factory.fileSystem()
-                    .execute(
+                    .invoke(
                         SearchRequest(
                             cwd = cwd,
                             filepaths =
@@ -135,7 +135,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches.map { it.id } shouldBe
                 listOf(GuidelineId("alpha-rule"), GuidelineId("zeta-rule"))
@@ -172,7 +172,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches.map { it.id } shouldBe listOf(GuidelineId("repository-rule"))
           }
@@ -185,7 +185,7 @@ class GuidelineSearchIntegrationTest :
                 writeSource(cwd, "src/main/kotlin/OrderRepository.kt", "interface OrderRepository")
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             val abstractDependencyGuideline = matches.single {
               it.id == GuidelineId("abstract-dependency-boundaries-and-confirmed-extension-points")
@@ -200,14 +200,20 @@ class GuidelineSearchIntegrationTest :
           withProject { cwd ->
             copyProjectGuidelines(cwd)
             val filepath =
-                writeSource(cwd, "src/main/java/OrderRepository.java", "interface OrderRepository {}")
+                writeSource(
+                    cwd,
+                    "src/main/java/OrderRepository.java",
+                    "interface OrderRepository {}",
+                )
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
-            matches.map { it.id.value }.contains(
-                "abstract-dependency-boundaries-and-confirmed-extension-points-java"
-            ) shouldBe true
+            matches
+                .map { it.id.value }
+                .contains(
+                    "abstract-dependency-boundaries-and-confirmed-extension-points-java"
+                ) shouldBe true
             matches.any { !it.id.value.endsWith("-java") } shouldBe false
           }
         }
@@ -229,7 +235,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches.map { it.id } shouldBe listOf(GuidelineId("repository-rule"))
           }
@@ -279,7 +285,7 @@ class GuidelineSearchIntegrationTest :
 
               val matches =
                   Factory.fileSystem()
-                      .execute(
+                      .invoke(
                           SearchRequest(
                               cwd = linkedWorktree,
                               filepaths = listOf(filepath),
@@ -317,7 +323,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches.map { it.id } shouldBe listOf(GuidelineId("repository-rule"))
           }
@@ -338,7 +344,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches.map { it.id } shouldBe listOf(GuidelineId("first-repository-rule"))
           }
@@ -370,9 +376,9 @@ class GuidelineSearchIntegrationTest :
             val service = Factory.fileSystem()
             val request = SearchRequest(cwd = cwd, filepaths = listOf(filepath))
 
-            val initialMatches = service.execute(request)
+            val initialMatches = service(request)
             Files.writeString(filepath, "class OrderRepository")
-            val updatedMatches = service.execute(request)
+            val updatedMatches = service(request)
 
             initialMatches.map { it.id } shouldBe listOf(GuidelineId("service-rule"))
             updatedMatches.map { it.id } shouldBe listOf(GuidelineId("repository-rule"))
@@ -390,7 +396,7 @@ class GuidelineSearchIntegrationTest :
             Files.writeString(contentPath, markdown, StandardCharsets.UTF_8)
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches.single().content shouldBe markdown
           }
@@ -421,7 +427,7 @@ class GuidelineSearchIntegrationTest :
 
             val exception =
                 shouldThrow<GuidelineLoadException> {
-                  Factory.fileSystem().execute(SearchRequest(cwd, listOf(filepath)))
+                  Factory.fileSystem().invoke(SearchRequest(cwd, listOf(filepath)))
                 }
             if (kind == "invalid-utf8") {
               (exception.cause is java.nio.charset.CharacterCodingException) shouldBe true
@@ -438,12 +444,14 @@ class GuidelineSearchIntegrationTest :
             writeGuideline(
                 cwd,
                 "rules/guideline.yaml",
-                fixture.copy(yaml = fixture.yaml.replace("content: content.md", "content: '$reference'")),
+                fixture.copy(
+                    yaml = fixture.yaml.replace("content: content.md", "content: '$reference'")
+                ),
             )
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             shouldThrow<GuidelineLoadException> {
-              Factory.fileSystem().execute(SearchRequest(cwd, listOf(filepath)))
+              Factory.fileSystem().invoke(SearchRequest(cwd, listOf(filepath)))
             }
           }
         }
@@ -470,7 +478,7 @@ class GuidelineSearchIntegrationTest :
             val contentBytesBefore = Files.readAllBytes(contentPath).toList()
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches.map { it.id } shouldBe listOf(GuidelineId("service-rule"))
             Files.readAllBytes(filepath).toList() shouldBe sourceBytesBefore
@@ -536,7 +544,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             val matches =
-                Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
 
             matches shouldBe emptyList()
           }
@@ -569,11 +577,11 @@ class GuidelineSearchIntegrationTest :
             Files.write(ignored, byteArrayOf(0xC3.toByte(), 0x28))
 
             val search = Factory.fileSystem()
-            search.execute(SearchRequest(cwd, listOf(java, ignored))).map { it.id.value } shouldBe
+            search.invoke(SearchRequest(cwd, listOf(java, ignored))).map { it.id.value } shouldBe
                 listOf("common-rule", "java-rule")
-            search.execute(SearchRequest(cwd, listOf(kotlin))).map { it.id.value } shouldBe
+            search.invoke(SearchRequest(cwd, listOf(kotlin))).map { it.id.value } shouldBe
                 listOf("common-rule", "kotlin-rule")
-            search.execute(SearchRequest(cwd, listOf(other))).map { it.id.value } shouldBe
+            search.invoke(SearchRequest(cwd, listOf(other))).map { it.id.value } shouldBe
                 listOf("common-rule")
           }
         }
@@ -628,7 +636,7 @@ class GuidelineSearchIntegrationTest :
 
             val matches =
                 Factory.fileSystem()
-                    .execute(
+                    .invoke(
                         SearchRequest(
                             cwd = cwd,
                             filepaths = filepath?.let(::listOf) ?: emptyList(),
@@ -670,7 +678,7 @@ class GuidelineSearchIntegrationTest :
 
             shouldThrow<InvalidSearchRequestException> {
               Factory.fileSystem()
-                  .execute(SearchRequest(cwd = invalidCwd, filepaths = listOf(filepath)))
+                  .invoke(SearchRequest(cwd = invalidCwd, filepaths = listOf(filepath)))
             }
           }
         }
@@ -679,7 +687,7 @@ class GuidelineSearchIntegrationTest :
           withProject { cwd ->
             shouldThrow<InvalidSearchRequestException> {
               Factory.fileSystem()
-                  .execute(
+                  .invoke(
                       SearchRequest(
                           cwd = cwd,
                           filepaths = listOf(Path.of("src/OrderService.kt")),
@@ -718,7 +726,7 @@ class GuidelineSearchIntegrationTest :
                 }
 
             shouldThrow<SourceReadException> {
-              Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+              Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
             }
           }
         }
@@ -736,7 +744,7 @@ class GuidelineSearchIntegrationTest :
             val exception =
                 shouldThrow<SourceReadException> {
                   Factory.fileSystem()
-                      .execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                      .invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
                 }
 
             (exception.cause is java.nio.charset.CharacterCodingException) shouldBe true
@@ -757,14 +765,14 @@ class GuidelineSearchIntegrationTest :
                     firstGuideline =
                         GuidelineFixture(
                             """
-                        id: incomplete-rule
-                        scope:
-                          repositories: ["*"]
-                        when: [file_changed]
-                        match:
-                          any: []
-                        content: content.md
-                        """
+                            id: incomplete-rule
+                            scope:
+                              repositories: ["*"]
+                            when: [file_changed]
+                            match:
+                              any: []
+                            content: content.md
+                            """
                                 .trimIndent(),
                         ),
                 ),
@@ -773,15 +781,15 @@ class GuidelineSearchIntegrationTest :
                     firstGuideline =
                         GuidelineFixture(
                             """
-                        id: wrong-type-rule
-                        scope:
-                          repositories: "*"
-                          languages: [kotlin]
-                        when: [file_changed]
-                        match:
-                          any: []
-                        content: content.md
-                        """
+                            id: wrong-type-rule
+                            scope:
+                              repositories: "*"
+                              languages: [kotlin]
+                            when: [file_changed]
+                            match:
+                              any: []
+                            content: content.md
+                            """
                                 .trimIndent(),
                         ),
                 ),
@@ -790,27 +798,31 @@ class GuidelineSearchIntegrationTest :
                     firstGuideline =
                         GuidelineFixture(
                             """
-                        id: first-rule
-                        id: second-rule
-                        scope:
-                          repositories: ["*"]
-                          languages: [kotlin]
-                        when: [file_changed]
-                        match:
-                          any: []
-                        content: content.md
-                        """
+                            id: first-rule
+                            id: second-rule
+                            scope:
+                              repositories: ["*"]
+                              languages: [kotlin]
+                            when: [file_changed]
+                            match:
+                              any: []
+                            content: content.md
+                            """
                                 .trimIndent(),
                         ),
                 ),
                 InvalidGuidelineScenario(
                     name = "정규식 문법이 잘못된 지침을 검색하면, 지침 로딩이 거부됩니다.",
-                    firstGuideline = guidelineFixture(id = "invalid-regex-rule", patterns = listOf("[")),
+                    firstGuideline =
+                        guidelineFixture(id = "invalid-regex-rule", patterns = listOf("[")),
                 ),
                 InvalidGuidelineScenario(
                     name = "정규식이 2개 이상인 지침을 검색하면, 지침 로딩이 거부됩니다.",
                     firstGuideline =
-                        guidelineFixture(id = "multiple-regex-rule", patterns = listOf("one", "two")),
+                        guidelineFixture(
+                            id = "multiple-regex-rule",
+                            patterns = listOf("one", "two"),
+                        ),
                 ),
                 InvalidGuidelineScenario(
                     name = "지침 파일의 ID가 중복된 프로젝트를 검색하면, 지침 로딩이 거부됩니다.",
@@ -826,7 +838,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             shouldThrow<GuidelineLoadException> {
-              Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+              Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
             }
           }
         }
@@ -837,7 +849,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             shouldThrow<GuidelineLoadException> {
-              Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+              Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
             }
           }
         }
@@ -852,7 +864,7 @@ class GuidelineSearchIntegrationTest :
             val exception =
                 shouldThrow<GuidelineLoadException> {
                   Factory.fileSystem()
-                      .execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                      .invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
                 }
 
             (exception.cause is java.nio.charset.CharacterCodingException) shouldBe true
@@ -871,7 +883,7 @@ class GuidelineSearchIntegrationTest :
             val exception =
                 shouldThrow<GuidelineLoadException> {
                   Factory.fileSystem()
-                      .execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+                      .invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
                 }
 
             (exception.cause is IllegalArgumentException) shouldBe true
@@ -910,7 +922,7 @@ class GuidelineSearchIntegrationTest :
             val filepath = writeSource(cwd, "src/OrderService.kt", "class OrderService")
 
             shouldThrow<RepositoryIdentityUnavailableException> {
-              Factory.fileSystem().execute(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
+              Factory.fileSystem().invoke(SearchRequest(cwd = cwd, filepaths = listOf(filepath)))
             }
           }
         }
@@ -1005,7 +1017,11 @@ private data class GuidelineFixture(
 
 private fun writeGuideline(cwd: Path, relativePath: String, fixture: GuidelineFixture) {
   val guidelinePath = writeSource(cwd, ".agents/guides/$relativePath", fixture.yaml)
-  Files.writeString(guidelinePath.resolveSibling("content.md"), fixture.content, StandardCharsets.UTF_8)
+  Files.writeString(
+      guidelinePath.resolveSibling("content.md"),
+      fixture.content,
+      StandardCharsets.UTF_8,
+  )
 }
 
 private fun guidelineFixture(

@@ -28,7 +28,7 @@ class ProvideGuidelinesUseCaseTest :
         scenario("처음 요청하면 검색 순서대로 지침을 반환하고 같은 시각으로 기록합니다.") {
           val fixture = fixture()
 
-          val result = fixture.useCase.execute(request("session-a"))
+          val result = fixture.useCase(request("session-a"))
 
           result shouldContainExactly fixture.matches
           provisionValues(
@@ -40,8 +40,8 @@ class ProvideGuidelinesUseCaseTest :
           val fixture = fixture()
           val request = request("session-a")
 
-          fixture.useCase.execute(request)
-          val repeated = fixture.useCase.execute(request)
+          fixture.useCase(request)
+          val repeated = fixture.useCase(request)
 
           repeated shouldBe emptyList()
           provisionValues(
@@ -54,7 +54,7 @@ class ProvideGuidelinesUseCaseTest :
           val alreadyProvided = provision("session-a", "second-rule", earlierTime)
           val fixture = fixture(initialHistory = listOf(alreadyProvided))
 
-          val result = fixture.useCase.execute(request("session-a"))
+          val result = fixture.useCase(request("session-a"))
 
           result shouldContainExactly listOf(fixture.matches.first())
           provisionValues(
@@ -69,8 +69,8 @@ class ProvideGuidelinesUseCaseTest :
         scenario("다른 Session에는 같은 지침을 새로 제공하고 이력을 분리합니다.") {
           val fixture = fixture()
 
-          val firstSession = fixture.useCase.execute(request("session-a"))
-          val secondSession = fixture.useCase.execute(request("session-b"))
+          val firstSession = fixture.useCase(request("session-a"))
+          val secondSession = fixture.useCase(request("session-b"))
 
           firstSession shouldContainExactly fixture.matches
           secondSession shouldContainExactly fixture.matches
@@ -84,7 +84,7 @@ class ProvideGuidelinesUseCaseTest :
 
         scenario("이미 제공한 ID의 본문이 바뀌어도 해당 지침을 다시 반환하지 않습니다.") {
           val fixture = fixture()
-          fixture.useCase.execute(request("session-a"))
+          fixture.useCase(request("session-a"))
           fixture.reader.guidelines =
               fixture.reader.guidelines.map { guideline ->
                 if (guideline.id.value == "first-rule") {
@@ -94,7 +94,7 @@ class ProvideGuidelinesUseCaseTest :
                 }
               }
 
-          val result = fixture.useCase.execute(request("session-a"))
+          val result = fixture.useCase(request("session-a"))
 
           result shouldBe emptyList()
           provisionValues(
@@ -112,7 +112,7 @@ class ProvideGuidelinesUseCaseTest :
                   sources = emptyList(),
               )
 
-          val result = fixture.useCase.execute(request("session-a"))
+          val result = fixture.useCase(request("session-a"))
 
           result shouldBe emptyList()
           provisionValues(fixture.store.allProvisions()) shouldContainExactly
@@ -131,7 +131,7 @@ class ProvideGuidelinesUseCaseTest :
 
           val thrown =
               shouldThrow<GuidelineLoadException> {
-                fixture.useCase.execute(request("session-a"))
+                fixture.useCase(request("session-a"))
               }
 
           (thrown === failure) shouldBe true
@@ -150,7 +150,7 @@ class ProvideGuidelinesUseCaseTest :
           val before = provisionValues(fixture.store.allProvisions())
 
           shouldThrow<IllegalStateException> {
-            fixture.useCase.execute(request("session-a"))
+            fixture.useCase(request("session-a"))
           }
           provisionValues(fixture.store.allProvisions()) shouldBe before
         }
@@ -166,7 +166,7 @@ class ProvideGuidelinesUseCaseTest :
           val before = provisionValues(fixture.store.allProvisions())
 
           shouldThrow<IllegalStateException> {
-            fixture.useCase.execute(request("session-a"))
+            fixture.useCase(request("session-a"))
           }
           provisionValues(fixture.store.allProvisions()) shouldBe before
         }
@@ -174,7 +174,7 @@ class ProvideGuidelinesUseCaseTest :
         scenario("검색과 이력 기록은 같은 UnitOfWork에서 실행합니다.") {
           val fixture = fixture(requireSearchInsideUnitOfWork = true)
 
-          val result = fixture.useCase.execute(request("session-a"))
+          val result = fixture.useCase(request("session-a"))
 
           result shouldContainExactly fixture.matches
           provisionValues(
@@ -191,7 +191,7 @@ class ProvideGuidelinesUseCaseTest :
           val before = provisionValues(fixture.store.allProvisions())
 
           shouldThrow<InvalidSearchRequestException> {
-            fixture.useCase.execute(request("session-a", cwd = Path.of("project")))
+            fixture.useCase(request("session-a", cwd = Path.of("project")))
           }
 
           provisionValues(fixture.store.allProvisions()) shouldBe before
@@ -206,7 +206,7 @@ class ProvideGuidelinesUseCaseTest :
           val before = provisionValues(fixture.store.allProvisions())
 
           shouldThrow<InvalidSearchRequestException> {
-            fixture.useCase.execute(
+            fixture.useCase(
                 request("session-a", filepaths = listOf(Path.of("src/OrderService.kt")))
             )
           }

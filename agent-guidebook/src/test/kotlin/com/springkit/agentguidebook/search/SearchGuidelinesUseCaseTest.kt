@@ -69,7 +69,7 @@ class SearchGuidelinesUseCaseTest :
                   filepaths = listOf(cwd.resolve("src/../src/OrderService.kt")),
               )
 
-          val matches = useCase.execute(request)
+          val matches = useCase(request)
 
           matches shouldBe scenario.expected
         }
@@ -92,7 +92,7 @@ class SearchGuidelinesUseCaseTest :
           val useCase = SearchGuidelinesUseCase(inputReader)
           val request = SearchRequest(cwd = cwd, filepaths = emptyList())
 
-          val matches = useCase.execute(request)
+          val matches = useCase(request)
 
           matches shouldBe emptyList()
         }
@@ -115,7 +115,7 @@ class SearchGuidelinesUseCaseTest :
           val useCase = SearchGuidelinesUseCase(inputReader)
           val request = SearchRequest(cwd = cwd, filepaths = listOf(sourcePath))
 
-          val matches = useCase.execute(request)
+          val matches = useCase(request)
 
           matches shouldBe emptyList()
         }
@@ -139,7 +139,7 @@ class SearchGuidelinesUseCaseTest :
           val useCase = SearchGuidelinesUseCase(inputReader)
           val request = SearchRequest(cwd = cwd, filepaths = listOf(missingSourcePath))
 
-          shouldThrow<SourceReadException> { useCase.execute(request) }
+          shouldThrow<SourceReadException> { useCase(request) }
         }
 
         scenario("읽기 경계에서 소스 원인이 있는 오류를 받으면, 원인이 보존됩니다.") {
@@ -161,7 +161,7 @@ class SearchGuidelinesUseCaseTest :
           val useCase = SearchGuidelinesUseCase(inputReader)
           val request = SearchRequest(cwd = cwd, filepaths = listOf(sourcePath))
 
-          val exception = shouldThrow<SourceReadException> { useCase.execute(request) }
+          val exception = shouldThrow<SourceReadException> { useCase(request) }
 
           exception.cause shouldBe cause
         }
@@ -192,7 +192,7 @@ class SearchGuidelinesUseCaseTest :
                   filepaths = listOf(scenario.filepath),
               )
 
-          val exception = shouldThrow<InvalidSearchRequestException> { useCase.execute(request) }
+          val exception = shouldThrow<InvalidSearchRequestException> { useCase(request) }
 
           exception.message.orEmpty() shouldContain scenario.expectedMessage
         }

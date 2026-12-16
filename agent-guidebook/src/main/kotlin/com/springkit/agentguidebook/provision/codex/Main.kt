@@ -31,6 +31,6 @@ fun main(args: Array<String>) {
 internal fun runHook(stdin: InputStream, stdout: OutputStream, stderr: OutputStream): Int {
   val input = HookInput(stdin, PostToolUseInputAdapter())
   val output = HookOutput(stdout, stderr, PostToolUseOutputAdapter())
-  val application = Timing.measure("factory") { HookApplication(Factory.fileSystem()::execute) }
+  val application = Timing.measure("factory") { HookApplication(Factory.fileSystem()::invoke) }
   return Timing.measure("application") { application.run(input, output) }
 }

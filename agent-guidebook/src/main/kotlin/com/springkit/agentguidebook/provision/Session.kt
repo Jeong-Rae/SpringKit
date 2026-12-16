@@ -26,19 +26,9 @@ class Session(
   }
 
   fun notProvided(guidelines: Collection<MatchedGuideline>): List<MatchedGuideline> {
-    val consideredGuidelineIds = mutableSetOf<GuidelineId>()
-    val notProvidedGuidelines = mutableListOf<MatchedGuideline>()
-
-    for (guideline in guidelines) {
-      val isAlreadyProvided = provisionsByGuidelineId.containsKey(guideline.id)
-      val isFirstOccurrence = consideredGuidelineIds.add(guideline.id)
-
-      if (!isAlreadyProvided && isFirstOccurrence) {
-        notProvidedGuidelines.add(guideline)
-      }
-    }
-
-    return notProvidedGuidelines
+    return guidelines
+        .filterNot { it.id in provisionsByGuidelineId }
+        .distinctBy(MatchedGuideline::id)
   }
 
   /** 잘못된 Session ID나 중복 Guideline ID가 있으면 상태를 바꾸지 않습니다. */

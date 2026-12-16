@@ -49,7 +49,7 @@ class GuidelineProvisionIntegrationTest :
 
             val result =
                 provideGuidelinesUseCase(project.cwd, databasePath)
-                    .execute(request(project, "session-a"))
+                    .invoke(request(project, "session-a"))
 
             result.map { it.id.value } shouldContainExactly listOf("alpha-rule", "zeta-rule")
             result.map { it.content } shouldContainExactly
@@ -78,10 +78,10 @@ class GuidelineProvisionIntegrationTest :
             )
             val databasePath = project.cwd.resolve("history.sqlite")
             val firstUseCase = provideGuidelinesUseCase(project.cwd, databasePath)
-            val firstResult = firstUseCase.execute(request(project, "session-a"))
+            val firstResult = firstUseCase(request(project, "session-a"))
             val restartedUseCase = provideGuidelinesUseCase(project.cwd, databasePath)
 
-            val afterRestart = restartedUseCase.execute(request(project, "session-a"))
+            val afterRestart = restartedUseCase(request(project, "session-a"))
 
             firstResult.map { it.id.value } shouldBe listOf("service-rule")
             afterRestart shouldBe emptyList()
@@ -108,8 +108,8 @@ class GuidelineProvisionIntegrationTest :
             insertProvision(databasePath, "session-a", "alpha-rule", OLD_TIMESTAMP)
             val useCase = provideGuidelinesUseCase(project.cwd, databasePath)
 
-            val additionalForFirst = useCase.execute(request(project, "session-a"))
-            val firstForSecond = useCase.execute(request(project, "session-b"))
+            val additionalForFirst = useCase(request(project, "session-a"))
+            val firstForSecond = useCase(request(project, "session-b"))
 
             additionalForFirst.map { it.id.value } shouldBe listOf("zeta-rule")
             firstForSecond.map { it.id.value } shouldBe listOf("alpha-rule", "zeta-rule")
@@ -137,7 +137,7 @@ class GuidelineProvisionIntegrationTest :
             )
             val databasePath = project.cwd.resolve("history.sqlite")
             val useCase = provideGuidelinesUseCase(project.cwd, databasePath)
-            useCase.execute(request(project, "session-a"))
+            useCase(request(project, "session-a"))
             writeGuideline(
                 project.cwd,
                 "rules/guideline.yaml",
@@ -146,7 +146,7 @@ class GuidelineProvisionIntegrationTest :
                 content = "수정된 본문입니다.",
             )
 
-            val repeated = useCase.execute(request(project, "session-a"))
+            val repeated = useCase(request(project, "session-a"))
 
             repeated shouldBe emptyList()
             rows(databasePath, "session-a") shouldBe
@@ -170,10 +170,10 @@ class GuidelineProvisionIntegrationTest :
             )
             val databasePath = project.cwd.resolve("history.sqlite")
             val useCase = provideGuidelinesUseCase(project.cwd, databasePath)
-            val first = useCase.execute(request(project, "session-a"))
+            val first = useCase(request(project, "session-a"))
             Files.writeString(project.sourceFile, "class OrderRepository")
 
-            val afterFileChange = useCase.execute(request(project, "session-a"))
+            val afterFileChange = useCase(request(project, "session-a"))
 
             first.map { it.id.value } shouldBe listOf("service-rule")
             afterFileChange.map { it.id.value } shouldBe listOf("repository-rule")
@@ -189,12 +189,12 @@ class GuidelineProvisionIntegrationTest :
             val useCase = provideGuidelinesUseCase(project.cwd, databasePath)
             val request = request(project, "session-a")
 
-            useCase.execute(request) shouldBe emptyList()
+            useCase(request) shouldBe emptyList()
             writeRawGuideline(project.cwd, guidelinePath, "id: [\n")
-            useCase.execute(request) shouldBe emptyList()
+            useCase(request) shouldBe emptyList()
 
             Files.writeString(project.sourceFile, "class OrderRepository")
-            shouldThrow<GuidelineLoadException> { useCase.execute(request) }
+            shouldThrow<GuidelineLoadException> { useCase(request) }
 
             writeGuideline(
                 project.cwd,
@@ -202,7 +202,7 @@ class GuidelineProvisionIntegrationTest :
                 id = "repository-rule",
                 pattern = "OrderRepository",
             )
-            useCase.execute(request).map { it.id.value } shouldBe listOf("repository-rule")
+            useCase(request).map { it.id.value } shouldBe listOf("repository-rule")
           }
         }
 
@@ -223,7 +223,7 @@ class GuidelineProvisionIntegrationTest :
                     filepaths = listOf(project.cwd.resolve("src/OrderService.png")),
                 )
 
-            val result = useCase.execute(ignoredSourceRequest)
+            val result = useCase(ignoredSourceRequest)
 
             result shouldBe emptyList()
             rows(databasePath, "session-a") shouldBe emptyList()
@@ -253,7 +253,7 @@ class GuidelineProvisionIntegrationTest :
 
             val failure =
                 shouldThrow<InvalidSearchRequestException> {
-                  provideGuidelinesUseCase(project.cwd, databasePath).execute(invalidRequest)
+                  provideGuidelinesUseCase(project.cwd, databasePath).invoke(invalidRequest)
                 }
 
             failure.message.orEmpty() shouldContain "파일 경로"
@@ -271,7 +271,7 @@ class GuidelineProvisionIntegrationTest :
 
             shouldThrow<GuidelineLoadException> {
               provideGuidelinesUseCase(project.cwd, databasePath)
-                  .execute(request(project, "session-a"))
+                  .invoke(request(project, "session-a"))
             }
 
             rows(databasePath) shouldBe before
@@ -291,7 +291,7 @@ class GuidelineProvisionIntegrationTest :
 
             shouldThrow<Exception> {
               provideGuidelinesUseCase(project.cwd, databasePath)
-                  .execute(request(project, "session-a"))
+                  .invoke(request(project, "session-a"))
             }
             Files.readString(databasePath) shouldBe "SQLite 데이터베이스가 아닙니다."
           }
@@ -313,7 +313,7 @@ class GuidelineProvisionIntegrationTest :
 
             shouldThrow<Exception> {
               provideGuidelinesUseCase(project.cwd, databasePath)
-                  .execute(request(project, "session-a"))
+                  .invoke(request(project, "session-a"))
             }
             Files.readAllBytes(databasePath).toList() shouldBe before.toList()
           }
@@ -353,7 +353,7 @@ class GuidelineProvisionIntegrationTest :
 
             shouldThrow<Exception> {
               provideGuidelinesUseCase(project.cwd, databasePath)
-                  .execute(request(project, "session-a"))
+                  .invoke(request(project, "session-a"))
             }
             rows(databasePath) shouldBe before
           }
@@ -373,7 +373,7 @@ class GuidelineProvisionIntegrationTest :
 
             shouldThrow<Exception> {
               provideGuidelinesUseCase(project.cwd, databasePath)
-                  .execute(request(project, "session-a"))
+                  .invoke(request(project, "session-a"))
             }
             Files.readString(parentFile) shouldBe "파일입니다."
           }
@@ -399,7 +399,7 @@ class GuidelineProvisionIntegrationTest :
 
             shouldThrow<Exception> {
               provideGuidelinesUseCase(project.cwd, databasePath)
-                  .execute(request(project, "session-a"))
+                  .invoke(request(project, "session-a"))
             }
             rows(databasePath) shouldBe emptyList()
           }
@@ -425,7 +425,7 @@ class GuidelineProvisionIntegrationTest :
 
             shouldThrow<Exception> {
               provideGuidelinesUseCase(project.cwd, databasePath)
-                  .execute(request(project, "session-a"))
+                  .invoke(request(project, "session-a"))
             }
             rows(databasePath) shouldBe emptyList()
           }
@@ -449,7 +449,7 @@ class GuidelineProvisionIntegrationTest :
             try {
               shouldThrow<Exception> {
                 provideGuidelinesUseCase(project.cwd, databasePath)
-                    .execute(request(project, "session-a"))
+                    .invoke(request(project, "session-a"))
               }
             } finally {
               lockConnection.createStatement().use { statement ->
@@ -483,7 +483,7 @@ class GuidelineProvisionIntegrationTest :
             try {
               shouldThrow<Exception> {
                 provideGuidelinesUseCase(project.cwd, databasePath)
-                    .execute(request(project, "session-a"))
+                    .invoke(request(project, "session-a"))
               }
             } finally {
               reader.createStatement().use { statement ->
@@ -676,7 +676,7 @@ object ProvisionIntegrationJvmProbe {
 
     val result =
         com.springkit.agentguidebook.provision.Factory.fileSystem()
-            .execute(
+            .invoke(
                 ProvisionRequest(
                     sessionId = SessionId(sessionId),
                     cwd = cwd,

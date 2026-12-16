@@ -2,6 +2,7 @@ package com.springkit.agentguidebook.provision
 
 import com.springkit.agentguidebook.Timing
 import com.springkit.agentguidebook.domain.MatchedGuideline
+import com.springkit.agentguidebook.domain.SourceFile
 import com.springkit.agentguidebook.search.SearchGuidelines
 import com.springkit.agentguidebook.search.SearchRequest
 import java.time.Clock
@@ -12,13 +13,11 @@ class ProvideGuidelinesUseCase(
     private val provisionRepository: Repository,
     private val clock: Clock,
 ) {
-  fun execute(request: ProvisionRequest): List<MatchedGuideline> {
+  operator fun invoke(request: ProvisionRequest): List<MatchedGuideline> {
     return unitOfWork.execute {
       val searchRequest =
-          SearchRequest(request.cwd, request.filepaths) { source ->
-            Timing.measure("review") { provisionRepository.recordIfNew(request.sessionId, source) }
-          }
-      val matchedGuidelines = guidelineSearchService.execute(searchRequest)
+          SearchRequest(request.cwd, request.filepaths, recordReviewFor(request.sessionId))
+      val matchedGuidelines = guidelineSearchService(searchRequest)
       if (matchedGuidelines.isEmpty()) {
         return@execute emptyList()
       }
@@ -39,5 +38,9 @@ class ProvideGuidelinesUseCase(
       Timing.measure("record") { provisionRepository.record(provisions) }
       newGuidelines
     }
+  }
+
+  private fun recordReviewFor(sessionId: SessionId): (SourceFile) -> Boolean = { source ->
+    Timing.measure("review") { provisionRepository.recordIfNew(sessionId, source) }
   }
 }

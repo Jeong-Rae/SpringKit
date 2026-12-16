@@ -6,7 +6,6 @@ import com.springkit.agentguidebook.domain.GuidelineSearch
 import com.springkit.agentguidebook.domain.MatchedGuideline
 import java.nio.file.Files
 import java.nio.file.Path
-import java.util.LinkedHashSet
 
 class SearchGuidelinesUseCase(
     private val inputReader: InputReader,
@@ -19,12 +18,12 @@ class SearchGuidelinesUseCase(
    * @throws [GuidelineLoadException] 지침 루트를 읽거나 지침 내용을 검증할 수 없는 경우
    * @throws [RepositoryIdentityUnavailableException] 필요한 Git 저장소 식별자를 얻을 수 없는 경우
    */
-  override fun execute(request: SearchRequest): List<MatchedGuideline> {
+  override operator fun invoke(request: SearchRequest): List<MatchedGuideline> {
     validateAbsoluteWorkingDirectory(request.cwd)
     validateAbsoluteFilepaths(request.filepaths)
 
     val cwd = request.cwd.normalize()
-    val filepaths = normalizeFilepaths(request.filepaths)
+    val filepaths = request.filepaths.map(Path::normalize).distinct()
 
     inputReader.validateWorkingDirectory(cwd)
 
@@ -62,16 +61,6 @@ class SearchGuidelinesUseCase(
     if (hasRelativeFilepath) {
       throw InvalidSearchRequestException("검색할 파일 경로는 절대 경로여야 합니다.")
     }
-  }
-
-  private fun normalizeFilepaths(filepaths: Collection<Path>): List<Path> {
-    val normalizedFilepaths = LinkedHashSet<Path>()
-
-    for (filepath in filepaths) {
-      normalizedFilepaths.add(filepath.normalize())
-    }
-
-    return normalizedFilepaths.toList()
   }
 
   private companion object {

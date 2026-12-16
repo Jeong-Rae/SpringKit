@@ -68,13 +68,13 @@ private val drivers =
                       MemoryHistory(),
                       Clock.systemUTC(),
                   )
-              ProvisionDriver { request -> service.execute(request).map { it.id.value } }
+              ProvisionDriver { request -> service(request).map { it.id.value } }
             },
         "SQLite" to
             { project ->
               val service =
                   provideGuidelinesUseCase(project.cwd, project.cwd.resolve("history.sqlite"))
-              ProvisionDriver { request -> service.execute(request).map { it.id.value } }
+              ProvisionDriver { request -> service(request).map { it.id.value } }
             },
     )
 
