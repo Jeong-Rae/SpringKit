@@ -37,6 +37,7 @@ class SqliteConfig(
   /** Exposed가 트랜잭션을 연 뒤 호출해야 합니다. */
   internal fun initializeSchema() {
     SchemaUtils.create(ProvisionTable, ReviewedSourceTable)
+    com.springkit.agentguidebook.snapshot.Capture.initializeSchema(databasePath)
   }
 
   private fun prepareDatabasePath(): Path {

@@ -25,13 +25,16 @@ class Guideline(
 
   fun matches(source: String): Boolean = match.matches(source)
 
-  fun appliesTo(
+  fun firstMatch(
       repository: RepositoryIdentity,
       event: GuidelineEvent,
       sources: Collection<SourceFile>,
-  ) = sources.any { source ->
-    isApplicable(ApplicabilityContext(repository, source.language, event)) &&
-        matches(source.content)
+  ): MatchEvidence? = sources.firstNotNullOfOrNull { source ->
+    if (!isApplicable(ApplicabilityContext(repository, source.language, event)))
+        return@firstNotNullOfOrNull null
+    match.firstMatch(source.content)?.let { result ->
+      MatchEvidence(repository, event, this, source, result.range.first, result.range.last + 1)
+    }
   }
 
   fun matched() = MatchedGuideline(id, content)

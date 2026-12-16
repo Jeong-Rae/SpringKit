@@ -19,8 +19,10 @@ class MatchCondition(patterns: Collection<String>) {
     regex = this.patterns.singleOrNull()?.let(::compilePattern)
   }
 
-  fun matches(source: String): Boolean =
-      Timing.measure("regex") { regex?.containsMatchIn(source) ?: false }
+  fun matches(source: String): Boolean = firstMatch(source) != null
+
+  internal fun firstMatch(source: String): MatchResult? =
+      Timing.measure("regex") { regex?.find(source) }
 
   internal fun occurrences(source: String): Sequence<MatchResult> =
       regex?.findAll(source) ?: emptySequence()
