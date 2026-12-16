@@ -38,7 +38,7 @@ workflow space open C-101
 | --- | --- |
 | `review open` | Change 게시 및 초안 PR 생성 |
 | `review update` | 코드 변경 및 PR 내용 갱신 |
-| `review show` | 해당 PR의 Diff, 상태 및 리뷰 의견 조회 |
+| `review show` | 해당 PR의 Diff, 상태, CI 결과, 승인 및 리뷰 의견 조회 |
 | `review delete` | PR 게시 철회 |
 | `review comment create`, `update`, `delete` | 리뷰 댓글 생성, 수정, 삭제 |
 | `review reply create`, `update`, `delete` | 리뷰 답글 생성, 수정, 삭제 |
@@ -53,7 +53,7 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 | `change ready` | PR을 리뷰 준비 상태로 전환 |
 | `change keep` | Change 유지 결정 |
 | `change drop` | Change 폐기 결정 |
-| `change finish` | Change 병합 및 작업 공간 정리 |
+| `change finish` | Change 스쿼시 병합, 검증 및 작업 공간 정리. 이미 병합된 경우 후속 절차 재개 |
 
 실행 권한과 사용자 의사결정은 [Workflow 지침](../SKILL.md)에 따릅니다.
 

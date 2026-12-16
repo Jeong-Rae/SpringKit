@@ -15,10 +15,12 @@ Git은 Change별 코드의 이력과 로컬 작업 공간을 관리합니다.
 
 Change ID로 브랜치와 Worktree의 연결을 식별합니다. Goal ID와 관련 Task ID는
 브랜치 description, tag 또는 Workflow의 관리 메타데이터에 기록할 수 있습니다.
-브랜치 이름과 작업 공간 경로는 해당 저장소의 규칙을 따릅니다.
+Change 브랜치 이름은 `<type>/<change-id>` 형식을 사용합니다. 예:
+`feature/C-101`.
 
 작업을 시작하거나 재개할 때 대상 브랜치와 Worktree를 확인합니다. 독립적인
-Change는 서로의 변경을 포함하지 않는 작업 공간에서 수행합니다.
+Change는 `.worktree` 아래의 별도 Worktree에서 서로의 변경을 포함하지 않도록
+수행합니다.
 
 ## Stack 및 병합
 
@@ -45,5 +47,7 @@ main
 다음 병합을 진행하지 않습니다. PR의 대상 변경은
 [GitHub 연동](github.md)을 따릅니다.
 
-병합된 Change의 작업 공간과 브랜치는 후속 Change에 영향을 주지 않는 범위에서
-정리합니다.
+원격 PR의 Squash Merge 커밋을 병합 대상 브랜치의 기준으로 사용합니다.
+병합 후 로컬 대상 브랜치를 원격과 fast-forward로 동기화하고, 프로젝트가 정한
+빌드 및 검증을 통과한 뒤 해당 Change의 로컬·원격 브랜치와 Worktree를 정리합니다.
+후속 Change에 필요한 브랜치와 변경 사항은 보존합니다.
