@@ -18,6 +18,8 @@ public class Workspace {
     root = common.getParent();
     dir = Files.createDirectories(common.resolve("workflow"));
     var config = root.resolve(".workflow.properties");
+    if (!Files.exists(config))
+      config = Path.of(cmd.git("rev-parse", "--show-toplevel")).resolve(".workflow.properties");
     var props = new Properties();
     if (Files.exists(config))
       try (var in = Files.newInputStream(config)) {

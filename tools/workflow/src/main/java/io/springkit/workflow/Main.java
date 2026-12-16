@@ -20,7 +20,27 @@ public class Main {
 
   public static String execute(Path cwd, String... args) throws Exception {
     if (args.length == 0 || args[0].equals("--help"))
-      return "workflow space open ID [--goal GOAL] [--stack ID] [--after ID] | space list";
+      return
+"""
+workflow space open ID [--goal GOAL] [--stack ID] [--after ID]
+workflow space list
+workflow review open --title TEXT --body-file FILE
+workflow review update [--title TEXT] [--body-file FILE]
+workflow review show | delete
+workflow review comment create --body-file FILE
+workflow review reply create --id COMMENT --body-file FILE
+workflow review comment|reply update --id ID --body-file FILE
+workflow review comment|reply delete --id ID
+workflow change ready | keep | drop
+workflow change finish [--id CHANGE]
+"""
+          .strip();
+    if (args.length < 2
+        || (args[0].equals("review")
+            && Set.of("comment", "reply").contains(args[1])
+            && args.length < 3)
+        || (args[0].equals("space") && args[1].equals("open") && args.length < 3))
+      throw new IllegalArgumentException("명령 또는 식별자가 필요합니다. workflow --help");
     var w = new Workspace(cwd);
     try (var f =
             FileChannel.open(

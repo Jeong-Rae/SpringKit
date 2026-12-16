@@ -4,7 +4,7 @@ state=$(git rev-parse --path-format=absolute --git-common-dir)/mock
 echo "$*" >> "$state/calls"
 case "$1 $2" in
  "pr list") echo "["; case "$8" in
- feature/A) cat "$state/pr";;
+ feature/A) if [ -f "$state/pr" ]; then cat "$state/pr"; fi;;
  feature/B|feature/C)
   id=${8#feature/}
   if [ -f "$state/$id" ]; then
@@ -16,7 +16,8 @@ case "$1 $2" in
  "pr merge") cp "$state/merged" "$state/pr";;
  'pr view') cat "$state/pr";;
  'pr diff') case "$3" in 43) echo B;;44) echo C;;*) echo diff;;esac;;
- 'pr create') echo draft;;
+ "pr create") if [ -f "$state/fail" ]; then exit 1; fi; mv "$state/new" "$state/pr"; echo draft;;
+ "pr reopen") echo reopened;;
  "pr ready") echo ready;;
  'pr close') echo closed;;
  'pr edit') if [ "$3" = 43 ]; then echo "$5" > "$state/B.base"; fi; echo updated;;

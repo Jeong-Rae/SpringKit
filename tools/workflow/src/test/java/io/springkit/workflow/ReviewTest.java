@@ -34,6 +34,7 @@ class ReviewTest extends RepositoryTest {
 
   @Test
   void lifecycle() throws Exception {
+    Files.move(state.resolve("pr"), state.resolve("new"));
     assertEquals("draft", execute("review open --title 제목 --body-file FILE"));
     assertTrue(
         calls().contains("--draft --head feature/A --base main --title [A] 제목 --body Goal: G"));
@@ -81,5 +82,23 @@ class ReviewTest extends RepositoryTest {
     assertFalse(Files.exists(state.resolve("calls")));
     assertEquals("ready", execute("change ready"));
     assertTrue(calls().contains("pr ready 42"));
+  }
+
+  @Test
+  void retryOpen() throws Exception {
+    Files.move(state.resolve("pr"), state.resolve("new"));
+    var failure = Files.createFile(state.resolve("fail"));
+    String open = "review open --title 제목 --body-file FILE";
+    assertThrows(java.io.IOException.class, () -> execute(open));
+    Files.delete(failure);
+    assertEquals("draft", execute(open));
+    assertThrows(IllegalStateException.class, () -> execute(open));
+    var file = state.resolve("pr");
+    Files.writeString(
+        file,
+        Files.readString(file)
+            .replace("\"state\":\"OPEN\"", "\"state\":\"CLOSED\",\"isDraft\":true"));
+    execute(open);
+    assertTrue(calls().contains("pr reopen 42"));
   }
 }

@@ -18,7 +18,7 @@ public record Github(Workspace w, Change change, String repo) {
         remote
             .replaceFirst("^(https://github.com/|git@github.com:|ssh://git@github.com/)", "")
             .replaceFirst("[.]git$", "");
-    if (!repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))
+    if (remote.equals(repo) || !repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))
       throw new IllegalArgumentException("GitHub origin을 확인하세요");
     return new Github(w, c, repo);
   }
@@ -83,7 +83,8 @@ public record Github(Workspace w, Change change, String repo) {
   }
 
   public String title(String text) {
-    if (text.isBlank() || text.contains("\n")) throw new IllegalArgumentException("제목을 확인하세요");
+    if (text.isBlank() || text.lines().count() != 1 || text.contains("\n") || text.contains("\r"))
+      throw new IllegalArgumentException("제목을 확인하세요");
     return "[" + change.id() + "] " + text;
   }
 
