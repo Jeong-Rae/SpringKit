@@ -1,24 +1,18 @@
 name: Workflow CLI
 on:
-  pull_request:
-    paths:
-      - "tools/workflow/**"
-      - ".agents/skills/workflow/**"
-      - ".github/workflows/workflow.yml"
-      - ".workflow.properties"
-      - "AGENTS.md"
+  push:
+    tags: ["workflow-v*"]
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    if: github.event.deleted == false
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: tools/workflow
-    env:
-      SPOTLESS_RATCHET_FROM: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
