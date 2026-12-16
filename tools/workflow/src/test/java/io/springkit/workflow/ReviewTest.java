@@ -7,13 +7,15 @@ import java.nio.file.*;
 import org.junit.jupiter.api.*;
 
 class ReviewTest extends RepositoryTest {
-  Path at, state;
+  Path at, state, body;
+  Actor reviewer;
 
   @BeforeEach
   void change() throws Exception {
     developer = developer.opens("A", "--goal", "G");
     at = developer.directory();
     maintainer = maintainer.at(at);
+    reviewer = new Actor("리뷰어", developer.executable(), at);
     state = Files.createDirectory(repo.resolve(".git/mock"));
     var cmd = new Commands(at);
     cmd.git("remote", "set-url", "origin", "https://github.com/example/project.git");
@@ -23,11 +25,7 @@ class ReviewTest extends RepositoryTest {
         """
  {"number":42,"state":"OPEN","headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G"}
  """);
-    Files.writeString(state.resolve("body"), "내용");
-  }
-
-  String execute(String args) throws Exception {
-    return developer.run(args.replace("FILE", state.resolve("body").toString()));
+    body = Files.writeString(state.resolve("PR 본문.md"), "내용");
   }
 
   String calls() throws Exception {
@@ -37,19 +35,19 @@ class ReviewTest extends RepositoryTest {
   @Test
   void developerPublishesRevisesAndWithdrawsDraft() throws Exception {
     Files.move(state.resolve("pr"), state.resolve("new"));
-    assertEquals("draft", execute("review open --title 제목 --body-file FILE"));
+    assertEquals("draft", developer.publish("작업 내용", body));
     assertTrue(
-        calls().contains("--draft --head feature/A --base main --title [A] 제목 --body Goal: G"));
-    assertTrue(execute("review update --title 수정").contains("diff"));
+        calls().contains("--draft --head feature/A --base main --title [A] 작업 내용 --body Goal: G"));
+    assertTrue(developer.run("review update --title 수정").contains("diff"));
     assertTrue(calls().contains("edit 42 --title [A] 수정"));
-    assertTrue(execute("review show").contains("diff"));
+    assertTrue(developer.run("review show").contains("diff"));
     assertTrue(calls().contains("statusCheckRollup"));
-    assertEquals("closed", execute("review delete"));
+    assertEquals("closed", developer.run("review delete"));
     assertTrue(Files.isDirectory(at));
   }
 
   @Test
-  void mismatch() throws Exception {
+  void developerCannotCloseAnotherGoalsPullRequest() throws Exception {
     var file = state.resolve("pr");
     Files.writeString(file, Files.readString(file).replace("Goal: G", "Goal: X"));
     developer.denied("PR과 Change", "review delete");
@@ -57,13 +55,13 @@ class ReviewTest extends RepositoryTest {
   }
 
   @Test
-  void conversation() throws Exception {
-    execute("review comment create --body-file FILE");
-    execute("review comment update --id 1 --body-file FILE");
-    execute("review comment delete --id 1");
-    execute("review reply create --id 2 --body-file FILE");
-    execute("review reply update --id 3 --body-file FILE");
-    execute("review reply delete --id 3");
+  void reviewerCommentsAndDeveloperRepliesToCodeReview() throws Exception {
+    reviewer.run("review comment create", "--body-file", body.toString());
+    reviewer.run("review comment update --id 1", "--body-file", body.toString());
+    reviewer.run("review comment delete --id 1");
+    developer.run("review reply create --id 2", "--body-file", body.toString());
+    developer.run("review reply update --id 3", "--body-file", body.toString());
+    developer.run("review reply delete --id 3");
     developer.denied("PR 또는 댓글", "review reply delete --id 2");
     assertTrue(calls().contains("issues/42/comments -X POST"));
     assertTrue(calls().contains("pulls/42/comments/2/replies -X POST"));
@@ -87,20 +85,20 @@ class ReviewTest extends RepositoryTest {
   }
 
   @Test
-  void retryOpen() throws Exception {
+  void developerRetriesFailedPublicationAndReopensClosedDraft() throws Exception {
     Files.move(state.resolve("pr"), state.resolve("new"));
     var failure = Files.createFile(state.resolve("fail"));
-    String open = "review open --title 제목 --body-file FILE";
-    developer.denied("gh pr", open.replace("FILE", state.resolve("body").toString()));
+    String open = "review open --title 제목";
+    developer.denied("gh pr", open, "--body-file", body.toString());
     Files.delete(failure);
-    assertEquals("draft", execute(open));
-    developer.denied("기존 PR", open.replace("FILE", state.resolve("body").toString()));
+    assertEquals("draft", developer.publish("제목", body));
+    developer.denied("기존 PR", open, "--body-file", body.toString());
     var file = state.resolve("pr");
     Files.writeString(
         file,
         Files.readString(file)
             .replace("\"state\":\"OPEN\"", "\"state\":\"CLOSED\",\"isDraft\":true"));
-    execute(open);
+    developer.publish("제목", body);
     assertTrue(calls().contains("pr reopen 42"));
   }
 }

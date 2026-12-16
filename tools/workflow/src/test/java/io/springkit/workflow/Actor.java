@@ -14,6 +14,10 @@ record Actor(String name, Path executable, Path directory) {
     return at(Path.of(run("space open " + id, options)));
   }
 
+  String publish(String title, Path body) throws Exception {
+    return run("review open", "--title", title, "--body-file", body.toString());
+  }
+
   String run(String command, String... options) throws Exception {
     return invoke(true, command, options);
   }

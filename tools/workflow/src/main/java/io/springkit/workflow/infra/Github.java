@@ -1,6 +1,7 @@
 package io.springkit.workflow.infra;
 
-import com.google.gson.*;
+import static io.springkit.workflow.infra.Workspace.JSON;
+
 import io.springkit.workflow.domain.Change;
 import java.nio.file.*;
 import java.util.*;
@@ -36,44 +37,77 @@ public record Github(Workspace w, Change change, String repo) {
     return w.cmd.exec(cmd.toArray(String[]::new));
   }
 
-  public JsonObject pr() throws Exception {
+  public record PullRequest(
+      int number,
+      String state,
+      String headRefName,
+      String headRefOid,
+      String baseRefName,
+      String title,
+      String body,
+      Boolean isDraft,
+      Boolean isCrossRepository,
+      String reviewDecision,
+      Commit mergeCommit) {
+    public String id() {
+      return Integer.toString(number);
+    }
+
+    public boolean open() {
+      return "OPEN".equals(state);
+    }
+
+    public boolean merged() {
+      return "MERGED".equals(state);
+    }
+
+    public boolean approved() {
+      return open() && Boolean.FALSE.equals(isDraft) && "APPROVED".equals(reviewDecision);
+    }
+  }
+
+  public record Commit(String oid) {}
+
+  public PullRequest pr() throws Exception {
     var result = find();
     if (result == null) throw new IllegalStateException("PR을 찾을 수 없습니다");
     return result;
   }
 
-  public JsonObject find() throws Exception {
+  public PullRequest find() throws Exception {
     var pr =
-        JsonParser.parseString(
-                gh(
-                    "list",
-                    "--state",
-                    "all",
-                    "--limit",
-                    "1",
-                    "--head",
-                    change.branch(),
-                    "--json",
-                    "number,state,headRefName,headRefOid,baseRefName,title,body,isDraft,isCrossRepository,reviewDecision,mergeCommit"))
-            .getAsJsonArray();
-    if (pr.isEmpty()) return null;
-    return validate(pr.get(0).getAsJsonObject());
+        JSON.fromJson(
+            gh(
+                "list",
+                "--state",
+                "all",
+                "--limit",
+                "1",
+                "--head",
+                change.branch(),
+                "--json",
+                "number,state,headRefName,headRefOid,baseRefName,title,body,isDraft,isCrossRepository,reviewDecision,mergeCommit"),
+            PullRequest[].class);
+    if (pr.length == 0) return null;
+    return validate(pr[0]);
   }
 
-  private JsonObject validate(JsonObject pr) {
-    if (pr.get("isCrossRepository").getAsBoolean()
-        || !change.branch().equals(pr.get("headRefName").getAsString())
-        || !pr.get("title").getAsString().startsWith("[" + change.id() + "] ")
-        || pr.get("body").getAsString().lines().noneMatch(("Goal: " + change.goal())::equals))
+  private PullRequest validate(PullRequest pr) {
+    if (pr.number() <= 0
+        || !Boolean.FALSE.equals(pr.isCrossRepository())
+        || pr.title() == null
+        || pr.body() == null
+        || !change.branch().equals(pr.headRefName())
+        || !pr.title().startsWith("[" + change.id() + "] ")
+        || pr.body().lines().noneMatch(("Goal: " + change.goal())::equals))
       throw new IllegalArgumentException("PR과 Change 불일치");
     return pr;
   }
 
   public String number() throws Exception {
     var p = pr();
-    if (!p.get("state").getAsString().equals("OPEN"))
-      throw new IllegalStateException("열린 PR이 필요합니다");
-    return p.get("number").getAsString();
+    if (!p.open()) throw new IllegalStateException("열린 PR이 필요합니다");
+    return p.id();
   }
 
   public String body(String file) throws Exception {

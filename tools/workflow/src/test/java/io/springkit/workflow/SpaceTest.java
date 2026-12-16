@@ -77,7 +77,16 @@ class SpaceTest extends RepositoryTest {
   @Test
   void developerCannotEscapeOrDependOnSelf() throws Exception {
     developer.denied("잘못된 식별자", "space open ../x --goal G");
-    developer.denied("A.json", "space open A --goal G --after A");
+    developer.denied("잘못된 선행 Change", "space open A --goal G --after A");
+    assertEquals("", developer.run("space list"));
+  }
+
+  @Test
+  void developerChecksUsageBeforeOpeningASpace() throws Exception {
+    assertTrue(developer.run("review open --help").contains("--body-file"));
+    developer.denied("--goal", "space open A --goal G --goal H");
+    developer.denied("--unknown", "space open A --unknown X");
+    developer.denied("--body-file", "review open --title 제목");
     assertEquals("", developer.run("space list"));
   }
 }

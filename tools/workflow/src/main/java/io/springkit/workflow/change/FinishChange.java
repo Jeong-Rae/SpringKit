@@ -16,56 +16,42 @@ public record FinishChange(Workspace w) {
     w.clean(w.root);
     var hub = Github.forChange(w, c);
     var pr = hub.pr();
-    var number = pr.get("number").getAsString();
-    var head = pr.get("headRefOid").getAsString();
-    boolean merged = "MERGED".equals(pr.get("state").getAsString());
+    var number = pr.id();
+    var head = pr.headRefOid();
+    boolean merged = pr.merged();
     if (!merged || Files.exists(path)) {
       w.verify(c);
       w.clean(path);
       if (!head.equals(main.git("rev-parse", c.branch())))
         throw new IllegalStateException("게시되지 않은 변경이 있습니다");
     }
-    var base = pr.get("baseRefName").getAsString();
+    var base = pr.baseRefName();
     if (!base.equals(w.target)) {
-      if (merged
-          || c.stack() == null
-          || !base.equals(c.base(w.target))
-          || !"OPEN".equals(pr.get("state").getAsString()))
+      if (merged || c.stack() == null || !base.equals(c.base(w.target)) || !pr.open())
         throw new IllegalStateException("잘못된 PR 대상");
       hub.gh("edit", number, "--base", w.target);
       return "PR 대상을 변경했습니다. Diff와 CI를 확인한 후 다시 종료하세요.";
     }
     if (!merged) {
-      if (!"OPEN".equals(pr.get("state").getAsString())
-          || pr.get("isDraft").getAsBoolean()
-          || !"APPROVED".equals(pr.get("reviewDecision").getAsString()))
-        throw new IllegalStateException("리뷰 승인이 필요합니다");
+      if (!pr.approved()) throw new IllegalStateException("리뷰 승인이 필요합니다");
       var checks =
           JsonParser.parseString(hub.gh("checks", number, "--json", "bucket")).getAsJsonArray();
       if (checks.isEmpty()
           || checks.asList().stream()
               .anyMatch(v -> !"pass".equals(v.getAsJsonObject().get("bucket").getAsString())))
         throw new IllegalStateException("CI 통과를 확인하세요");
-      hub.gh(
-          "merge",
-          number,
-          "--squash",
-          "--match-head-commit",
-          head,
-          "--subject",
-          pr.get("title").getAsString());
+      hub.gh("merge", number, "--squash", "--match-head-commit", head, "--subject", pr.title());
       pr = hub.pr();
-      if (!"MERGED".equals(pr.get("state").getAsString())
-          || !number.equals(pr.get("number").getAsString())
-          || !head.equals(pr.get("headRefOid").getAsString())
-          || !w.target.equals(pr.get("baseRefName").getAsString()))
-        throw new IllegalStateException("병합 결과를 확인하세요");
+      if (!pr.merged()
+          || !number.equals(pr.id())
+          || !head.equals(pr.headRefOid())
+          || !w.target.equals(pr.baseRefName())) throw new IllegalStateException("병합 결과를 확인하세요");
     }
-    var squash = pr.getAsJsonObject("mergeCommit").get("oid").getAsString();
+    var squash = pr.mergeCommit().oid();
     main.git("fetch", "origin", "refs/heads/" + w.target);
     var tip = main.git("rev-parse", "FETCH_HEAD");
     main.git("merge-base", "--is-ancestor", squash, tip);
-    if (!main.git("show", "-s", "--format=%s", squash).equals(pr.get("title").getAsString())
+    if (!main.git("show", "-s", "--format=%s", squash).equals(pr.title())
         || main.git("show", "-s", "--format=%P", squash).contains(" "))
       throw new IllegalStateException("Squash Commit 불일치");
     main.git("merge", "--ff-only", tip);
