@@ -1,6 +1,7 @@
 package io.springkit.workflow;
 
 import io.springkit.workflow.infra.*;
+import io.springkit.workflow.review.*;
 import io.springkit.workflow.space.*;
 import java.nio.channels.FileChannel;
 import java.nio.file.*;
@@ -27,18 +28,28 @@ public class Main {
       var a = new ArrayDeque<>(List.of(args));
       String command = a.remove() + " " + a.remove();
       String id = command.equals("space open") ? a.remove() : null;
+      var allowed =
+          switch (command) {
+            case "space open" -> Set.of("--goal", "--after", "--stack");
+            case "review open", "review update" -> Set.of("--title", "--body-file");
+            default -> Set.of();
+          };
       var opts = new HashMap<String, String>();
       while (!a.isEmpty()) {
         String key = a.remove();
-        if (!command.equals("space open")
-            || !Set.of("--goal", "--after", "--stack").contains(key)
-            || a.isEmpty()
-            || opts.put(key, a.remove()) != null)
+        if (!allowed.contains(key) || a.isEmpty() || opts.put(key, a.remove()) != null)
           throw new IllegalArgumentException("잘못된 옵션 " + key);
       }
       return switch (command) {
         case "space open" -> new OpenSpace(w).execute(id, opts);
         case "space list" -> new ListSpaces(w).execute();
+        case "review open" ->
+            new OpenReview(Github.current(w)).execute(opts.get("--title"), opts.get("--body-file"));
+        case "review update" ->
+            new UpdateReview(Github.current(w))
+                .execute(opts.get("--title"), opts.get("--body-file"));
+        case "review show" -> new ShowReview(Github.current(w)).execute();
+        case "review delete" -> new DeleteReview(Github.current(w)).execute();
         default -> throw new IllegalArgumentException(command);
       };
     }

@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+state=$(git rev-parse --path-format=absolute --git-common-dir)/mock
+echo "$*" >> "$state/calls"
+case "$1 $2" in
+ 'pr view') cat "$state/pr";;
+ 'pr diff') echo diff;;
+ 'pr create') echo draft;;
+ 'pr close') echo closed;;
+ 'pr edit') echo updated;;
+ 'api '*) echo '[]';;
+ *) exit 2;;
+esac

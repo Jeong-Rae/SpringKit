@@ -10,5 +10,8 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
 }
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    environment "PATH", "${file('src/test/fixtures')}:${System.getenv('PATH')}"
+}
 spotless { java { googleJavaFormat('1.30.0') } }

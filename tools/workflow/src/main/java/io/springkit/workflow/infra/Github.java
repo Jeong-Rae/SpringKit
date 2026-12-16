@@ -1,0 +1,76 @@
+package io.springkit.workflow.infra;
+
+import com.google.gson.*;
+import io.springkit.workflow.domain.Change;
+import java.nio.file.*;
+import java.util.*;
+
+public record Github(Workspace w, Change change, String repo) {
+  public static Github current(Workspace w) throws Exception {
+    var c = w.current();
+    var remote = w.cmd.git("remote", "get-url", "origin");
+    var repo =
+        remote
+            .replaceFirst("^(https://github.com/|git@github.com:|ssh://git@github.com/)", "")
+            .replaceFirst("[.]git$", "");
+    if (!repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))
+      throw new IllegalArgumentException("GitHub origin을 확인하세요");
+    return new Github(w, c, repo);
+  }
+
+  public String gh(String... args) throws Exception {
+    var cmd = new ArrayList<>(List.of("gh", "pr"));
+    cmd.addAll(List.of(args));
+    cmd.addAll(List.of("--repo", repo));
+    return w.cmd.exec(cmd.toArray(String[]::new));
+  }
+
+  public String api(String path, String... args) throws Exception {
+    var cmd = new ArrayList<>(List.of("gh", "api", "repos/" + repo + "/" + path));
+    cmd.addAll(List.of(args));
+    return w.cmd.exec(cmd.toArray(String[]::new));
+  }
+
+  public JsonObject pr() throws Exception {
+    var pr =
+        JsonParser.parseString(
+                gh(
+                    "view",
+                    change.branch(),
+                    "--json",
+                    "number,state,headRefName,headRefOid,baseRefName,title,body,isDraft,isCrossRepository,reviewDecision,mergeCommit"))
+            .getAsJsonObject();
+    if (pr.get("isCrossRepository").getAsBoolean()
+        || !change.branch().equals(pr.get("headRefName").getAsString())
+        || !pr.get("title").getAsString().startsWith("[" + change.id() + "] ")
+        || pr.get("body").getAsString().lines().noneMatch(("Goal: " + change.goal())::equals))
+      throw new IllegalArgumentException("PR과 Change 불일치");
+    return pr;
+  }
+
+  public String number() throws Exception {
+    var p = pr();
+    if (!p.get("state").getAsString().equals("OPEN"))
+      throw new IllegalStateException("열린 PR이 필요합니다");
+    return p.get("number").getAsString();
+  }
+
+  public String body(String file) throws Exception {
+    String value = Files.readString(w.cmd.cwd().resolve(file));
+    if (value.isBlank()) throw new IllegalArgumentException("빈 본문");
+    return value;
+  }
+
+  public String title(String text) {
+    if (text.isBlank() || text.contains("\n")) throw new IllegalArgumentException("제목을 확인하세요");
+    return "[" + change.id() + "] " + text;
+  }
+
+  public String description(String file) throws Exception {
+    return "Goal: " + change.goal() + "\n\n" + body(file);
+  }
+
+  public void push() throws Exception {
+    w.cmd.git("push", "origin", "HEAD:refs/heads/" + change.branch());
+  }
+}
