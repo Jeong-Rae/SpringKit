@@ -38,9 +38,8 @@ README를 `build/distributions/workflow-linux-x64.tar.gz`에 묶습니다.
 `nativeTest`는 두 작업을 순서대로 실행하고 압축을 푼 바이너리로 3단계 Stack의
 생성부터 종료까지 검증합니다. GitHub 응답은 테스트용 `gh`로 대체합니다.
 
-관련 PR, `develop` 변경 및 수동 실행에서 GitHub Actions가 검증한 압축 파일과
-SHA-256 체크섬을 보관합니다. 릴리즈할 커밋에 `workflow-v1.0.0`과 같은
-`workflow-v*` 태그를 푸시하면 검증을 통과한 두 파일을 GitHub 초안 릴리즈에
+GitHub Actions는 `workflow-v1.0.0`처럼 `workflow-v*` 태그를 푸시할 때만 실행됩니다.
+빌드와 테스트가 통과하면 압축 파일과 SHA-256 체크섬을 GitHub 초안 릴리즈에
 첨부합니다. 같은 태그를 재실행하면 초안의 첨부 파일만 교체합니다.
 공개된 릴리즈는 변경하지 않습니다.
 

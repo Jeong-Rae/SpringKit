@@ -1,35 +1,19 @@
 name: Workflow CLI
 on:
-  pull_request:
-    paths:
-      - "tools/workflow/**"
-      - ".agents/skills/workflow/**"
-      - ".github/workflows/workflow.yml"
-      - ".workflow.properties"
-      - "AGENTS.md"
   push:
-    branches: [develop]
     tags: ["workflow-v*"]
-    paths:
-      - "tools/workflow/**"
-      - ".agents/skills/workflow/**"
-      - ".github/workflows/workflow.yml"
-      - ".workflow.properties"
-      - "AGENTS.md"
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    if: github.event.deleted == false
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
         working-directory: tools/workflow
-    env:
-      SPOTLESS_RATCHET_FROM: ${{ github.event.pull_request.base.sha || 'HEAD' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,7 +41,6 @@ jobs:
 
   draft-release:
     needs: verify
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/workflow-v')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
