@@ -1,0 +1,13 @@
+id: map-jpa-uuid-keys-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '(?s)(?=.*\bUUID\b)(?=.*@(?:[\w$]+\.)*(?:Id|EmbeddedId|Column)\b)|@(?:[\w$]+\.)*(?:JdbcTypeCode)\b'
+content: content.md

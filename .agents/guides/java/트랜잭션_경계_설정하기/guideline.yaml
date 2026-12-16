@@ -1,0 +1,13 @@
+id: define-transaction-boundaries-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '@(?:[\w$]+\.)*(?:Transactional|Service|Repository)\b|\b(?:Jpa|Crud|PagingAndSorting|ListCrud)Repository\b|\bRepository\s*<|\b(?:find|read|get|query|search|stream|count|exists|delete|remove)(?:\w*)By\w*\s*\(|\b\w*[Rr]epository\s*\.'
+content: content.md

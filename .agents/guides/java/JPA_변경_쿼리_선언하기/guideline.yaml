@@ -1,0 +1,13 @@
+id: declare-jpa-modifying-queries-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '@(?:[\w$]+\.)*(?:Query|Modifying)\b'
+content: content.md

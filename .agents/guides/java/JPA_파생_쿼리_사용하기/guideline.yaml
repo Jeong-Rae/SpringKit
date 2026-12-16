@@ -1,0 +1,13 @@
+id: use-jpa-derived-queries-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '\b(?:Jpa|Crud|PagingAndSorting|ListCrud)Repository\b|\bRepository\s*<|@(?:[\w$]+\.)*(?:Query)\b|\b(?:find|read|get|query|search|stream|count|exists|delete|remove)(?:\w*)By\w*\s*\('
+content: content.md

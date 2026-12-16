@@ -1,0 +1,13 @@
+id: omit-redundant-jpa-query-parameters-java
+scope:
+  repositories:
+    - "*"
+  languages:
+    - java
+when:
+  - file_changed
+match:
+  any:
+    - regex:
+        pattern: '@(?:[\w$]+\.)*(?:Query|Param)\b'
+content: content.md
