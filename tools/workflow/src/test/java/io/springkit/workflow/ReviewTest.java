@@ -23,7 +23,7 @@ class ReviewTest extends RepositoryTest {
     Files.writeString(
         state.resolve("pr"),
         """
- {"number":42,"state":"OPEN","isDraft":true,"headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G"}
+ {"number":101,"state":"OPEN","isDraft":true,"headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G"}
  """);
     body = Files.writeString(state.resolve("PR 본문.md"), "내용");
   }
@@ -39,7 +39,7 @@ class ReviewTest extends RepositoryTest {
     assertTrue(
         calls().contains("--draft --head feature/A --base main --title [A] 작업 내용 --body Goal: G"));
     assertTrue(developer.run("review update --title 수정").contains("diff"));
-    assertTrue(calls().contains("edit 42 --title [A] 수정"));
+    assertTrue(calls().contains("edit 101 --title [A] 수정"));
     assertTrue(developer.run("review show").contains("diff"));
     assertTrue(calls().contains("statusCheckRollup"));
     assertEquals("closed", developer.run("review delete"));
@@ -64,8 +64,8 @@ class ReviewTest extends RepositoryTest {
     developer.run("review reply update --id 3", "--body-file", body.toString());
     developer.run("review reply delete --id 3");
     developer.denied("PR 또는 댓글", "review reply delete --id 2");
-    assertTrue(calls().contains("issues/42/comments -X POST"));
-    assertTrue(calls().contains("pulls/42/comments/2/replies -X POST"));
+    assertTrue(calls().contains("issues/101/comments -X POST"));
+    assertTrue(calls().contains("pulls/101/comments/2/replies -X POST"));
     for (String path : new String[] {"issues/comments/1", "pulls/comments/3"}) {
       assertTrue(calls().contains(path + " -X PATCH"));
       assertTrue(calls().contains(path + " -X DELETE"));
@@ -96,7 +96,7 @@ class ReviewTest extends RepositoryTest {
     developer.denied("기존 PR", open, "--body-file", body.toString());
     developer.run("review delete");
     developer.publish("제목", body);
-    assertTrue(calls().contains("pr reopen 42"));
+    assertTrue(calls().contains("pr reopen 101"));
     assertTrue(reviewer.run("review show").contains("\"state\":\"OPEN\""));
   }
 
@@ -113,7 +113,7 @@ class ReviewTest extends RepositoryTest {
     root.denied("폐기", "change ready A");
     assertEquals("A keep", root.run("change keep A"));
     assertEquals("ready", root.run("change ready A"));
-    assertTrue(calls().contains("pr ready 42"));
+    assertTrue(calls().contains("pr ready 101"));
     assertTrue(
         root.run("space list")
             .lines()

@@ -35,7 +35,7 @@ class FinishTest extends RepositoryTest {
     cmd.git("config", "url." + repo.resolve("origin.git") + ".insteadOf", url);
     String open =
         """
- {"number":42,"state":"OPEN","headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G","baseRefName":"main","headRefOid":"%s","reviewDecision":"APPROVED","isDraft":false,"mergeCommit":{"oid":"%s"}}
+ {"number":101,"state":"OPEN","headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G","baseRefName":"main","headRefOid":"%s","reviewDecision":"APPROVED","isDraft":false,"mergeCommit":{"oid":"%s"}}
  """
             .formatted(head, squash);
     Files.writeString(state.resolve("pr"), open);
@@ -68,7 +68,7 @@ class FinishTest extends RepositoryTest {
     var initial = Files.readString(file);
     Files.writeString(file, initial.replace("main", "stack/G"));
     assertTrue(finish().contains("PR 대상"));
-    assertTrue(Files.readString(state.resolve("calls")).contains("pr edit 42 --base main"));
+    assertTrue(Files.readString(state.resolve("calls")).contains("pr edit 101 --base main"));
     Files.writeString(file, initial.replace("APPROVED", "CHANGES_REQUESTED"));
     maintainer.at(at).denied("리뷰 승인", "change finish");
     Files.writeString(file, initial.replace("isDraft\":false", "isDraft\":true"));
@@ -84,7 +84,7 @@ class FinishTest extends RepositoryTest {
     assertTrue(Files.exists(at));
     assertEquals(squash, main.git("rev-parse", "HEAD"));
     Files.delete(fail);
-    assertEquals("A " + squash, maintainer.run("change finish 42"));
+    assertEquals("A " + squash, maintainer.run("change finish 101"));
     assertFalse(Files.exists(at));
     assertEquals("", developer.run("space list"));
     assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/A"));
@@ -114,7 +114,7 @@ class FinishTest extends RepositoryTest {
     renamePublishedBranch(remoteHead);
     var fail = Files.createFile(state.resolve("fail"));
     maintainer.denied("gradlew spotlessApply", "change finish feature/legacy");
-    assertTrue(Files.readString(repo.resolve(".git/workflow/A.json")).contains("\"prNumber\":42"));
+    assertTrue(Files.readString(repo.resolve(".git/workflow/A.json")).contains("\"prNumber\":101"));
     Files.delete(fail);
     assertEquals("A " + squash, maintainer.run("change finish A"));
     assertFalse(Files.exists(at));
@@ -126,7 +126,7 @@ class FinishTest extends RepositoryTest {
   void maintainerRejectsUnpublishedChangesWhenSelectingPullRequestByNumber() throws Exception {
     prepare(false);
     renamePublishedBranch(main.git("rev-parse", "main"));
-    maintainer.denied("게시되지 않은 변경", "change finish 42");
+    maintainer.denied("게시되지 않은 변경", "change finish 101");
     assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
     assertTrue(Files.exists(at));
     assertFalse(Files.readString(repo.resolve(".git/workflow/A.json")).contains("prNumber"));
@@ -137,7 +137,7 @@ class FinishTest extends RepositoryTest {
     prepare(false);
     var file = state.resolve("pr");
     Files.writeString(file, Files.readString(file).replace("Goal: G", "Goal: OTHER"));
-    maintainer.denied("PR과 Change 불일치", "change finish #42");
+    maintainer.denied("PR과 Change 불일치", "change finish #101");
     assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
   }
 
