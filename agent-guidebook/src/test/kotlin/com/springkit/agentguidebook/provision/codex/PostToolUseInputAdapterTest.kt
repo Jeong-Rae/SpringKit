@@ -71,8 +71,11 @@ class PostToolUseInputAdapterTest :
               val unchanged = createFile(root.resolve("src/Unchanged.java"))
               Files.writeString(root.resolve(".gitignore"), "*.bak\n")
               git.add().addFilepattern(".").call()
-              git.commit().setMessage("baseline").setAuthor("Guidebook", "guidebook@example.com")
-                  .setCommitter("Guidebook", "guidebook@example.com").call()
+              git.commit()
+                  .setMessage("baseline")
+                  .setAuthor("Guidebook", "guidebook@example.com")
+                  .setCommitter("Guidebook", "guidebook@example.com")
+                  .call()
 
               Files.writeString(modified, "class Modified {}")
               Files.writeString(staged, "class Staged {}")
@@ -85,13 +88,15 @@ class PostToolUseInputAdapterTest :
               createFile(root.resolve("src/ignored.bak"))
 
               val request =
-                  adapter.read(
-                      hookInput(
-                          toolName = JsonPrimitive("Bash"),
-                          cwd = JsonPrimitive(root.toString()),
-                          toolResponse = JsonPrimitive("Exit code: 1"),
+                  adapter
+                      .read(
+                          hookInput(
+                              toolName = JsonPrimitive("Bash"),
+                              cwd = JsonPrimitive(root.toString()),
+                              toolResponse = JsonPrimitive("Exit code: 1"),
+                          )
                       )
-                  ).shouldNotBeNull()
+                      .shouldNotBeNull()
 
               request.sessionId shouldBe SessionId("session-a")
               request.cwd shouldBe root
@@ -106,8 +111,11 @@ class PostToolUseInputAdapterTest :
             Git.init().setDirectory(root.toFile()).call().use { git ->
               createFile(root.resolve("src/Unchanged.java"))
               git.add().addFilepattern(".").call()
-              git.commit().setMessage("baseline").setAuthor("Guidebook", "guidebook@example.com")
-                  .setCommitter("Guidebook", "guidebook@example.com").call()
+              git.commit()
+                  .setMessage("baseline")
+                  .setAuthor("Guidebook", "guidebook@example.com")
+                  .setCommitter("Guidebook", "guidebook@example.com")
+                  .call()
 
               adapter.read(
                   hookInput(
