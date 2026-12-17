@@ -14,6 +14,10 @@ public record Github(Workspace w, Change change, String repo) {
   public static Github forChange(Workspace w, Change c) throws Exception {
     if ("drop".equals(c.decision()))
       throw new IllegalStateException("폐기한 Change입니다. 유지하려면 change keep을 실행하세요.");
+    return new Github(w, c, repository(w));
+  }
+
+  private static String repository(Workspace w) throws Exception {
     var remote = w.cmd.git("config", "--get", "remote.origin.url");
     var repo =
         remote
@@ -21,7 +25,7 @@ public record Github(Workspace w, Change change, String repo) {
             .replaceFirst("[.]git$", "");
     if (remote.equals(repo) || !repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))
       throw new IllegalArgumentException("GitHub origin을 확인하세요");
-    return new Github(w, c, repo);
+    return repo;
   }
 
   public String gh(String... args) throws Exception {
@@ -36,6 +40,9 @@ public record Github(Workspace w, Change change, String repo) {
     cmd.addAll(List.of(args));
     return w.cmd.exec(cmd.toArray(String[]::new));
   }
+
+  private static final String PR_FIELDS =
+      "number,state,headRefName,headRefOid,baseRefName,title,body,isDraft,isCrossRepository,reviewDecision,mergeCommit";
 
   public record PullRequest(
       int number,
@@ -68,6 +75,34 @@ public record Github(Workspace w, Change change, String repo) {
 
   public record Commit(String oid) {}
 
+  public static PullRequest lookup(Workspace w, String selector) throws Exception {
+    var pr =
+        JSON.fromJson(
+            w.cmd.exec(
+                "gh", "pr", "view", "--repo", repository(w), "--json", PR_FIELDS, "--", selector),
+            PullRequest.class);
+    if (pr == null || !(selector.equals(pr.id()) || selector.equals(pr.headRefName())))
+      throw new IllegalArgumentException("지정한 PR 번호 또는 브랜치를 확인하세요");
+    return pr;
+  }
+
+  public PullRequest forFinish() throws Exception {
+    if (change.prNumber() == null) return pr();
+    return validateForFinish(lookup(w, change.prNumber().toString()));
+  }
+
+  public PullRequest validateForFinish(PullRequest pr) throws Exception {
+    validateIdentity(pr);
+    change.linkPullRequest(pr.number());
+    if (!change.branch().equals(pr.headRefName())) {
+      var branch = pr.headRefName();
+      w.cmd.git("check-ref-format", "refs/heads/" + branch);
+      if (w.all().stream().anyMatch(other -> other.branch().equals(branch)))
+        throw new IllegalArgumentException("다른 Change의 브랜치입니다");
+    }
+    return pr;
+  }
+
   public PullRequest pr() throws Exception {
     var result = find();
     if (result == null) throw new IllegalStateException("PR을 찾을 수 없습니다");
@@ -86,18 +121,21 @@ public record Github(Workspace w, Change change, String repo) {
                 "--head",
                 change.branch(),
                 "--json",
-                "number,state,headRefName,headRefOid,baseRefName,title,body,isDraft,isCrossRepository,reviewDecision,mergeCommit"),
+                PR_FIELDS),
             PullRequest[].class);
     if (pr.length == 0) return null;
-    return validate(pr[0]);
+    var found = pr[0];
+    if (!change.branch().equals(found.headRefName()))
+      throw new IllegalArgumentException("PR과 Change 불일치");
+    return validateIdentity(found);
   }
 
-  private PullRequest validate(PullRequest pr) {
+  private PullRequest validateIdentity(PullRequest pr) {
     if (pr.number() <= 0
         || !Boolean.FALSE.equals(pr.isCrossRepository())
         || pr.title() == null
         || pr.body() == null
-        || !change.branch().equals(pr.headRefName())
+        || pr.headRefName() == null
         || !pr.title().startsWith("[" + change.id() + "] ")
         || pr.body().lines().noneMatch(("Goal: " + change.goal())::equals))
       throw new IllegalArgumentException("PR과 Change 불일치");

@@ -84,7 +84,7 @@ class FinishTest extends RepositoryTest {
     assertTrue(Files.exists(at));
     assertEquals(squash, main.git("rev-parse", "HEAD"));
     Files.delete(fail);
-    assertEquals("A " + squash, maintainer.run("change finish A"));
+    assertEquals("A " + squash, maintainer.run("change finish 42"));
     assertFalse(Files.exists(at));
     assertEquals("", developer.run("space list"));
     assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/A"));
@@ -95,6 +95,50 @@ class FinishTest extends RepositoryTest {
             .count());
     assertEquals(
         "spotlessApply\nspotlessApply\ntest\nbuild\n", Files.readString(state.resolve("tasks")));
+  }
+
+  void renamePublishedBranch(String remoteHead) throws Exception {
+    main.git("push", "origin", ":refs/heads/feature/A", remoteHead + ":refs/heads/feature/legacy");
+    for (String name : new String[] {"pr", "merged"}) {
+      var file = state.resolve(name);
+      Files.writeString(
+          file,
+          Files.readString(file).replace("feature/A", "feature/legacy").replace(head, remoteHead));
+    }
+  }
+
+  @Test
+  void maintainerLinksLegacyBranchAndRetriesByChangeId() throws Exception {
+    prepare(false);
+    var remoteHead = main.git("commit-tree", head + "^{tree}", "-p", "main", "-m", "Published");
+    renamePublishedBranch(remoteHead);
+    var fail = Files.createFile(state.resolve("fail"));
+    maintainer.denied("gradlew spotlessApply", "change finish feature/legacy");
+    assertTrue(Files.readString(repo.resolve(".git/workflow/A.json")).contains("\"prNumber\":42"));
+    Files.delete(fail);
+    assertEquals("A " + squash, maintainer.run("change finish A"));
+    assertFalse(Files.exists(at));
+    assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/legacy"));
+    assertEquals("", developer.run("space list"));
+  }
+
+  @Test
+  void maintainerRejectsUnpublishedChangesWhenSelectingPullRequestByNumber() throws Exception {
+    prepare(false);
+    renamePublishedBranch(main.git("rev-parse", "main"));
+    maintainer.denied("게시되지 않은 변경", "change finish 42");
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
+    assertTrue(Files.exists(at));
+    assertFalse(Files.readString(repo.resolve(".git/workflow/A.json")).contains("prNumber"));
+  }
+
+  @Test
+  void maintainerRejectsPullRequestWithDifferentGoal() throws Exception {
+    prepare(false);
+    var file = state.resolve("pr");
+    Files.writeString(file, Files.readString(file).replace("Goal: G", "Goal: OTHER"));
+    maintainer.denied("PR과 Change 불일치", "change finish #42");
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
   }
 
   @Test

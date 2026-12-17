@@ -122,7 +122,7 @@ public final class Main {
         change,
         "finish",
         (w, a) -> new FinishChange(w).execute(changeId(a)),
-        changeArg(),
+        PositionalParamSpec.builder().arity("0..1").paramLabel("CHANGE_ID|BRANCH|PR").build(),
         optional("--id"));
     return root;
   }
