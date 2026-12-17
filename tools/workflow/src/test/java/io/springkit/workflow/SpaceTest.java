@@ -83,6 +83,15 @@ class SpaceTest extends RepositoryTest {
   }
 
   @Test
+  void invalidChangeSettingsIdentifyTheConfigFile() throws Exception {
+    for (String setting :
+        new String[] {"change = 1", "change.prefix = 42", "change.prefix = '../'"}) {
+      Files.writeString(repo.resolve(".workflow.toml"), "target = 'main'\n" + setting);
+      developer.denied(".workflow.toml", "space list");
+    }
+  }
+
+  @Test
   void developerCannotEscapeOrDependOnSelf() throws Exception {
     developer.denied("잘못된 식별자", "space open ../x --goal G");
     developer.denied("잘못된 선행 Change", "space open A --goal G --after A");

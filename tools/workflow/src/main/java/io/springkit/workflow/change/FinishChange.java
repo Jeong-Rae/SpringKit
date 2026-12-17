@@ -11,8 +11,8 @@ public record FinishChange(Workspace w) {
     var path = w.path(c.id());
     var main = new Commands(w.root);
     if (c.after() != null) throw new IllegalStateException("선행 Change를 먼저 통합하세요");
-    if (!main.git("branch", "--show-current").equals(w.target))
-      throw new IllegalStateException("기본 작업 공간에서 " + w.target + " 브랜치를 확인하세요");
+    if (!main.git("branch", "--show-current").equals(w.config.target()))
+      throw new IllegalStateException("기본 작업 공간에서 " + w.config.target() + " 브랜치를 확인하세요");
     w.clean(w.root);
     var hub = Github.forChange(w, c);
     var pr = hub.pr();
@@ -26,10 +26,10 @@ public record FinishChange(Workspace w) {
         throw new IllegalStateException("게시되지 않은 변경이 있습니다");
     }
     var base = pr.baseRefName();
-    if (!base.equals(w.target)) {
-      if (merged || c.stack() == null || !base.equals(c.base(w.target)) || !pr.open())
+    if (!base.equals(w.config.target())) {
+      if (merged || c.stack() == null || !base.equals(c.base(w.config.target())) || !pr.open())
         throw new IllegalStateException("잘못된 PR 대상");
-      hub.gh("edit", number, "--base", w.target);
+      hub.gh("edit", number, "--base", w.config.target());
       return "PR 대상을 변경했습니다. Diff와 CI를 확인한 후 다시 종료하세요.";
     }
     if (!merged) {
@@ -45,10 +45,11 @@ public record FinishChange(Workspace w) {
       if (!pr.merged()
           || !number.equals(pr.id())
           || !head.equals(pr.headRefOid())
-          || !w.target.equals(pr.baseRefName())) throw new IllegalStateException("병합 결과를 확인하세요");
+          || !w.config.target().equals(pr.baseRefName()))
+        throw new IllegalStateException("병합 결과를 확인하세요");
     }
     var squash = pr.mergeCommit().oid();
-    main.git("fetch", "origin", "refs/heads/" + w.target);
+    main.git("fetch", "origin", "refs/heads/" + w.config.target());
     var tip = main.git("rev-parse", "FETCH_HEAD");
     main.git("merge-base", "--is-ancestor", squash, tip);
     if (!main.git("show", "-s", "--format=%s", squash).equals(pr.title())

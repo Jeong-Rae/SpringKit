@@ -8,7 +8,7 @@ public record OpenReview(Github hub) {
     var body = hub.description(file);
     var c = hub.change();
     var w = hub.w();
-    var base = c.base(w.target);
+    var base = c.base(w.config.target());
     var previous = hub.find();
     if (previous != null && !"CLOSED".equals(previous.state()))
       throw new IllegalStateException("기존 PR을 확인하세요. workflow review show");
