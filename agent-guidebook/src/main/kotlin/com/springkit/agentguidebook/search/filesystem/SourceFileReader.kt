@@ -34,8 +34,7 @@ internal class SourceFileReader {
 
   private fun languageOf(extension: String): Language =
       when (extension) {
-        "kt",
-        "kts" -> Language("kotlin")
+        "kt", "kts" -> Language("kotlin")
         "" -> Language("unknown")
         else -> Language(extension)
       }
@@ -67,54 +66,14 @@ internal class SourceFileReader {
   private companion object {
     val IGNORED_EXTENSIONS =
         setOf(
-            "class",
-            "jar",
-            "war",
-            "ear",
-            "zip",
-            "gz",
-            "tar",
-            "bz2",
-            "xz",
-            "7z",
-            "rar",
-            "png",
-            "jpg",
-            "jpeg",
-            "gif",
-            "webp",
-            "ico",
-            "bmp",
-            "tif",
-            "tiff",
-            "pdf",
-            "doc",
-            "docx",
-            "xls",
-            "xlsx",
-            "ppt",
-            "pptx",
-            "exe",
-            "dll",
-            "so",
-            "dylib",
-            "o",
-            "a",
-            "bin",
-            "mp3",
-            "mp4",
-            "wav",
-            "flac",
-            "ogg",
-            "mov",
-            "avi",
-            "woff",
-            "woff2",
-            "ttf",
-            "otf",
-            "db",
-            "sqlite",
-            "sqlite3",
+            "class", "jar", "war", "ear",
+            "zip", "gz", "tar", "bz2", "xz", "7z", "rar",
+            "png", "jpg", "jpeg", "gif", "webp", "ico", "bmp", "tif", "tiff",
+            "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+            "exe", "dll", "so", "dylib", "o", "a", "bin",
+            "mp3", "mp4", "wav", "flac", "ogg", "mov", "avi",
+            "woff", "woff2", "ttf", "otf",
+            "db", "sqlite", "sqlite3",
         )
   }
 }
