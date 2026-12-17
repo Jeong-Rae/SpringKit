@@ -51,7 +51,23 @@ agent-guidebook/bin/install-local.sh
 
 설치가 끝나면 [서버 시작](#2-서버-시작)부터 같은 절차를 따릅니다. SQLite 조회 도구는 압축을 푼 디렉터리의 `bin/inspect-db.sh`입니다.
 
-Guidebook 관련 PR, develop 변경과 수동 실행에서는 GitHub Actions가 테스트와 설치 확인 후 패키지와 체크섬을 실행 산출물로 보관합니다. `guidebook-v*` 태그를 푸시하면 같은 검증을 거쳐 해당 태그의 초안 릴리스에 첨부합니다. 같은 태그를 재실행할 때는 초안의 동일한 이름을 가진 파일만 교체합니다. 로컬에서는 agent-guidebook 디렉터리에서 GraalVM 25로 `./gradlew --no-daemon releaseTar`를 실행하면 tools/agent-guidebook/build/distributions 아래에 패키지가 생성됩니다.
+## PR 전 로컬 검증과 릴리스
+
+PR에 포함할 변경을 스테이징한 뒤 SpringKit 루트에서 실행합니다. JDK 17,
+GraalVM 25의 `native-image`, C 빌드 도구와 Python 3.11 이상이 필요합니다.
+
+```sh
+bash tools/agent-guidebook/bin/verify-local.sh
+```
+
+이 명령은 브랜치에 최신 `origin/develop`이 포함됐는지 확인합니다.
+스테이징한 파일을 임시 디렉터리에 복사해 포맷, 테스트, 패키지 빌드와 설치를 검증합니다.
+포맷을 고쳐야 하면 원래 작업 공간에서 포맷을 적용하고 다시 스테이징합니다.
+검증을 마치면 확인한 Git 트리 ID를 출력합니다.
+
+GitHub Actions는 새 `guidebook-v*` 태그를 푸시할 때 패키지를 빌드하고 검증합니다.
+패키지와 SHA-256 체크섬을 실행 산출물과 해당 태그의 초안 릴리스에 첨부합니다.
+같은 실행을 다시 시도하면 초안 릴리스에서 이름이 같은 파일을 교체합니다.
 
 ## 개발용 빌드
 
