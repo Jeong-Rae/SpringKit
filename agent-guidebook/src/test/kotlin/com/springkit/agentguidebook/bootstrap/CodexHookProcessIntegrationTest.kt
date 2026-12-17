@@ -96,7 +96,9 @@ class CodexHookProcessIntegrationTest :
         }
 
         withScenarios(
-            nameFn = { extension -> "sed로 수정한 .$extension 파일의 지침을 제공하고 같은 Session에서는 중복 제공하지 않습니다." },
+            nameFn = { extension ->
+              "sed로 수정한 .$extension 파일의 지침을 제공하고 같은 Session에서는 중복 제공하지 않습니다."
+            },
             listOf("kt", "java"),
         ) { extension ->
           withTemporaryInstallation(sourceInstallationDirectory) { installation ->
@@ -159,8 +161,9 @@ class CodexHookProcessIntegrationTest :
                   repeated.stdout shouldBe ""
                   repeated.stderr shouldBe ""
                 }
-                rows(userHome.resolve(".adaptive-guidebook/adaptive-guidebook.db")) shouldContainExactly
-                    listOf(StoredProvision("session-bash", "process-rule"))
+                rows(
+                    userHome.resolve(".adaptive-guidebook/adaptive-guidebook.db")
+                ) shouldContainExactly listOf(StoredProvision("session-bash", "process-rule"))
               }
             }
           }
