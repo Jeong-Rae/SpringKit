@@ -45,11 +45,28 @@ jobs:
         working-directory: tools/agent-guidebook
         run: PYTHONPATH=bin python3 -B -m unittest discover -s tests
       - name: Format, test and package
+        shell: bash
         working-directory: agent-guidebook
         run: |
-          ./gradlew spotlessApply
-          ./gradlew test --tests 'com.springkit.agentguidebook.*'
-          ./gradlew build releaseTar
+          run_gradle() {
+            local log="$RUNNER_TEMP/gradle.log" delay status
+            for delay in 30 60 0; do
+              if ./gradlew "$@" 2>&1 | tee "$log"; then
+                return 0
+              else
+                status=$?
+              fi
+              if (( delay == 0 )) || ! grep -Eq "Could not (GET|HEAD) 'https://repo\.maven\.apache\.org/.*Received status code 429 " "$log"; then
+                return "$status"
+              fi
+              echo "::warning::Maven Central returned HTTP 429. Retrying Gradle in ${delay}s."
+              sleep "$delay"
+            done
+          }
+
+          run_gradle spotlessApply
+          run_gradle test --tests 'com.springkit.agentguidebook.*'
+          run_gradle build releaseTar
       - name: Check installation and create checksum
         working-directory: tools/agent-guidebook/build/distributions
         run: |
