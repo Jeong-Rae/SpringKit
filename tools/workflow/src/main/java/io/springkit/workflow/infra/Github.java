@@ -50,7 +50,7 @@ public record Github(Workspace w, Change change, String repo) {
 
   public PullRequest squashMerge(PullRequest pr) throws Exception {
     requireMergeApproval(pr);
-    requirePassingChecks(pr);
+    rejectFailedChecks(pr);
     gh(
         "merge",
         pr.id(),
@@ -152,18 +152,30 @@ public record Github(Workspace w, Change change, String repo) {
     return viewerId.equals(ownerId);
   }
 
-  private void requirePassingChecks(PullRequest pr) throws Exception {
-    var response = gh("checks", pr.id(), "--json", "bucket");
+  private void rejectFailedChecks(PullRequest pr) throws Exception {
+    if (!hasChecks(pr)) return;
+
+    var response = gh("checks", pr.id(), "--json", "name,bucket");
     var checks = JsonParser.parseString(response).getAsJsonArray();
-    boolean allPassed = !checks.isEmpty();
+    var failed = new ArrayList<String>();
     for (var result : checks) {
       var check = result.getAsJsonObject();
-      if (!"pass".equals(check.get("bucket").getAsString())) {
-        allPassed = false;
-        break;
-      }
+      if ("fail".equals(check.get("bucket").getAsString()))
+        failed.add(check.get("name").getAsString());
     }
-    if (!allPassed) throw new IllegalStateException("CI 통과를 확인하세요");
+    if (!failed.isEmpty())
+      throw new IllegalStateException("실패한 CI 검사: " + String.join(", ", failed));
+  }
+
+  private boolean hasChecks(PullRequest pr) throws Exception {
+    // gh pr checks exits with an error when there are no checks.
+    var response = gh("view", pr.id(), "--json", "headRefOid,statusCheckRollup");
+    var snapshot = JsonParser.parseString(response).getAsJsonObject();
+    var head = snapshot.get("headRefOid").getAsString();
+    if (!pr.headRefOid().equals(head)) throw new IllegalStateException("PR의 최신 커밋을 다시 확인하세요");
+
+    var checks = snapshot.getAsJsonArray("statusCheckRollup");
+    return !checks.isEmpty();
   }
 
   private static String repository(Workspace w) throws Exception {

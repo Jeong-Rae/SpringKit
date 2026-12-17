@@ -12,11 +12,18 @@ case "$1 $2" in
    printf '{"number":%s,"state":"OPEN","headRefName":"%s","headRefOid":"%s","isCrossRepository":false,"title":"[%s] 제목","body":"Goal: G","baseRefName":"%s"}' "$(cat "$state/$id")" "$8" "$head" "$id" "$(cat "$state/$id.base")"
   fi;;
  esac; echo "]";;
- "pr checks") cat "$state/checks";;
+ "pr checks")
+  if [ "$(cat "$state/checks")" = '[]' ]; then exit 1; fi
+  cat "$state/checks";;
  "pr merge")
   git push "$state/../../origin.git" "$(cat "$state/squash"):refs/heads/main"
   cp "$state/merged" "$state/pr";;
- 'pr view') cat "$state/pr";;
+ 'pr view')
+  if [ "${5:-}" = headRefOid,statusCheckRollup ]; then
+   head=$(sed -n 's/.*"headRefOid":"\([^"]*\)".*/\1/p' "$state/pr")
+   if [ "$(cat "$state/checks")" = '[]' ]; then rollup='[]'; else rollup='[{}]'; fi
+   printf '{"headRefOid":"%s","statusCheckRollup":%s}\n' "$head" "$rollup"
+  else cat "$state/pr"; fi;;
  'pr diff') case "$3" in 43) echo B;;44) echo C;;*) echo diff;;esac;;
  "pr create") if [ -f "$state/fail" ]; then exit 1; fi; mv "$state/new" "$state/pr"; echo draft;;
  "pr reopen") sed -i 's/"state":"CLOSED"/"state":"OPEN"/' "$state/pr"; echo reopened;;

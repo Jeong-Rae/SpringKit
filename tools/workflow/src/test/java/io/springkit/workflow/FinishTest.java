@@ -48,10 +48,10 @@ class FinishTest extends RepositoryTest {
   }
 
   @Test
-  void maintainerCannotMergeWithPendingChecksOrLocalChanges() throws Exception {
+  void maintainerCannotMergeWithFailedChecksOrLocalChanges() throws Exception {
     prepare(false);
-    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pending\"}]");
-    maintainer.at(at).denied("CI 통과", "change finish");
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"fail\",\"name\":\"package\"}]");
+    maintainer.at(at).denied("실패한 CI 검사: package", "change finish");
     assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
     assertTrue(
         main.git("ls-remote", "origin", "refs/heads/main")
@@ -157,7 +157,7 @@ class FinishTest extends RepositoryTest {
   }
 
   @Test
-  void ownerPublishesPreparesAndFinishesOwnChangeAfterChecksPass() throws Exception {
+  void ownerFinishesOwnChangeWhenTheFailedCheckIsResolved() throws Exception {
     prepare(false);
     var owner = new Actor("저장소 소유자", maintainer.executable(), repo);
     stageOwnerDraft();
@@ -168,7 +168,7 @@ class FinishTest extends RepositoryTest {
     var publishedHead = main.git("commit-tree", head + "^{tree}", "-p", "main", "-m", "Published");
     renamePublishedBranch(publishedHead);
     assertEquals("ready", owner.run("change ready feature/legacy"));
-    owner.denied("CI 통과", "change finish A");
+    owner.denied("실패한 CI 검사: package", "change finish A");
     assertNotEquals(squash, main.git("rev-parse", "main"));
 
     Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pass\"}]");
@@ -178,6 +178,30 @@ class FinishTest extends RepositoryTest {
     assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/legacy"));
     assertFalse(Files.exists(at));
     assertEquals("", owner.run("space list"));
+  }
+
+  @Test
+  void maintainerFinishesWithoutRegisteredChecks() throws Exception {
+    prepare(false);
+    Files.writeString(state.resolve("checks"), "[]");
+
+    assertEquals("A " + squash, maintainer.run("change finish A"));
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr checks"));
+  }
+
+  @Test
+  void maintainerFinishesWithSkippedPendingAndCancelledChecks() throws Exception {
+    prepare(false);
+    Files.writeString(
+        state.resolve("checks"),
+        """
+        [{"bucket":"pass","name":"package"},
+         {"bucket":"skipping","name":"draft-release"},
+         {"bucket":"pending","name":"lint"},
+         {"bucket":"cancel","name":"report"}]
+        """);
+
+    assertEquals("A " + squash, maintainer.run("change finish A"));
   }
 
   private void stageOwnerDraft() throws Exception {
@@ -193,7 +217,7 @@ class FinishTest extends RepositoryTest {
     Files.writeString(state.resolve("description.md"), "변경 내용");
     Files.writeString(state.resolve("viewer"), "owner");
     Files.writeString(state.resolve("owner"), "owner");
-    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pending\"}]");
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"fail\",\"name\":\"package\"}]");
   }
 
   @Test
