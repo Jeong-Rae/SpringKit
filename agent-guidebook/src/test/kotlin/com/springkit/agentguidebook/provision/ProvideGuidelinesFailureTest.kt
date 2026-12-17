@@ -57,7 +57,7 @@ private class FailureInputReader(
     requireSearchOutsideTransaction()
   }
 
-  override fun readSources(filepaths: Collection<Path>): List<SourceFile> {
+  override fun readSources(cwd: Path, filepaths: Collection<Path>): List<SourceFile> {
     requireSearchOutsideTransaction()
     return listOf(SOURCE).filter { source -> source.filepath in filepaths }
   }

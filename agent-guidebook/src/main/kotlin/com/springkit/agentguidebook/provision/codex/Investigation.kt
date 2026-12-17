@@ -17,7 +17,7 @@ internal fun investigate(root: Path) {
   val guides = reader.readGuidelines(guidelineRoot(root))
   require(guides.isNotEmpty()) { "저장소에 조사할 지침이 없습니다." }
   val paths = GitChangedFileReader().read(root).filterNot(Files::isSymbolicLink)
-  val sources = reader.readSources(paths)
+  val sources = reader.readSources(root, paths)
   require(sources.isNotEmpty()) { "조사할 변경 파일이 없습니다." }
   val labels = buildJsonArray {
     for (source in sources) {

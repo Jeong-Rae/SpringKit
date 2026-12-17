@@ -234,7 +234,7 @@ private class UseCaseFakeInputReader(
     requireInsideTransaction()
   }
 
-  override fun readSources(filepaths: Collection<Path>): List<SourceFile> {
+  override fun readSources(cwd: Path, filepaths: Collection<Path>): List<SourceFile> {
     requireInsideTransaction()
     return sources.filter { source -> source.filepath in filepaths }
   }
