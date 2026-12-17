@@ -122,8 +122,11 @@ class ReviewTest extends RepositoryTest {
 
   @Test
   void unknownChangeDoesNotFallBackToCurrentOne() throws Exception {
-    maintainer.denied("missing.json", "change ready missing");
+    maintainer.denied("지정한 PR 번호 또는 브랜치", "change ready missing");
+    var lookups = calls();
+    assertFalse(lookups.contains("pr ready"));
+
     maintainer.denied("한 번만", "change finish A --id B");
-    assertFalse(Files.exists(state.resolve("calls")));
+    assertEquals(lookups, calls());
   }
 }

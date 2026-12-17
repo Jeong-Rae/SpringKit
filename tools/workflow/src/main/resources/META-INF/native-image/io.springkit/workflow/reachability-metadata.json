@@ -19,6 +19,12 @@
       "allDeclaredMethods": true
     },
     {
+      "type": "io.springkit.workflow.infra.Github$Author",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
       "type": "io.springkit.workflow.infra.Github$Commit",
       "allDeclaredConstructors": true,
       "allDeclaredFields": true,

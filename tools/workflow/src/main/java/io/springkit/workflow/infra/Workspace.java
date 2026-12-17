@@ -52,6 +52,12 @@ public class Workspace {
     return c;
   }
 
+  public Change findByIdOrBranch(String selector) throws Exception {
+    var id = Change.idFromBranchOrId(selector);
+    if (!Change.isValidId(id) || !Files.exists(file(id))) return null;
+    return get(id);
+  }
+
   public List<Change> all() throws Exception {
     var result = new ArrayList<Change>();
     try (var files = Files.newDirectoryStream(dir, "*.json")) {

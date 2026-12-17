@@ -142,6 +142,72 @@ class FinishTest extends RepositoryTest {
   }
 
   @Test
+  void maintainerFindsTheSameLegacyPullRequestForReadyAndFinish() throws Exception {
+    prepare(false);
+    renamePublishedBranch(head);
+    var pr = state.resolve("pr");
+    var draft = Files.readString(pr).replace("\"isDraft\":false", "\"isDraft\":true");
+
+    Files.writeString(pr, draft);
+    assertEquals("ready", maintainer.run("change ready #101"));
+
+    Files.writeString(pr, draft);
+    assertEquals("ready", maintainer.run("change ready A"));
+    assertEquals("A " + squash, maintainer.run("change finish A"));
+  }
+
+  @Test
+  void ownerMergesOwnReadyPullRequestAfterChecksPass() throws Exception {
+    prepare(false);
+    var pr = state.resolve("pr");
+    var unreviewed =
+        Files.readString(pr)
+            .replace(
+                "\"reviewDecision\":\"APPROVED\"",
+                "\"reviewDecision\":\"\",\"author\":{\"id\":\"owner\"}");
+    Files.writeString(pr, unreviewed);
+    Files.writeString(state.resolve("viewer"), "owner");
+    Files.writeString(state.resolve("owner"), "owner");
+
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pending\"}]");
+    maintainer.denied("CI 통과", "change finish A");
+
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pass\"}]");
+    assertEquals("A " + squash, maintainer.run("change finish A"));
+  }
+
+  @Test
+  void ownerCannotSubstituteForAnOutstandingReviewOrAnotherAuthor() throws Exception {
+    prepare(false);
+    var pr = state.resolve("pr");
+    var unreviewed =
+        Files.readString(pr)
+            .replace(
+                "\"reviewDecision\":\"APPROVED\"",
+                "\"reviewDecision\":\"\",\"author\":{\"id\":\"owner\"}");
+    Files.writeString(state.resolve("viewer"), "owner");
+    Files.writeString(state.resolve("owner"), "owner");
+
+    Files.writeString(pr, unreviewed.replace("\"isDraft\":false", "\"isDraft\":true"));
+    maintainer.denied("리뷰 승인", "change finish A");
+
+    for (var decision : new String[] {"CHANGES_REQUESTED", "REVIEW_REQUIRED"}) {
+      Files.writeString(
+          pr,
+          unreviewed.replace("\"reviewDecision\":\"\"", "\"reviewDecision\":\"" + decision + "\""));
+      maintainer.denied("리뷰 승인", "change finish A");
+    }
+
+    Files.writeString(pr, unreviewed.replace("\"id\":\"owner\"", "\"id\":\"contributor\""));
+    maintainer.denied("리뷰 승인", "change finish A");
+
+    Files.writeString(pr, unreviewed);
+    Files.writeString(state.resolve("owner"), "someone-else");
+    maintainer.denied("리뷰 승인", "change finish A");
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
+  }
+
+  @Test
   void maintainerIntegratesThreeDeveloperChangesInOrder() throws Exception {
     prepare(true);
     String parent = "A";

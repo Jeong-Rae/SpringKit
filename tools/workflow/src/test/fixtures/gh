@@ -26,6 +26,8 @@ case "$1 $2" in
  "api repos/example/project/issues/comments/1") echo '{"issue_url":"https://api.github.com/repos/example/project/issues/101"}';;
  "api repos/example/project/pulls/comments/2") echo '{"pull_request_url":"https://api.github.com/repos/example/project/pulls/101"}';;
  "api repos/example/project/pulls/comments/3") echo '{"pull_request_url":"https://api.github.com/repos/example/project/pulls/101","in_reply_to_id":2}';;
+ "api user") if [ -f "$state/viewer" ]; then cat "$state/viewer"; fi;;
+ "api repos/example/project") if [ -f "$state/owner" ]; then cat "$state/owner"; fi;;
  'api '*) echo '[]';;
  *) exit 2;;
 esac
