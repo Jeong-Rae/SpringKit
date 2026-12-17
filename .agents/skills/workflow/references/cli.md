@@ -107,7 +107,7 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 `change finish`는 `--id C-101`도 지원합니다. 위치 인자와 함께 사용할 수 없습니다.
 브랜치명이나 PR 번호로도 `workflow change finish feature/legacy`,
 `workflow change finish 101`처럼 지정할 수 있습니다. 숫자로만 된 Change ID와
-PR 번호가 같으면 `#101`를 사용해 PR 번호를 지정합니다.
+PR 번호가 같으면 `#101`을 사용해 PR 번호를 지정합니다.
 PR 제목의 Change ID와 본문의 Goal이 로컬 기록과 일치해야 합니다.
 PR 브랜치가 로컬 작업 브랜치와 다르면 두 브랜치의 파일 내용과 병합 대상과의
 공통 조상을 확인합니다. 확인한 PR 번호는 Change 기록에 저장하므로 같은 Change ID로
