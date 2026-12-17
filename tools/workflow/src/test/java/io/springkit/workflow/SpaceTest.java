@@ -67,10 +67,18 @@ class SpaceTest extends RepositoryTest {
       }
       if (branch.equals("develop")) cmd.git("config", "--local", "workflow.target", branch);
       if (branch.equals("integration"))
-        Files.writeString(repo.resolve(".workflow.properties"), "target=integration\n");
+        Files.writeString(repo.resolve(".workflow.toml"), "target = 'integration' # branch\n");
       var space = developer.opens(branch, "--goal", "G");
       assertEquals(
           cmd.git("rev-parse", branch), new Commands(space.directory()).git("rev-parse", "HEAD"));
+    }
+  }
+
+  @Test
+  void invalidTargetDoesNotFallBackToMain() throws Exception {
+    for (String contents : new String[] {"target = ", "target = 42", "branch = 'wrong'"}) {
+      Files.writeString(repo.resolve(".workflow.toml"), contents);
+      developer.denied(".workflow.toml", "space list");
     }
   }
 
