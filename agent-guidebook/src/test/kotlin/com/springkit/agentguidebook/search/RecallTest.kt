@@ -1,53 +1,12 @@
 package com.springkit.agentguidebook.search
 
-import com.springkit.agentguidebook.domain.RepositoryIdentity
-import com.springkit.agentguidebook.search.filesystem.FileSystemInputReader
 import com.springkit.agentguidebook.search.filesystem.GuidelineReader
-import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FeatureSpec
+import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import java.nio.file.Files
 import java.nio.file.Path
-import kotlin.io.path.readText
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-
-@Serializable
-internal data class RecallExpectation(
-    val guidelineId: String,
-    val mustMatch: Set<String>,
-    val mustNotMatch: Set<String>,
-    val repository: String = "Jeong-Rae/MasterServer",
-) {
-  fun cases(sources: Path, guidelineIds: Set<String>): Map<Path, Boolean> {
-    require(guidelineId in guidelineIds) { "존재하지 않는 지침: $guidelineId" }
-    val conflicts = mustMatch intersect mustNotMatch
-    require(conflicts.isEmpty()) { "$guidelineId 중복된 매칭 조건: $conflicts" }
-    val paths = mustMatch + mustNotMatch
-    require(paths.isNotEmpty()) { "$guidelineId 검증 대상이 없습니다." }
-    return paths.associate { name ->
-      val path = sources.resolve(name)
-      require(
-          name.isNotBlank() &&
-              !Path.of(name).isAbsolute &&
-              Path.of(name).toString() == name &&
-              path.normalize() == path &&
-              Files.isRegularFile(path) &&
-              path.toRealPath().startsWith(sources.toRealPath())
-      ) {
-        "$guidelineId 잘못된 소스 경로: $name"
-      }
-      path to (name in mustMatch)
-    }
-  }
-}
-
-internal fun readExpectation(file: Path): RecallExpectation =
-    try {
-      Json.decodeFromString<RecallExpectation>(file.readText())
-    } catch (error: IllegalArgumentException) {
-      throw IllegalArgumentException("잘못된 Recall 계약: $file", error)
-    }
 
 class RecallTest :
     FeatureSpec({
@@ -81,29 +40,23 @@ class RecallTest :
       }
       for ((file, contract) in expectations) {
         val cases = contract.cases(sources, byId.keys)
-        val guideline = byId.getValue(contract.guidelineId)
-        val repository =
-            RepositoryIdentity(
-                contract.repository.substringBefore('/'),
-                contract.repository.substringAfter('/', ""),
-            )
-        val search =
-            SearchGuidelinesUseCase(
-                object : InputReader by FileSystemInputReader() {
-                  override fun readRepositoryIdentity(cwd: Path) = repository
-
-                  override fun readGuidelines(root: Path) = guidelines
-                }
-            )
-        feature("${contract.guidelineId} (${corpus.relativize(file)})") {
+        val id = contract.guidelineId
+        val drivers = recallDrivers(contract.repository, guidelines)
+        feature("$id (${corpus.relativize(file)})") {
           for ((path, expected) in cases) {
-            val label = "${contract.guidelineId} ${sources.relativize(path)}"
-            scenario("정규식 $label") {
-              withClue(label) { guideline.matches(path.readText()) shouldBe expected }
-            }
-            scenario("파일 변경 검색 $label") {
-              val matches = search(SearchRequest(root, listOf(path)))
-              withClue(label) { matches.any { it.id == guideline.id } shouldBe expected }
+            val outcome = if (expected) "포함한다" else "제외한다"
+            for ((name, driver) in drivers) {
+              scenario("[$name] ${sources.relativize(path)} 변경 시 $id 지침을 $outcome") {
+                withRecallProject { project ->
+                  val developer = Developer(project)
+                  val agent = CodingAgent(project, driver)
+
+                  val change = developer.changes(path)
+                  val received = agent.review(change)
+
+                  if (expected) received shouldContain id else received shouldNotContain id
+                }
+              }
             }
           }
         }
