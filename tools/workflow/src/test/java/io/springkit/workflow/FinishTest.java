@@ -157,23 +157,43 @@ class FinishTest extends RepositoryTest {
   }
 
   @Test
-  void ownerMergesOwnReadyPullRequestAfterChecksPass() throws Exception {
+  void ownerPublishesPreparesAndFinishesOwnChangeAfterChecksPass() throws Exception {
     prepare(false);
+    var owner = new Actor("저장소 소유자", maintainer.executable(), repo);
+    stageOwnerDraft();
+
+    assertEquals("draft", owner.at(at).publish("제목", state.resolve("description.md")));
+    owner.denied("리뷰 승인", "change finish A");
+
+    var publishedHead = main.git("commit-tree", head + "^{tree}", "-p", "main", "-m", "Published");
+    renamePublishedBranch(publishedHead);
+    assertEquals("ready", owner.run("change ready feature/legacy"));
+    owner.denied("CI 통과", "change finish A");
+    assertNotEquals(squash, main.git("rev-parse", "main"));
+
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pass\"}]");
+    assertEquals("A " + squash, owner.run("change finish A"));
+    assertEquals(squash, main.git("rev-parse", "main"));
+    assertTrue(main.git("ls-remote", "origin", "refs/heads/main").startsWith(squash));
+    assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/legacy"));
+    assertFalse(Files.exists(at));
+    assertEquals("", owner.run("space list"));
+  }
+
+  private void stageOwnerDraft() throws Exception {
     var pr = state.resolve("pr");
-    var unreviewed =
+    var draft =
         Files.readString(pr)
+            .replace("\"isDraft\":false", "\"isDraft\":true")
             .replace(
                 "\"reviewDecision\":\"APPROVED\"",
                 "\"reviewDecision\":\"\",\"author\":{\"id\":\"owner\"}");
-    Files.writeString(pr, unreviewed);
+    Files.writeString(pr, draft);
+    Files.move(pr, state.resolve("new"));
+    Files.writeString(state.resolve("description.md"), "변경 내용");
     Files.writeString(state.resolve("viewer"), "owner");
     Files.writeString(state.resolve("owner"), "owner");
-
     Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pending\"}]");
-    maintainer.denied("CI 통과", "change finish A");
-
-    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pass\"}]");
-    assertEquals("A " + squash, maintainer.run("change finish A"));
   }
 
   @Test
