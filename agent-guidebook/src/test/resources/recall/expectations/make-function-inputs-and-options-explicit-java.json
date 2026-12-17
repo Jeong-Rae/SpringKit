@@ -1,0 +1,14 @@
+{
+  "guidelineId": "make-function-inputs-and-options-explicit-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/BusinessException.java",
+    "MasterServer/SignInUseCase.java",
+    "MasterServer/OpenVirtualWorkspaceResult.java",
+    "MasterServer/SignIn.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/EmailField.java",
+    "MasterServer/PlayerIdField.java"
+  ]
+}

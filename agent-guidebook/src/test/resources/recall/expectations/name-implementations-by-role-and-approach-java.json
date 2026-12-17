@@ -1,0 +1,14 @@
+{
+  "guidelineId": "name-implementations-by-role-and-approach-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignIn.java",
+    "MasterServer/SignInUseCase.java",
+    "MasterServer/StageManagementServiceImpl.java",
+    "spring-petclinic/PetClinicApplication.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/UpdateImage.java",
+    "MasterServer/PlayerIdField.java"
+  ]
+}

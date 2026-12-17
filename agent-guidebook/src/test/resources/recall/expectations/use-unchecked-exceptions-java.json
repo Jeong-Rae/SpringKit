@@ -1,0 +1,14 @@
+{
+  "guidelineId": "use-unchecked-exceptions-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/VirtualWorkspaceInstance.java",
+    "MasterServer/LocalCredential.java",
+    "MasterServer/LabAssignmentService.java",
+    "spring-petclinic/VetRepository.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/HasEnded.java",
+    "MasterServer/UpdateImage.java"
+  ]
+}

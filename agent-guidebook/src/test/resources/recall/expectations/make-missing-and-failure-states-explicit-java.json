@@ -1,0 +1,14 @@
+{
+  "guidelineId": "make-missing-and-failure-states-explicit-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignInWithOAuthService.java",
+    "spring-petclinic/FindOwner.java",
+    "MasterServer/HashedPassword.java",
+    "MasterServer/LocalCredential.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/UpdateImage.java",
+    "MasterServer/EmailField.java"
+  ]
+}

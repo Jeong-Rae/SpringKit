@@ -1,0 +1,14 @@
+{
+  "guidelineId": "handle-failure-conditions-and-constraints-first-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/HashedPassword.java",
+    "MasterServer/VirtualWorkspaceInstance.java",
+    "spring-petclinic/CreateOwner.java",
+    "MasterServer/SignIn.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/UpdateImage.java",
+    "MasterServer/CompletedStages.java"
+  ]
+}

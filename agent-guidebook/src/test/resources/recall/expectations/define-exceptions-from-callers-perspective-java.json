@@ -1,0 +1,14 @@
+{
+  "guidelineId": "define-exceptions-from-callers-perspective-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/AuthenticationExceptionHandler.java",
+    "MasterServer/BusinessException.java",
+    "MasterServer/LabAssignmentService.java",
+    "MasterServer/VirtualWorkspaceInstance.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/HasEnded.java",
+    "MasterServer/InstanceIdAccessor.java"
+  ]
+}

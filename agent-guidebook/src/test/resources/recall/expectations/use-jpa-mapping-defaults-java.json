@@ -1,0 +1,15 @@
+{
+  "guidelineId": "use-jpa-mapping-defaults-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/PlayerEntity.java",
+    "spring-data-examples/Author.java",
+    "spring-petclinic/Pets.java",
+    "MasterServer/CurrentInstanceEntity.java",
+    "MasterServer/EntityMarker.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerIdField.java",
+    "spring-data-examples/BookProjection.java"
+  ]
+}

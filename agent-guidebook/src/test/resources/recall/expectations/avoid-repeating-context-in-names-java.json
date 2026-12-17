@@ -1,0 +1,13 @@
+{
+  "guidelineId": "avoid-repeating-context-in-names-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/StageManagementServiceImpl.java",
+    "MasterServer/SignInUseCase.java",
+    "MasterServer/UpdateImage.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerIdField.java",
+    "MasterServer/EmailField.java"
+  ]
+}
