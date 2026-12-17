@@ -1,0 +1,13 @@
+{
+  "guidelineId": "maintain-consistent-abstraction-level-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignInWithOAuthService.java",
+    "MasterServer/HangulExtractor.java",
+    "spring-petclinic/CreateOwner.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/EmailField.java",
+    "MasterServer/PlayerIdField.java"
+  ]
+}

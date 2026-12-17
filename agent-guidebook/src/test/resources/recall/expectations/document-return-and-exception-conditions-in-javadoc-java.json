@@ -1,5 +1,12 @@
 {
   "guidelineId": "document-return-and-exception-conditions-in-javadoc-java",
-  "mustMatch": ["java/OrderCancellation.java"],
-  "mustNotMatch": ["java/OrderSubmission.java"]
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/VirtualWorkspaceInstance.java",
+    "MasterServer/HasEnded.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/InstanceIdAccessor.java",
+    "MasterServer/LocalCredential.java"
+  ]
 }

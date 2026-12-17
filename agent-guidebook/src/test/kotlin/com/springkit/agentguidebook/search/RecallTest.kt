@@ -64,8 +64,22 @@ class RecallTest :
                 .toList()
           }
       require(contracts.isNotEmpty()) { "Recall 계약이 없습니다: $corpus" }
-      for (file in contracts) {
-        val contract = readExpectation(file)
+      val expectations = contracts.associateWith(::readExpectation)
+      feature("운영 지침별 계약") {
+        scenario("검색 정규식이 있는 모든 운영 지침에 필수 매칭과 금지 매칭 사례가 있습니다") {
+          val active =
+              guidelines.filter { it.match.patterns.isNotEmpty() }.map { it.id.value }.toSet()
+          val covered =
+              expectations.values
+                  .groupBy { it.guidelineId }
+                  .filterValues { cases ->
+                    cases.any { it.mustMatch.isNotEmpty() } &&
+                        cases.any { it.mustNotMatch.isNotEmpty() }
+                  }
+          covered.keys shouldBe active
+        }
+      }
+      for ((file, contract) in expectations) {
         val cases = contract.cases(sources, byId.keys)
         val guideline = byId.getValue(contract.guidelineId)
         val repository =

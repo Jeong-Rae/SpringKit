@@ -1,0 +1,14 @@
+{
+  "guidelineId": "name-condition-intent-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignInWithOAuthService.java",
+    "MasterServer/HasEnded.java",
+    "MasterServer/LocalCredential.java",
+    "MasterServer/HangulExtractor.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/UpdateImage.java",
+    "MasterServer/InstanceIdAccessor.java"
+  ]
+}

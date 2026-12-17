@@ -1,0 +1,14 @@
+{
+  "guidelineId": "uppercase-jpa-query-keywords-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/Upsert.java",
+    "spring-data-examples/SimpleUserRepository.java",
+    "spring-data-examples/ProjectedColumns.java",
+    "spring-petclinic/PetTypeRepository.java"
+  ],
+  "mustNotMatch": [
+    "spring-data-examples/TitlePage.java",
+    "MasterServer/StageRepository.java"
+  ]
+}

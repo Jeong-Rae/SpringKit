@@ -1,0 +1,14 @@
+{
+  "guidelineId": "abstract-dependency-boundaries-and-confirmed-extension-points-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignIn.java",
+    "MasterServer/SignInUseCase.java",
+    "MasterServer/PlayerAuthenticationRepository.java",
+    "MasterServer/StageManagementServiceImpl.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/UpdateImage.java",
+    "MasterServer/InstanceIdAccessor.java"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "guidelineId": "abstract-dependency-boundaries-and-confirmed-extension-points",
+  "repository": "Jeong-Rae/SpringKit",
+  "mustMatch": [
+    "SpringKit/Repository.kt",
+    "SpringKit/SearchEndpoint.kt",
+    "SpringKit/TransactionInterceptor.kt"
+  ],
+  "mustNotMatch": [
+    "SpringKit/Transactional.kt"
+  ]
+}

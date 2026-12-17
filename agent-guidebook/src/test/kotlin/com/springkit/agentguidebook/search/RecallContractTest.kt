@@ -11,7 +11,7 @@ import kotlin.io.path.writeText
 class RecallContractTest :
     FeatureSpec({
       val sources = Path.of("src/test/resources/recall/sources")
-      val path = "java/OrderSubmission.java"
+      val path = "MasterServer/SignIn.java"
       val contract = RecallExpectation("test", setOf(path), emptySet())
       val ids = setOf("test")
       feature("Recall 계약 검사") {

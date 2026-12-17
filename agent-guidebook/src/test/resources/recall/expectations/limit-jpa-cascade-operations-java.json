@@ -1,0 +1,15 @@
+{
+  "guidelineId": "limit-jpa-cascade-operations-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/CurrentInstanceEntity.java",
+    "spring-data-jpa/ItemSite.java",
+    "spring-petclinic/Pets.java",
+    "spring-data-examples/Author.java",
+    "MasterServer/CompletedStages.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerEntity.java",
+    "spring-data-jpa/EntityWithAssignedId.java"
+  ]
+}

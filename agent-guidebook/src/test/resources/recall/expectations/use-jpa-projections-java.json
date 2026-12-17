@@ -1,0 +1,15 @@
+{
+  "guidelineId": "use-jpa-projections-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "spring-data-examples/BookProjection.java",
+    "spring-data-examples/ProjectedColumns.java",
+    "spring-data-examples/TitlePage.java",
+    "MasterServer/StageRepository.java",
+    "spring-petclinic/PetTypeRepository.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerEntity.java",
+    "spring-data-jpa/ItemSite.java"
+  ]
+}

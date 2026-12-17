@@ -1,0 +1,12 @@
+{
+  "guidelineId": "nest-jpa-composite-key-types-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/CurrentInstanceEntity.java",
+    "spring-data-jpa/ItemSite.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerEntity.java",
+    "spring-data-jpa/EntityWithAssignedId.java"
+  ]
+}

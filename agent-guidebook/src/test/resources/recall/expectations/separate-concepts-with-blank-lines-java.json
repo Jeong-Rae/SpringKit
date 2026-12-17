@@ -1,0 +1,13 @@
+{
+  "guidelineId": "separate-concepts-with-blank-lines-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignIn.java",
+    "MasterServer/SignInWithOAuthService.java",
+    "MasterServer/LocalCredential.java",
+    "MasterServer/HangulExtractor.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/EntityMarker.java"
+  ]
+}

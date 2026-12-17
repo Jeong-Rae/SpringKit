@@ -1,0 +1,12 @@
+{
+  "guidelineId": "declare-jpa-modifying-queries-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/Upsert.java",
+    "spring-data-examples/SecureBusinessObjectRepository.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/StageRepository.java",
+    "spring-data-examples/TitlePage.java"
+  ]
+}
