@@ -5,12 +5,11 @@ import io.springkit.workflow.domain.Change;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
-import org.tomlj.Toml;
 
 public class Workspace {
   public final Commands cmd;
   public final Path root, dir;
-  public final String target;
+  public final WorkflowConfig config;
   public static final Gson JSON = new Gson();
 
   public Workspace(Path at) throws Exception {
@@ -18,24 +17,7 @@ public class Workspace {
     var common = Path.of(cmd.git("rev-parse", "--path-format=absolute", "--git-common-dir"));
     root = common.getParent();
     dir = Files.createDirectories(common.resolve("workflow"));
-    var config = root.resolve(".workflow.toml");
-    if (!Files.exists(config))
-      config = Path.of(cmd.git("rev-parse", "--show-toplevel")).resolve(".workflow.toml");
-    if (Files.exists(config)) {
-      var settings = Toml.parse(config);
-      if (settings.hasErrors() || !settings.isString("target"))
-        throw new IOException(config + "에 문자열 target을 지정하세요. " + settings.errors());
-      target = settings.getString("target");
-    } else {
-      var local = cmd.run("git", "config", "--local", "--get", "workflow.target");
-      target =
-          switch (local.status()) {
-            case 0 -> local.output();
-            case 1 -> "main";
-            default -> throw new IOException("workflow.target 설정을 읽을 수 없습니다");
-          };
-    }
-    cmd.git("check-ref-format", "--branch", target);
+    config = WorkflowConfig.load(root, cmd);
   }
 
   public Path path(String id) {

@@ -49,6 +49,7 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 | 명령 | 동작 |
 | --- | --- |
+| `change id` | 같은 저장소의 Worktree가 공유하는 접두사별 다음 ID를 발급하고 한 줄로 출력 |
 | `change ready [change-id]` | PR을 리뷰 준비 상태로 전환 |
 | `change keep [change-id]` | Change 유지 결정 |
 | `change drop [change-id]` | Change 폐기 결정 |
@@ -82,8 +83,11 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 [Java 25 CLI 설치 안내](../../../../tools/workflow/README.md)를 따릅니다.
 기본 Worktree 루트의 `.workflow.toml`에서 `target = "develop"`을 읽습니다.
-설정 파일이 없으면 현재 Worktree의 파일을 확인합니다. 대상 설정이 없으면
+설정 파일이 없으면 현재 Worktree의 파일을 확인합니다. 두 곳 모두 파일이 없으면
 저장소 로컬 Git 설정 `workflow.target`을 사용하며 기본값은 `main`입니다.
+파일이 있으면 문자열 `target`이 필수입니다. 선택 항목인 `[change]`의 `prefix`는
+식별자 규칙을 따릅니다. 기본값은 `C-`이며 SpringKit은 `sk-`를 사용합니다.
+`workflow change id`는 작업 공간을 만들지 않습니다. 별도 클론은 번호를 공유하지 않습니다.
 관리 기록은 Git 공통 디렉터리의 `workflow/`에 둡니다. 직접 편집하지 않습니다.
 
 - `space open`은 이동할 절대 경로를 출력합니다. `cd "$(workflow space open C-101)"`으로 이동합니다.
@@ -102,7 +106,7 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 ## 종료 및 복구
 
-네 가지 `change` 명령에서 ID를 생략하면 현재 Space를 사용합니다.
+`change ready`, `keep`, `drop`, `finish`에서 ID를 생략하면 현재 Space를 사용합니다.
 기본 Worktree나 다른 Space에서도 `workflow change ready C-101`처럼 ID를 지정할 수 있습니다.
 `change finish`는 `--id C-101`도 지원합니다. 위치 인자와 함께 사용할 수 없습니다.
 기본 Worktree와 대상 Space의 미커밋 변경을 먼저 정리합니다.

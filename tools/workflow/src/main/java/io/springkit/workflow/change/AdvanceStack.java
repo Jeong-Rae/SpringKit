@@ -54,7 +54,7 @@ record AdvanceStack(Workspace w) {
           at.git("push", "--force-with-lease=" + ref + ":" + step.head(), "origin", "HEAD:" + ref);
         }
         String id = pr.id();
-        String target = i == 0 ? w.target : c.base(w.target);
+        String target = i == 0 ? w.config.target() : c.base(w.config.target());
         if (!target.equals(pr.baseRefName())) hub.gh("edit", id, "--base", target);
         var actual = hub.pr();
         if (!target.equals(actual.baseRefName())
