@@ -25,6 +25,7 @@ Goal을 달성하기 위해 독립적으로 검토하고 병합할 수 있는 Ch
 ## 수행 절차
 
 1. Change ID와 소속 Goal을 확인하고 필요한 경우 선행 Change를 연결합니다.
+   새 Change의 ID를 지정받지 않았다면 에이전트마다 `workflow change id`로 ID를 발급받습니다.
 2. 해당 Change의 작업 공간을 확보합니다. 구현 범위를 독립적으로 검증할 수 있는
    단계로 나누고, 각 단계를 검증한 뒤 다음 단계로 진행합니다.
 3. [커밋 및 PR 규칙](references/commit-pr.md)에 따라 변경을 커밋하고 초안 PR을

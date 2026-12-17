@@ -1,0 +1,14 @@
+{
+  "guidelineId": "guidebook-domain-composition",
+  "repository": "Jeong-Rae/SpringKit",
+  "mustMatch": [
+    "SpringKit/GuidelineSearch.kt",
+    "SpringKit/SessionId.kt",
+    "SpringKit/Repository.kt",
+    "SpringKit/ProvisionEndpoint.kt"
+  ],
+  "mustNotMatch": [
+    "SpringKit/Timing.kt",
+    "SpringKit/Transactional.kt"
+  ]
+}

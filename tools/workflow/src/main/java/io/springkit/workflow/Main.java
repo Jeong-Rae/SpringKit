@@ -111,6 +111,7 @@ public final class Main {
         required("--body-file"));
     bind(reply, "delete", (w, a) -> conversation(w).deleteReply(id(a)), required("--id"));
 
+    bind(change, "id", (w, a) -> new IssueChangeId(w).execute());
     bind(
         change,
         "ready",

@@ -1,0 +1,13 @@
+{
+  "guidelineId": "omit-redundant-jpa-query-parameters-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/Upsert.java",
+    "spring-data-examples/SimpleUserRepository.java",
+    "spring-data-examples/SecureBusinessObjectRepository.java"
+  ],
+  "mustNotMatch": [
+    "spring-data-examples/TitlePage.java",
+    "MasterServer/StageRepository.java"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "guidelineId": "omit-redundant-spring-web-mapping-arguments-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/StageRoute.java",
+    "MasterServer/StageSearchController.java",
+    "spring-petclinic/CreateOwner.java",
+    "MasterServer/AuthenticationExceptionHandler.java"
+  ],
+  "mustNotMatch": [
+    "spring-petclinic/FindOwner.java",
+    "MasterServer/SignInUseCase.java"
+  ]
+}

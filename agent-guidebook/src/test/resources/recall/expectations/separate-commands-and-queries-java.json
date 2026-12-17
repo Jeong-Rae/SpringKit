@@ -1,0 +1,14 @@
+{
+  "guidelineId": "separate-commands-and-queries-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/PlayerAuthenticationRepository.java",
+    "MasterServer/UpdateImage.java",
+    "MasterServer/InstanceIdAccessor.java",
+    "MasterServer/HasEnded.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerIdField.java",
+    "MasterServer/EntityMarker.java"
+  ]
+}

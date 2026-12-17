@@ -1,0 +1,13 @@
+{
+  "guidelineId": "one-function-one-responsibility-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/HangulExtractor.java",
+    "spring-petclinic/CreateOwner.java",
+    "MasterServer/SignInWithOAuthService.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/EmailField.java",
+    "MasterServer/PlayerIdField.java"
+  ]
+}

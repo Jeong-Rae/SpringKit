@@ -1,0 +1,12 @@
+{
+  "guidelineId": "document-return-and-exception-conditions-in-javadoc-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/VirtualWorkspaceInstance.java",
+    "MasterServer/HasEnded.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/InstanceIdAccessor.java",
+    "MasterServer/LocalCredential.java"
+  ]
+}

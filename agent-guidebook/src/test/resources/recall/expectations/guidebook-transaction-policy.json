@@ -1,0 +1,13 @@
+{
+  "guidelineId": "guidebook-transaction-policy",
+  "repository": "Jeong-Rae/SpringKit",
+  "mustMatch": [
+    "SpringKit/TransactionInterceptor.kt",
+    "SpringKit/ProvideGuidelinesUseCase.kt",
+    "SpringKit/HttpDriver.kt"
+  ],
+  "mustNotMatch": [
+    "SpringKit/Timing.kt",
+    "SpringKit/SearchEndpoint.kt"
+  ]
+}

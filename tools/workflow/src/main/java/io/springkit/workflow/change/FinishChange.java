@@ -17,7 +17,7 @@ public record FinishChange(Workspace w) {
     github.rememberPullRequest(pr);
 
     if (shouldRetarget) {
-      github.gh("edit", pr.id(), "--base", w.target);
+      github.gh("edit", pr.id(), "--base", w.config.target());
       return "PR 대상을 변경했습니다. Diff와 CI를 확인한 후 다시 종료하세요.";
     }
 
@@ -33,8 +33,8 @@ public record FinishChange(Workspace w) {
 
     var main = new Commands(w.root);
     var branch = main.git("branch", "--show-current");
-    if (!branch.equals(w.target))
-      throw new IllegalStateException("기본 작업 공간에서 " + w.target + " 브랜치를 확인하세요");
+    if (!branch.equals(w.config.target()))
+      throw new IllegalStateException("기본 작업 공간에서 " + w.config.target() + " 브랜치를 확인하세요");
     w.clean(w.root);
     return main;
   }
@@ -60,16 +60,16 @@ public record FinishChange(Workspace w) {
 
   private boolean shouldRetarget(Change change, Github.PullRequest pr) {
     var base = pr.baseRefName();
-    if (base.equals(w.target)) return false;
+    if (base.equals(w.config.target())) return false;
 
-    boolean isStackBase = change.stack() != null && base.equals(change.base(w.target));
+    boolean isStackBase = change.stack() != null && base.equals(change.base(w.config.target()));
     if (!pr.open() || !isStackBase) throw new IllegalStateException("잘못된 PR 대상");
     return true;
   }
 
   private String synchronizeTarget(Commands main, Github.PullRequest pr) throws Exception {
     var squash = pr.squashCommit();
-    main.git("fetch", "origin", "refs/heads/" + w.target);
+    main.git("fetch", "origin", "refs/heads/" + w.config.target());
     var tip = main.git("rev-parse", "FETCH_HEAD");
     main.git("merge-base", "--is-ancestor", squash, tip);
 
@@ -132,7 +132,7 @@ public record FinishChange(Workspace w) {
     var remoteTree = main.git("rev-parse", remoteHead + "^{tree}");
     if (!localTree.equals(remoteTree)) return false;
 
-    var targetRef = "refs/heads/" + w.target;
+    var targetRef = "refs/heads/" + w.config.target();
     var localBase = main.git("merge-base", localHead, targetRef);
     var remoteBase = main.git("merge-base", remoteHead, targetRef);
     return localBase.equals(remoteBase);

@@ -1,0 +1,15 @@
+{
+  "guidelineId": "define-transaction-boundaries-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignIn.java",
+    "MasterServer/ReadOnly.java",
+    "spring-petclinic/VetRepository.java",
+    "MasterServer/StageRepository.java",
+    "MasterServer/StageManagementServiceImpl.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerEntity.java",
+    "MasterServer/UpdateImage.java"
+  ]
+}

@@ -1,0 +1,4 @@
+target = "develop"
+
+[change]
+prefix = "sk-"

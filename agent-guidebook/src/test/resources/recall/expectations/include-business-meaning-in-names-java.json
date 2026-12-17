@@ -1,0 +1,13 @@
+{
+  "guidelineId": "include-business-meaning-in-names-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignInUseCase.java",
+    "MasterServer/UpdateImage.java",
+    "MasterServer/PlayerAuthenticationRepository.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerIdField.java",
+    "MasterServer/EmailField.java"
+  ]
+}

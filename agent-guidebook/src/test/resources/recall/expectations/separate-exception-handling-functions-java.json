@@ -1,0 +1,13 @@
+{
+  "guidelineId": "separate-exception-handling-functions-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/AuthenticationExceptionHandler.java",
+    "MasterServer/LabAssignmentService.java",
+    "MasterServer/VirtualWorkspaceInstance.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/UpdateImage.java",
+    "MasterServer/HasEnded.java"
+  ]
+}

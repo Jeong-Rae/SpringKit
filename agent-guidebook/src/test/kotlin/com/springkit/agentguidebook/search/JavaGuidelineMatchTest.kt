@@ -275,10 +275,9 @@ class JavaGuidelineMatchTest :
         }
 
         scenario("Javadoc 지침은 MasterServer Java 파일 변경에만 적용합니다.") {
-          val guideline =
-              javaGuidelines.single {
-                it.id.value == "document-return-and-exception-conditions-in-javadoc-java"
-              }
+          val guideline = javaGuidelines.single {
+            it.id.value == "document-return-and-exception-conditions-in-javadoc-java"
+          }
           val context =
               ApplicabilityContext(
                   RepositoryIdentity("Jeong-Rae", "MasterServer"),

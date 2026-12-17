@@ -1,0 +1,14 @@
+{
+  "guidelineId": "limit-nested-conditionals-and-structure-branches-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/HangulExtractor.java",
+    "MasterServer/AuthenticationExceptionHandler.java",
+    "spring-petclinic/FindOwner.java",
+    "spring-petclinic/CreateOwner.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/HasEnded.java",
+    "MasterServer/UpdateImage.java"
+  ]
+}

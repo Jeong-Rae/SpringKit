@@ -1,0 +1,14 @@
+{
+  "guidelineId": "omit-redundant-spring-bean-configuration-arguments-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "spring-petclinic/PetClinicApplication.java",
+    "MasterServer/SignIn.java",
+    "MasterServer/StageManagementServiceImpl.java",
+    "MasterServer/StageRepository.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/ReadOnly.java",
+    "MasterServer/PlayerEntity.java"
+  ]
+}

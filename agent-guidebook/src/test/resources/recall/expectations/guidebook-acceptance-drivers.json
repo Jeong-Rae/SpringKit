@@ -1,0 +1,12 @@
+{
+  "guidelineId": "guidebook-acceptance-drivers",
+  "repository": "Jeong-Rae/SpringKit",
+  "mustMatch": [
+    "SpringKit/ProvisionAcceptanceTest.kt",
+    "SpringKit/HttpDriver.kt"
+  ],
+  "mustNotMatch": [
+    "SpringKit/SearchEndpoint.kt",
+    "SpringKit/TransactionInterceptor.kt"
+  ]
+}

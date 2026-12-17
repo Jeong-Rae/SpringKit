@@ -1,0 +1,13 @@
+{
+  "guidelineId": "order-code-from-high-level-flow-to-details-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignInWithOAuthService.java",
+    "MasterServer/AuthenticationExceptionHandler.java",
+    "spring-petclinic/CreateOwner.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerIdField.java",
+    "MasterServer/EmailField.java"
+  ]
+}

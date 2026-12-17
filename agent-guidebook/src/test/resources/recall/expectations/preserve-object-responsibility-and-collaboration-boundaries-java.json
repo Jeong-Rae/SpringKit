@@ -1,0 +1,14 @@
+{
+  "guidelineId": "preserve-object-responsibility-and-collaboration-boundaries-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/SignIn.java",
+    "MasterServer/PlayerAuthenticationRepository.java",
+    "MasterServer/UpdateImage.java",
+    "MasterServer/HashedPassword.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerIdField.java",
+    "MasterServer/EmailField.java"
+  ]
+}

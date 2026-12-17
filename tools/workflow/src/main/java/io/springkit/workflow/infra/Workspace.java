@@ -9,7 +9,7 @@ import java.util.*;
 public class Workspace {
   public final Commands cmd;
   public final Path root, dir;
-  public final String target;
+  public final WorkflowConfig config;
   public static final Gson JSON = new Gson();
 
   public Workspace(Path at) throws Exception {
@@ -17,25 +17,7 @@ public class Workspace {
     var common = Path.of(cmd.git("rev-parse", "--path-format=absolute", "--git-common-dir"));
     root = common.getParent();
     dir = Files.createDirectories(common.resolve("workflow"));
-    var config = root.resolve(".workflow.properties");
-    if (!Files.exists(config))
-      config = Path.of(cmd.git("rev-parse", "--show-toplevel")).resolve(".workflow.properties");
-    var props = new Properties();
-    if (Files.exists(config))
-      try (var in = Files.newInputStream(config)) {
-        props.load(in);
-      }
-    if (props.containsKey("target")) target = props.getProperty("target");
-    else {
-      var local = cmd.run("git", "config", "--local", "--get", "workflow.target");
-      target =
-          switch (local.status()) {
-            case 0 -> local.output();
-            case 1 -> "main";
-            default -> throw new IOException("workflow.target 설정을 읽을 수 없습니다");
-          };
-    }
-    cmd.git("check-ref-format", "--branch", target);
+    config = WorkflowConfig.load(root, cmd);
   }
 
   public Path path(String id) {

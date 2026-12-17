@@ -1,0 +1,13 @@
+{
+  "guidelineId": "map-jpa-uuid-keys-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/PlayerEntity.java",
+    "spring-data-jpa/EntityWithAssignedId.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/PlayerIdField.java",
+    "MasterServer/CurrentInstanceEntity.java",
+    "spring-data-jpa/ItemSite.java"
+  ]
+}

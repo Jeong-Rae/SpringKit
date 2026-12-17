@@ -33,11 +33,11 @@ public record OpenSpace(Workspace w) {
       } else if (stack == null) stack = parent.id();
     }
     var c = new Change(id, goal, stack, after, null);
-    String start = c.base(w.target);
+    String start = c.base(w.config.target());
     String representative = null;
     String fork = null;
     if (parent == null || parent.stack() == null) {
-      git.git("fetch", "origin", "refs/heads/" + w.target);
+      git.git("fetch", "origin", "refs/heads/" + w.config.target());
       String tip = git.git("rev-parse", "FETCH_HEAD");
       if (stack == null) start = tip;
       else {

@@ -1,0 +1,14 @@
+{
+  "guidelineId": "use-jpa-derived-queries-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/StageRepository.java",
+    "spring-data-examples/TitlePage.java",
+    "spring-data-examples/SimpleUserRepository.java",
+    "MasterServer/PlayerAuthenticationRepository.java"
+  ],
+  "mustNotMatch": [
+    "spring-data-examples/BookProjection.java",
+    "MasterServer/PlayerEntity.java"
+  ]
+}

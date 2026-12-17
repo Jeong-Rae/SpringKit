@@ -97,3 +97,33 @@ CLI를 실행하고 종료 코드, 출력, 파일과 Git 이력으로 결과를 
 
 Git 저장소와 원격 저장소는 임시 디렉터리에 만듭니다. GitHub의 응답과 병합은
 테스트용 `gh`가 모사합니다. 실제 GitHub 계정 권한과 네트워크는 검증하지 않습니다.
+
+## 프로젝트 설정
+
+기본 Worktree 루트의 `.workflow.toml`에 병합 대상 브랜치와 Change ID 접두사를 지정합니다.
+
+```toml
+target = "develop"
+
+[change]
+prefix = "sk-"
+```
+
+기본 Worktree에 파일이 없으면 현재 Worktree의 파일을 읽습니다. 두 곳 모두 파일이 없으면 Git 로컬 설정 `workflow.target`을 사용하고, 이 값도 없으면 `main`을 사용합니다. 파일에 문자열 `target`이 없거나 TOML 문법이 잘못되면 실행을 중단합니다.
+
+기존 `.workflow.properties`는 읽지 않습니다. 전환 시 CLI도 함께 업데이트하세요. 이전 CLI를 함께 사용하는 동안에는 `git config --local workflow.target develop`으로 같은 대상을 지정할 수 있습니다.
+
+## Change ID 발급
+
+사용자가 ID를 지정하지 않았다면 각 에이전트가 다음 명령으로 번호를 한 번 발급받아 사용합니다.
+
+```sh
+id=$(workflow change id) && workflow space open "$id" --goal workflow
+```
+
+`change id`는 새 ID 한 줄만 출력합니다. 작업 공간은 `space open`으로 만듭니다.
+`change.prefix`의 기본값은 `C-`입니다. 접두사는 영문자나 숫자로 시작하며 영문자, 숫자, 밑줄, 하이픈을 쓸 수 있습니다. 구분자도 접두사에 포함합니다.
+
+같은 저장소의 Worktree는 Git 공통 디렉터리의 `workflow/<접두사>.sequence`를 공유합니다.
+번호는 1부터 시작합니다. 마지막 발급 번호와 같은 접두사로 관리 중인 Change의 최대 번호 중 큰 값에 1을 더합니다.
+사용하지 않은 번호는 건너뜁니다. 별도 클론이나 로컬 기록을 지운 환경에서는 번호가 중복될 수 있습니다.

@@ -1,0 +1,14 @@
+{
+  "guidelineId": "split-flag-selected-behavior-into-functions-java",
+  "repository": "Jeong-Rae/MasterServer",
+  "mustMatch": [
+    "MasterServer/BusinessException.java",
+    "MasterServer/ReadOnly.java",
+    "spring-data-jpa/EntityWithAssignedId.java",
+    "MasterServer/OpenVirtualWorkspaceResult.java"
+  ],
+  "mustNotMatch": [
+    "MasterServer/InstanceIdAccessor.java",
+    "MasterServer/UpdateImage.java"
+  ]
+}

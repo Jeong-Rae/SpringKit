@@ -33,16 +33,6 @@ class GuidelineSearchIntegrationTest :
                     language = "java",
                 ),
                 SourceExtensionScenario(
-                    name = "임의의 확장자를 가진 UTF-8 파일도 검색합니다.",
-                    filename = "OrderRepository.custom",
-                    language = "custom",
-                ),
-                SourceExtensionScenario(
-                    name = "확장자가 없는 파일도 검색합니다.",
-                    filename = "OrderRepository",
-                    language = "unknown",
-                ),
-                SourceExtensionScenario(
                     name = "대문자 확장자는 소문자 언어 이름으로 식별합니다.",
                     filename = "OrderRepository.JAVA",
                     language = "java",
@@ -551,7 +541,48 @@ class GuidelineSearchIntegrationTest :
         }
       }
 
-      feature("언어별 지침과 무시 확장자") {
+      feature("언어별 지침과 허용 확장자") {
+        scenario("저장소별 허용 목록을 교체하고 다음 검색에 즉시 반영합니다.") {
+          withProject { cwd ->
+            writeGuideline(
+                cwd,
+                "rule/guideline.yaml",
+                guidelineFixture(
+                    id = "custom-rule",
+                    languages = listOf("*"),
+                    patterns = listOf("OrderService"),
+                ),
+            )
+            val custom = writeSource(cwd, "OrderService.CUSTOM", "OrderService")
+            val kotlin = writeSource(cwd, "OrderService.kt", "OrderService")
+            val bare = writeSource(cwd, "OrderService", "OrderService")
+            val search = Factory.fileSystem()
+            fun ids(vararg files: Path) =
+                search(SearchRequest(cwd, files.toList())).map { it.id.value }
+            ids(custom, bare) shouldBe emptyList<String>()
+            val config = cwd.resolve(".guidebook.toml")
+            Files.writeString(config, "allowed_extensions = ['Custom']")
+            ids(custom) shouldBe listOf("custom-rule")
+            ids(kotlin, bare) shouldBe emptyList<String>()
+            Files.writeString(config, "allowed_extensions = []")
+            ids(custom) shouldBe emptyList<String>()
+            Files.delete(config)
+            ids(kotlin) shouldBe listOf("custom-rule")
+          }
+        }
+
+        scenario("잘못된 설정에서 기본 확장자로 검색하지 않습니다.") {
+          withProject { cwd ->
+            for (value in listOf("[", "123", "['.kt']", "[42]", "['']")) {
+              Files.writeString(cwd.resolve(".guidebook.toml"), "allowed_extensions = $value")
+              shouldThrow<SourceReadException> {
+                    Factory.fileSystem()(SearchRequest(cwd, listOf(cwd.resolve("Test.kt"))))
+                  }
+                  .message shouldContain ".guidebook.toml"
+            }
+          }
+        }
+
         scenario("Java와 Kotlin 파일에는 각 언어 지침만 적용합니다.") {
           withProject { cwd ->
             writeGuideline(
@@ -582,7 +613,7 @@ class GuidelineSearchIntegrationTest :
             search.invoke(SearchRequest(cwd, listOf(kotlin))).map { it.id.value } shouldBe
                 listOf("common-rule", "kotlin-rule")
             search.invoke(SearchRequest(cwd, listOf(other))).map { it.id.value } shouldBe
-                listOf("common-rule")
+                emptyList<String>()
           }
         }
       }
@@ -599,7 +630,7 @@ class GuidelineSearchIntegrationTest :
                     origin = null,
                 ),
                 EmptySearchScenario(
-                    name = "무시 확장자 파일만 검색하면, 빈 결과를 반환합니다.",
+                    name = "허용하지 않은 확장자 파일만 검색하면, 빈 결과를 반환합니다.",
                     filepath = "src/OrderService.PNG",
                     createGuideline = true,
                     createGuideDirectory = true,
