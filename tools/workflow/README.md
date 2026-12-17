@@ -97,3 +97,15 @@ CLI를 실행하고 종료 코드, 출력, 파일과 Git 이력으로 결과를 
 
 Git 저장소와 원격 저장소는 임시 디렉터리에 만듭니다. GitHub의 응답과 병합은
 테스트용 `gh`가 모사합니다. 실제 GitHub 계정 권한과 네트워크는 검증하지 않습니다.
+
+## 병합 대상 설정
+
+기본 Worktree 루트의 `.workflow.toml`에 병합 대상 브랜치를 지정합니다.
+
+```toml
+target = "develop"
+```
+
+기본 Worktree에 파일이 없으면 현재 Worktree의 파일을 읽습니다. 두 곳 모두 파일이 없으면 Git 로컬 설정 `workflow.target`을 사용하고, 이 값도 없으면 `main`을 사용합니다. 파일에 문자열 `target`이 없거나 TOML 문법이 잘못되면 실행을 중단합니다.
+
+기존 `.workflow.properties`는 읽지 않습니다. 전환 시 CLI도 함께 업데이트하세요. 이전 CLI를 함께 사용하는 동안에는 `git config --local workflow.target develop`으로 같은 대상을 지정할 수 있습니다.
