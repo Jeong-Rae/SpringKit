@@ -1,0 +1,5 @@
+{
+  "guidelineId": "document-return-and-exception-conditions-in-javadoc-java",
+  "mustMatch": ["java/OrderCancellation.java"],
+  "mustNotMatch": ["java/OrderSubmission.java"]
+}

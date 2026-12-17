@@ -1,0 +1,5 @@
+{
+  "guidelineId": "split-flag-selected-behavior-into-functions-java",
+  "mustMatch": ["java/OrderSubmission.java", "java/OrderCancellation.java"],
+  "mustNotMatch": ["java/OrderId.java"]
+}

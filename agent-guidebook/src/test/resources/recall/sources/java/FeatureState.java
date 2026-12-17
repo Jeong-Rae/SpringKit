@@ -1,0 +1,1 @@
+record FeatureState(boolean enabled) {}
