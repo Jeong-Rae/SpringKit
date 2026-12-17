@@ -35,7 +35,7 @@ class FinishTest extends RepositoryTest {
     cmd.git("config", "url." + repo.resolve("origin.git") + ".insteadOf", url);
     String open =
         """
- {"number":42,"state":"OPEN","headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G","baseRefName":"main","headRefOid":"%s","reviewDecision":"APPROVED","isDraft":false,"mergeCommit":{"oid":"%s"}}
+ {"number":101,"state":"OPEN","headRefName":"feature/A","isCrossRepository":false,"title":"[A] 제목","body":"Goal: G","baseRefName":"main","headRefOid":"%s","reviewDecision":"APPROVED","isDraft":false,"mergeCommit":{"oid":"%s"}}
  """
             .formatted(head, squash);
     Files.writeString(state.resolve("pr"), open);
@@ -48,10 +48,10 @@ class FinishTest extends RepositoryTest {
   }
 
   @Test
-  void maintainerCannotMergeWithPendingChecksOrLocalChanges() throws Exception {
+  void maintainerCannotMergeWithFailedChecksOrLocalChanges() throws Exception {
     prepare(false);
-    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pending\"}]");
-    maintainer.at(at).denied("CI 통과", "change finish");
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"fail\",\"name\":\"package\"}]");
+    maintainer.at(at).denied("실패한 CI 검사: package", "change finish");
     assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
     assertTrue(
         main.git("ls-remote", "origin", "refs/heads/main")
@@ -68,7 +68,7 @@ class FinishTest extends RepositoryTest {
     var initial = Files.readString(file);
     Files.writeString(file, initial.replace("main", "stack/G"));
     assertTrue(finish().contains("PR 대상"));
-    assertTrue(Files.readString(state.resolve("calls")).contains("pr edit 42 --base main"));
+    assertTrue(Files.readString(state.resolve("calls")).contains("pr edit 101 --base main"));
     Files.writeString(file, initial.replace("APPROVED", "CHANGES_REQUESTED"));
     maintainer.at(at).denied("리뷰 승인", "change finish");
     Files.writeString(file, initial.replace("isDraft\":false", "isDraft\":true"));
@@ -84,7 +84,7 @@ class FinishTest extends RepositoryTest {
     assertTrue(Files.exists(at));
     assertEquals(squash, main.git("rev-parse", "HEAD"));
     Files.delete(fail);
-    assertEquals("A " + squash, maintainer.run("change finish A"));
+    assertEquals("A " + squash, maintainer.run("change finish 101"));
     assertFalse(Files.exists(at));
     assertEquals("", developer.run("space list"));
     assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/A"));
@@ -95,6 +95,160 @@ class FinishTest extends RepositoryTest {
             .count());
     assertEquals(
         "spotlessApply\nspotlessApply\ntest\nbuild\n", Files.readString(state.resolve("tasks")));
+  }
+
+  void renamePublishedBranch(String remoteHead) throws Exception {
+    main.git("push", "origin", ":refs/heads/feature/A", remoteHead + ":refs/heads/feature/legacy");
+    for (String name : new String[] {"pr", "merged"}) {
+      var file = state.resolve(name);
+      Files.writeString(
+          file,
+          Files.readString(file).replace("feature/A", "feature/legacy").replace(head, remoteHead));
+    }
+  }
+
+  @Test
+  void maintainerLinksLegacyBranchAndRetriesByChangeId() throws Exception {
+    prepare(false);
+    var remoteHead = main.git("commit-tree", head + "^{tree}", "-p", "main", "-m", "Published");
+    renamePublishedBranch(remoteHead);
+    var fail = Files.createFile(state.resolve("fail"));
+    maintainer.denied("gradlew spotlessApply", "change finish feature/legacy");
+    assertTrue(Files.readString(repo.resolve(".git/workflow/A.json")).contains("\"prNumber\":101"));
+    Files.delete(fail);
+    assertEquals("A " + squash, maintainer.run("change finish A"));
+    assertFalse(Files.exists(at));
+    assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/legacy"));
+    assertEquals("", developer.run("space list"));
+  }
+
+  @Test
+  void maintainerRejectsUnpublishedChangesWhenSelectingPullRequestByNumber() throws Exception {
+    prepare(false);
+    renamePublishedBranch(main.git("rev-parse", "main"));
+    maintainer.denied("게시되지 않은 변경", "change finish 101");
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
+    assertTrue(Files.exists(at));
+    assertFalse(Files.readString(repo.resolve(".git/workflow/A.json")).contains("prNumber"));
+  }
+
+  @Test
+  void maintainerRejectsPullRequestWithDifferentGoal() throws Exception {
+    prepare(false);
+    var file = state.resolve("pr");
+    Files.writeString(file, Files.readString(file).replace("Goal: G", "Goal: OTHER"));
+    maintainer.denied("PR과 Change 불일치", "change finish #101");
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
+  }
+
+  @Test
+  void maintainerFindsTheSameLegacyPullRequestForReadyAndFinish() throws Exception {
+    prepare(false);
+    renamePublishedBranch(head);
+    var pr = state.resolve("pr");
+    var draft = Files.readString(pr).replace("\"isDraft\":false", "\"isDraft\":true");
+
+    Files.writeString(pr, draft);
+    assertEquals("ready", maintainer.run("change ready #101"));
+
+    Files.writeString(pr, draft);
+    assertEquals("ready", maintainer.run("change ready A"));
+    assertEquals("A " + squash, maintainer.run("change finish A"));
+  }
+
+  @Test
+  void ownerFinishesOwnChangeWhenTheFailedCheckIsResolved() throws Exception {
+    prepare(false);
+    var owner = new Actor("저장소 소유자", maintainer.executable(), repo);
+    stageOwnerDraft();
+
+    assertEquals("draft", owner.at(at).publish("제목", state.resolve("description.md")));
+    owner.denied("리뷰 승인", "change finish A");
+
+    var publishedHead = main.git("commit-tree", head + "^{tree}", "-p", "main", "-m", "Published");
+    renamePublishedBranch(publishedHead);
+    assertEquals("ready", owner.run("change ready feature/legacy"));
+    owner.denied("실패한 CI 검사: package", "change finish A");
+    assertNotEquals(squash, main.git("rev-parse", "main"));
+
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"pass\"}]");
+    assertEquals("A " + squash, owner.run("change finish A"));
+    assertEquals(squash, main.git("rev-parse", "main"));
+    assertTrue(main.git("ls-remote", "origin", "refs/heads/main").startsWith(squash));
+    assertEquals("", main.git("ls-remote", "origin", "refs/heads/feature/legacy"));
+    assertFalse(Files.exists(at));
+    assertEquals("", owner.run("space list"));
+  }
+
+  @Test
+  void maintainerFinishesWithoutRegisteredChecks() throws Exception {
+    prepare(false);
+    Files.writeString(state.resolve("checks"), "[]");
+
+    assertEquals("A " + squash, maintainer.run("change finish A"));
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr checks"));
+  }
+
+  @Test
+  void maintainerFinishesWithSkippedPendingAndCancelledChecks() throws Exception {
+    prepare(false);
+    Files.writeString(
+        state.resolve("checks"),
+        """
+        [{"bucket":"pass","name":"package"},
+         {"bucket":"skipping","name":"draft-release"},
+         {"bucket":"pending","name":"lint"},
+         {"bucket":"cancel","name":"report"}]
+        """);
+
+    assertEquals("A " + squash, maintainer.run("change finish A"));
+  }
+
+  private void stageOwnerDraft() throws Exception {
+    var pr = state.resolve("pr");
+    var draft =
+        Files.readString(pr)
+            .replace("\"isDraft\":false", "\"isDraft\":true")
+            .replace(
+                "\"reviewDecision\":\"APPROVED\"",
+                "\"reviewDecision\":\"\",\"author\":{\"id\":\"owner\"}");
+    Files.writeString(pr, draft);
+    Files.move(pr, state.resolve("new"));
+    Files.writeString(state.resolve("description.md"), "변경 내용");
+    Files.writeString(state.resolve("viewer"), "owner");
+    Files.writeString(state.resolve("owner"), "owner");
+    Files.writeString(state.resolve("checks"), "[{\"bucket\":\"fail\",\"name\":\"package\"}]");
+  }
+
+  @Test
+  void ownerCannotSubstituteForAnOutstandingReviewOrAnotherAuthor() throws Exception {
+    prepare(false);
+    var pr = state.resolve("pr");
+    var unreviewed =
+        Files.readString(pr)
+            .replace(
+                "\"reviewDecision\":\"APPROVED\"",
+                "\"reviewDecision\":\"\",\"author\":{\"id\":\"owner\"}");
+    Files.writeString(state.resolve("viewer"), "owner");
+    Files.writeString(state.resolve("owner"), "owner");
+
+    Files.writeString(pr, unreviewed.replace("\"isDraft\":false", "\"isDraft\":true"));
+    maintainer.denied("리뷰 승인", "change finish A");
+
+    for (var decision : new String[] {"CHANGES_REQUESTED", "REVIEW_REQUIRED"}) {
+      Files.writeString(
+          pr,
+          unreviewed.replace("\"reviewDecision\":\"\"", "\"reviewDecision\":\"" + decision + "\""));
+      maintainer.denied("리뷰 승인", "change finish A");
+    }
+
+    Files.writeString(pr, unreviewed.replace("\"id\":\"owner\"", "\"id\":\"contributor\""));
+    maintainer.denied("리뷰 승인", "change finish A");
+
+    Files.writeString(pr, unreviewed);
+    Files.writeString(state.resolve("owner"), "someone-else");
+    maintainer.denied("리뷰 승인", "change finish A");
+    assertFalse(Files.readString(state.resolve("calls")).contains("pr merge"));
   }
 
   @Test

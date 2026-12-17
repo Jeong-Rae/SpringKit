@@ -115,21 +115,26 @@ public final class Main {
     bind(
         change,
         "ready",
-        (w, a) -> new ReadyChange(Github.forChange(w, w.select(changeId(a)))).execute(),
-        changeArg());
+        (w, a) -> new ReadyChange(w).execute(changeId(a)),
+        reviewSelector(),
+        optional("--id"));
     bind(change, "keep", (w, a) -> new KeepChange(w).execute(changeId(a)), changeArg());
     bind(change, "drop", (w, a) -> new DropChange(w).execute(changeId(a)), changeArg());
     bind(
         change,
         "finish",
         (w, a) -> new FinishChange(w).execute(changeId(a)),
-        changeArg(),
+        reviewSelector(),
         optional("--id"));
     return root;
   }
 
   private static PositionalParamSpec changeArg() {
     return PositionalParamSpec.builder().arity("0..1").paramLabel("CHANGE_ID").build();
+  }
+
+  private static PositionalParamSpec reviewSelector() {
+    return PositionalParamSpec.builder().arity("0..1").paramLabel("CHANGE_ID|BRANCH|PR").build();
   }
 
   private static String changeId(CommandLine.ParseResult args) {

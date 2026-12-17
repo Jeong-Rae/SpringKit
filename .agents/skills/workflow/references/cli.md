@@ -108,11 +108,23 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 
 `change ready`, `keep`, `drop`, `finish`에서 ID를 생략하면 현재 Space를 사용합니다.
 기본 Worktree나 다른 Space에서도 `workflow change ready C-101`처럼 ID를 지정할 수 있습니다.
-`change finish`는 `--id C-101`도 지원합니다. 위치 인자와 함께 사용할 수 없습니다.
+`ready`와 `finish`는 `--id C-101`도 지원합니다. 위치 인자와 함께 사용할 수 없습니다.
+`ready`와 `finish`는 브랜치명과 PR 번호도 받습니다. 예를 들어
+`workflow change ready feature/legacy` 또는 `workflow change finish 101`로 지정합니다.
+숫자로만 된 Change ID와 PR 번호가 같으면 `workflow change finish '#101'`처럼 지정합니다.
+PR 제목의 Change ID와 본문의 Goal이 로컬 기록과 일치해야 합니다.
+PR 브랜치가 로컬 작업 브랜치와 다르면 두 브랜치의 파일 내용과 병합 대상과의
+공통 조상을 `finish`에서 확인합니다. 연결한 PR 번호는 Change 기록에 저장하므로
+이후 `ready`와 `finish`에서 Change ID로 같은 PR을 조회합니다.
 기본 Worktree와 대상 Space의 미커밋 변경을 먼저 정리합니다.
 
 Stack 첫 PR의 대상이 대표 브랜치이면 병합 대상으로 변경한 뒤 멈춥니다.
-Diff와 승인을 재확인합니다. 리뷰 승인과 CI 통과 후 종료를 다시 요청합니다.
+Diff와 리뷰 상태를 확인한 뒤 종료를 다시 요청합니다.
+인증된 계정이 저장소 소유자이자 PR 작성자이고 GitHub의 리뷰 결정이 비어 있으면,
+리뷰 준비 상태에서 별도 리뷰 승인 없이 `finish`로 병합할 수 있습니다.
+`finish`의 CI 검사는 GitHub가 `fail`로 분류한 검사에서 중단합니다.
+검사가 없거나 대기, 생략 또는 취소 상태여도 병합 요청을 보냅니다.
+GitHub에 필수 검사가 설정되어 있으면 GitHub가 병합 시 해당 규칙을 적용합니다.
 이미 병합된 경우에는 병합 결과를 확인하고 동기화와 Gradle 검증부터 재개합니다.
 검증 실패 시 원인을 해결한 뒤 같은 명령을 실행합니다.
 

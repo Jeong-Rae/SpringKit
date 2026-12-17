@@ -55,8 +55,7 @@ public record OpenSpace(Workspace w) {
       created = true;
       w.verify(c);
       w.save(c);
-      if (parent != null && parent.stack() == null)
-        w.save(new Change(parent.id(), goal, stack, null, parent.decision()));
+      if (parent != null && parent.stack() == null) w.save(parent.startStack(stack));
     } catch (Exception failure) {
       if (created) {
         git.git("worktree", "remove", w.path(id).toString());
