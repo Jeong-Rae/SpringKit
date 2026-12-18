@@ -1,14 +1,41 @@
 name: Workflow CLI
 on:
+  pull_request:
+    paths:
+      - "tools/workflow/**"
+      - "!tools/workflow/**/*.md"
   push:
+    branches: [develop]
     tags: ["workflow-v*"]
+    paths:
+      - "tools/workflow/**"
+      - "!tools/workflow/**/*.md"
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    if: github.event.deleted == false
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/workflow
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - run: ./gradlew test spotlessCheck
+
+  package:
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/workflow-v')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -24,10 +51,7 @@ jobs:
           version: "25.0"
           distribution: graalvm
           cache: gradle
-      - run: ./gradlew spotlessApply
-      - run: git diff --exit-code
-      - run: ./gradlew test
-      - run: ./gradlew build nativeTest
+      - run: ./gradlew nativeTest
       - name: Checksum verified archive
         working-directory: tools/workflow/build/distributions
         run: |
@@ -40,7 +64,7 @@ jobs:
           if-no-files-found: error
 
   draft-release:
-    needs: verify
+    needs: package
     runs-on: ubuntu-24.04
     permissions:
       contents: write
