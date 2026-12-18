@@ -1,31 +1,48 @@
 name: Agent Guidebook
-
 on:
   pull_request:
     paths:
+      - "tools/agent-guidebook/**"
+      - "!tools/agent-guidebook/**/*.md"
       - "install.sh"
-      - "agent-guidebook/**"
-      - "tools/agent-guidebook/bin/**"
-      - "tools/agent-guidebook/tests/**"
-      - ".agents/guides/**"
-      - ".github/workflows/agent-guidebook.yml"
   push:
     branches: [develop]
     tags: ["guidebook-v*"]
     paths:
+      - "tools/agent-guidebook/**"
+      - "!tools/agent-guidebook/**/*.md"
       - "install.sh"
-      - "agent-guidebook/**"
-      - "tools/agent-guidebook/bin/**"
-      - "tools/agent-guidebook/tests/**"
-      - ".agents/guides/**"
-      - ".github/workflows/agent-guidebook.yml"
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  verify:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/agent-guidebook
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - run: ./gradlew test spotlessCheck
+      - run: PYTHONPATH=bin python3 -B -m unittest discover -s tests
+
   package:
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/guidebook-v')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -41,15 +58,8 @@ jobs:
           version: "25.0"
           distribution: graalvm
           cache: gradle
-      - name: Test snapshot worker
-        working-directory: tools/agent-guidebook
-        run: PYTHONPATH=bin python3 -B -m unittest discover -s tests
-      - name: Format, test and package
-        working-directory: agent-guidebook
-        run: |
-          ./gradlew spotlessApply
-          ./gradlew test --tests 'com.springkit.agentguidebook.*'
-          ./gradlew build releaseTar
+      - working-directory: tools/agent-guidebook
+        run: ./gradlew releaseTar
       - name: Check installation and create checksum
         working-directory: tools/agent-guidebook/build/distributions
         run: |

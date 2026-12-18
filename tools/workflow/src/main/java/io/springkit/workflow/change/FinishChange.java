@@ -112,7 +112,8 @@ public record FinishChange(Workspace w) {
   }
 
   private void verifyBuild() throws Exception {
-    for (String dir : new String[] {"tools/workflow", ".", "agent-guidebook"}) {
+    for (String dir :
+        new String[] {"tools/workflow", ".", "tools/agent-guidebook", "agent-guidebook"}) {
       var project = w.root.resolve(dir);
       if (!Files.isExecutable(project.resolve("gradlew"))) continue;
       var cmd = new Commands(project);

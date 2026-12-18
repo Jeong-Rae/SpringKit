@@ -50,6 +50,6 @@ received shouldContain "map-jpa-uuid-keys-java"
 저장소 루트에서 다음 명령을 실행합니다.
 
 ```sh
-cd agent-guidebook
+cd tools/agent-guidebook
 ./gradlew test --tests 'com.springkit.agentguidebook.search.Recall*'
 ```

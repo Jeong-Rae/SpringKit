@@ -13,12 +13,14 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
 }
 tasks.withType(Test).configureEach {
+    environment "GIT_EDITOR", "true"
     useJUnitPlatform()
     inputs.file("src/test/fixtures/gh")
     environment "PATH", "${file('src/test/fixtures')}:${System.getenv('PATH')}"
 }
 spotless {
-    ratchetFrom providers.gradleProperty("spotlessRatchetFrom").orElse(providers.environmentVariable("SPOTLESS_RATCHET_FROM")).getOrElse("HEAD")
+    def base = providers.gradleProperty("spotlessRatchetFrom").orElse(providers.environmentVariable("SPOTLESS_RATCHET_FROM")).orNull
+    if (base) ratchetFrom base
     java { googleJavaFormat('1.30.0') }
 }
 

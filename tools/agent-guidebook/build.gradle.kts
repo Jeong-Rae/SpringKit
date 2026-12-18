@@ -9,15 +9,6 @@ group = "com.springkit.agentguidebook"
 
 version = "0.0.1-SNAPSHOT"
 
-layout.buildDirectory.set(
-    layout.projectDirectory
-        .dir("../tools/agent-guidebook/build")
-        .asFile
-        .toPath()
-        .normalize()
-        .toFile(),
-)
-
 application {
   mainClass.set("com.springkit.agentguidebook.provision.codex.MainKt")
 }
@@ -25,13 +16,13 @@ application {
 distributions {
   main {
     contents {
-      from("../tools/agent-guidebook/bin/post-tool-use.sh") {
+      from("bin/post-tool-use.sh") {
         into("hooks")
         filePermissions {
           unix("rwxr-xr-x")
         }
       }
-      from("../tools/agent-guidebook/bin/hooks.example.json") {
+      from("bin/hooks.example.json") {
         into("hooks")
       }
     }
@@ -81,7 +72,7 @@ dependencies {
 
 tasks.withType<Test> {
   useJUnitPlatform()
-  inputs.dir("../.agents/guides")
+  inputs.dir("../../.agents/guides")
   dependsOn(tasks.named("installDist"))
   systemProperty(
       "agentGuidebook.applicationExecutable",
@@ -95,7 +86,11 @@ tasks.withType<Test> {
 }
 
 spotless {
-  isEnforceCheck = false
+  providers
+      .gradleProperty("spotlessRatchetFrom")
+      .orElse(providers.environmentVariable("SPOTLESS_RATCHET_FROM"))
+      .orNull
+      ?.let { ratchetFrom(it) }
 
   kotlin {
     target("src/*/kotlin/**/*.kt")
@@ -141,7 +136,7 @@ tasks.register<Tar>("releaseTar") {
   }
   destinationDirectory.set(layout.buildDirectory.dir("distributions"))
   into("agent-guidebook") {
-    from("../tools/agent-guidebook/bin") {
+    from("bin") {
       into("bin")
       include(
           "guidebook",
