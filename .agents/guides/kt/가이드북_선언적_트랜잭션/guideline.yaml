@@ -1,7 +1,7 @@
 id: guidebook-transaction-policy
 scope:
   repositories:
-    - "Jeong-Rae/SpringKit"
+    - "Jeong-Rae/LyghtKit"
   languages:
     - kotlin
 when:

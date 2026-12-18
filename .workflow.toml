@@ -1,4 +1,4 @@
 target = "develop"
 
 [change]
-prefix = "sk-"
+prefix = "lk-"

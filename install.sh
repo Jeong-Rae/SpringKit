@@ -19,7 +19,7 @@ main() {
     [ "${java_major:-0}" -ge 17 ] || fail "Java 17 이상이 필요합니다."
 
     archive=agent-guidebook-linux-x64.tar.gz
-    url=https://github.com/Jeong-Rae/SpringKit/releases/latest/download
+    url=https://github.com/Jeong-Rae/LyghtKit/releases/latest/download
     tmp=$(mktemp -d)
     trap 'rm -rf -- "$tmp"' EXIT
     trap 'exit 1' HUP INT TERM

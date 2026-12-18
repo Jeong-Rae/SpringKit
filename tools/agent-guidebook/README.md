@@ -41,7 +41,7 @@ codex
 
 ### 직접 설치
 
-[GitHub Releases](https://github.com/Jeong-Rae/SpringKit/releases)에서 `agent-guidebook-linux-x64.tar.gz`와 같은 이름의 `.sha256` 파일을 받습니다.
+[GitHub Releases](https://github.com/Jeong-Rae/LyghtKit/releases)에서 `agent-guidebook-linux-x64.tar.gz`와 같은 이름의 `.sha256` 파일을 받습니다.
 
 ```bash
 sha256sum -c agent-guidebook-linux-x64.tar.gz.sha256
@@ -55,7 +55,7 @@ Guidebook 코드나 설치 스크립트가 바뀐 PR과 develop 푸시에서는 
 
 ## 개발용 빌드
 
-필요한 도구는 JDK 17, Bash, Gradle Wrapper, Codex CLI입니다. SpringKit 루트에서 JVM 앱의 배포본을 준비합니다.
+필요한 도구는 JDK 17, Bash, Gradle Wrapper, Codex CLI입니다. LyghtKit 루트에서 JVM 앱의 배포본을 준비합니다.
 
 ```sh
 cd tools/agent-guidebook
@@ -133,7 +133,7 @@ content: content.md
 Bash 5 이상에서 기록할 일반 파일의 절대 경로를 지정합니다. Hook을 실행할 프로젝트 루트에서 설치 경로를 맞춰 실행합니다. 실제 세션 이력과 분리하려면 새 임시 디렉터리를 Java의 사용자 디렉터리로 지정합니다.
 
 ```bash
-app=/workspaces/SpringKit/tools/agent-guidebook/build/install/agent-guidebook
+app="$(git rev-parse --show-toplevel)"/tools/agent-guidebook/build/install/agent-guidebook
 run_dir=$(mktemp -d)
 export GUIDEBOOK_TRACE="$run_dir/timing.tsv"
 export AGENT_GUIDEBOOK_APP_EXECUTABLE="$app/bin/agent-guidebook"
@@ -153,7 +153,7 @@ cat "$GUIDEBOOK_TRACE"
 
 ## 여러 Git 저장소에서 로컬 서버 공유
 
-Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. JDK 17, Bash 5, GNU coreutils, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. SpringKit 루트에서 빌드하고 설치합니다.
+Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. JDK 17, Bash 5, GNU coreutils, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. LyghtKit 루트에서 빌드하고 설치합니다.
 
 ```bash
 cd tools/agent-guidebook
@@ -173,7 +173,7 @@ Codex에서 Hook을 신뢰한 뒤 각 저장소에서 사용합니다. 서버는
 
 ## 임시 소켓으로 직접 실행
 
-전용 소켓 경로를 직접 정하려면 SpringKit 루트에서 아래 명령을 사용합니다.
+전용 소켓 경로를 직접 정하려면 LyghtKit 루트에서 아래 명령을 사용합니다.
 
 ```bash
 cd tools/agent-guidebook
@@ -205,7 +205,7 @@ rmdir "$socket_dir"
 
 ## SQLite 제공 이력 조회
 
-Bash와 `-readonly`를 지원하는 sqlite3가 필요합니다. Guidebook 실행 후 SpringKit 루트에서 조회합니다. Java의 기본 사용자 디렉터리를 쓰면 DB는 `~/.adaptive-guidebook/adaptive-guidebook.db`에 있습니다. `-Duser.home`을 지정했다면 해당 디렉터리 아래의 DB를 선택합니다.
+Bash와 `-readonly`를 지원하는 sqlite3가 필요합니다. Guidebook 실행 후 LyghtKit 루트에서 조회합니다. Java의 기본 사용자 디렉터리를 쓰면 DB는 `~/.adaptive-guidebook/adaptive-guidebook.db`에 있습니다. `-Duser.home`을 지정했다면 해당 디렉터리 아래의 DB를 선택합니다.
 
 ```bash
 db="$HOME/.adaptive-guidebook/adaptive-guidebook.db"
@@ -268,7 +268,7 @@ unset GUIDEBOOK_HTTP_TOKEN
 
 ## 기능 변경 시 확인할 설계 원칙
 
-SpringKit에서 Kotlin 파일을 변경하면 각 지침의 정규식이 해당하는 코드에 다음 문서를 연결합니다.
+LyghtKit에서 Kotlin 파일을 변경하면 각 지침의 정규식이 해당하는 코드에 다음 문서를 연결합니다.
 
 | 변경 대상 | 가이드라인 |
 | --- | --- |

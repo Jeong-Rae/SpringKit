@@ -43,7 +43,7 @@ workflow space open C-101
 | `review reply create`, `update`, `delete` | 리뷰 답글 생성, 수정, 삭제 |
 
 PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본문 전달 옵션의
-구체적인 계약은 아래 SpringKit 실행 계약을 따릅니다.
+구체적인 계약은 아래 LyghtKit 실행 계약을 따릅니다.
 
 ## Change
 
@@ -67,7 +67,7 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 | 병합 대상 브랜치 | 기본값 `main`; 프로젝트에 따라 `develop` 등으로 변경 가능 |
 
 프로젝트에 필요한 병합 대상 브랜치를 설정합니다. 파일명, 프로퍼티 이름,
-저장 위치는 아래 SpringKit 실행 계약을 따릅니다.
+저장 위치는 아래 LyghtKit 실행 계약을 따릅니다.
 
 상태에는 필요한 범위에서 다음 정보를 기록할 수 있습니다.
 
@@ -79,14 +79,14 @@ PR 게시 철회는 Change의 폐기와 구분합니다. 대상 식별자와 본
 상태 변경은 Workflow 명령으로 수행합니다. 관리 중인 작업 기록을 현재 작업 공간
 및 외부 시스템과 대조하여 정확한 Change를 선택합니다.
 
-## SpringKit 실행 계약
+## LyghtKit 실행 계약
 
 [Java 25 CLI 설치 안내](../../../../tools/workflow/README.md)를 따릅니다.
 기본 Worktree 루트의 `.workflow.toml`에서 `target = "develop"`을 읽습니다.
 설정 파일이 없으면 현재 Worktree의 파일을 확인합니다. 두 곳 모두 파일이 없으면
 저장소 로컬 Git 설정 `workflow.target`을 사용하며 기본값은 `main`입니다.
 파일이 있으면 문자열 `target`이 필수입니다. 선택 항목인 `[change]`의 `prefix`는
-식별자 규칙을 따릅니다. 기본값은 `C-`이며 SpringKit은 `sk-`를 사용합니다.
+식별자 규칙을 따릅니다. 기본값은 `C-`이며 LyghtKit은 `lk-`를 사용합니다.
 `workflow change id`는 작업 공간을 만들지 않습니다. 별도 클론은 번호를 공유하지 않습니다.
 관리 기록은 Git 공통 디렉터리의 `workflow/`에 둡니다. 직접 편집하지 않습니다.
 

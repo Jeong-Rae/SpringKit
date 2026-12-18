@@ -4,7 +4,7 @@ plugins {
 }
 repositories { mavenCentral() }
 java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
-application { mainClass = 'io.springkit.workflow.Main' }
+application { mainClass = 'io.lyghtkit.workflow.Main' }
 dependencies {
     implementation 'info.picocli:picocli:4.7.7'
     implementation 'com.google.code.gson:gson:2.13.2'

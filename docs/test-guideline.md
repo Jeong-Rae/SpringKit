@@ -32,7 +32,7 @@ scenario("승인 대기 중인 결제를 승인하면, 결제 상태가 승인�
 
 ### API 계약 테스트
 
-Presentation에서는 HTTP 요청과 응답이 선언된 API 계약에 맞는지 검증합니다. SpringKit의 선언적 REST Docs로 계약을 관리하고 문서화합니다. Application은 테스트 대역으로 연결합니다.
+Presentation에서는 HTTP 요청과 응답이 선언된 API 계약에 맞는지 검증합니다. LyghtKit의 선언적 REST Docs로 계약을 관리하고 문서화합니다. Application은 테스트 대역으로 연결합니다.
 
 예:
 

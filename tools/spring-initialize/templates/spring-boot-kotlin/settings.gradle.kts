@@ -1,1 +1,1 @@
-rootProject.name = "__SPRINGKIT_PROJECT_NAME__"
+rootProject.name = "__LYGHTKIT_PROJECT_NAME__"

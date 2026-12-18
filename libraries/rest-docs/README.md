@@ -5,18 +5,18 @@
 
 ## 로컬 프로젝트에서 사용
 
-Gradle의 복합 빌드로 연결합니다. 예를 들어 SpringKit과 같은 상위 디렉터리에 있는 프로젝트라면
+Gradle의 복합 빌드로 연결합니다. 예를 들어 LyghtKit과 같은 상위 디렉터리에 있는 프로젝트라면
 `settings.gradle.kts`에 다음 줄을 추가합니다.
 
 ```kotlin
-includeBuild("../SpringKit/libraries/rest-docs")
+includeBuild("../LyghtKit/libraries/rest-docs")
 ```
 
 모델과 DSL만 쓰는 모듈의 `build.gradle.kts`에서는 다음 의존성을 사용합니다.
 
 ```kotlin
 dependencies {
-  implementation("io.springkit.restdocs:core:0.0.1-SNAPSHOT")
+  implementation("io.lyghtkit.restdocs:core:0.0.1-SNAPSHOT")
 }
 ```
 
@@ -25,11 +25,11 @@ Spring MVC 테스트에서 `DeclarativeRestDocsTest`를 사용하려면 다음 �
 
 ```kotlin
 dependencies {
-  testImplementation("io.springkit.restdocs:spring:0.0.1-SNAPSHOT")
+  testImplementation("io.lyghtkit.restdocs:spring:0.0.1-SNAPSHOT")
 }
 ```
 
-두 모듈의 공개 타입은 `io.springkit.restdocs` 패키지에 있습니다.
+두 모듈의 공개 타입은 `io.lyghtkit.restdocs` 패키지에 있습니다.
 필드나 키가 생략될 수 있으면 `optional = true`를 지정하고 `sample`에는 정상 처리되는 대표 값을 씁니다.
 
 ## 검증

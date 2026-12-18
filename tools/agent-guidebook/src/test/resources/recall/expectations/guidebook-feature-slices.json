@@ -1,13 +1,13 @@
 {
   "guidelineId": "guidebook-feature-slices",
-  "repository": "Jeong-Rae/SpringKit",
+  "repository": "Jeong-Rae/LyghtKit",
   "mustMatch": [
-    "SpringKit/SearchEndpoint.kt",
-    "SpringKit/ProvisionEndpoint.kt",
-    "SpringKit/ProvideGuidelinesUseCase.kt"
+    "LyghtKit/SearchEndpoint.kt",
+    "LyghtKit/ProvisionEndpoint.kt",
+    "LyghtKit/ProvideGuidelinesUseCase.kt"
   ],
   "mustNotMatch": [
-    "SpringKit/SessionId.kt",
-    "SpringKit/Timing.kt"
+    "LyghtKit/SessionId.kt",
+    "LyghtKit/Timing.kt"
   ]
 }

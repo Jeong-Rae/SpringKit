@@ -10,9 +10,9 @@ Codex CLI 0.166.0에서 `apply_patch` 후 `PostToolUse` Hook, 설치된 JVM 앱,
 
 ## 구성과 지침
 
-테스트 프로젝트는 Git 제외 경로인 `.local/guidebook-validation/project`에 만들었습니다. `origin`은 `https://github.com/Jeong-Rae/SpringKit.git`으로 설정했습니다. 프로젝트의 `.agents/guides`에는 원본 가이드 19개를 복사했으며, 원본과 비교한 SHA-256 불일치는 없었습니다. 테스트 전용 가이드 4개를 더해 전체 23개를 사용했습니다.
+테스트 프로젝트는 Git 제외 경로인 `.local/guidebook-validation/project`에 만들었습니다. `origin`은 `https://github.com/Jeong-Rae/LyghtKit.git`으로 설정했습니다. 프로젝트의 `.agents/guides`에는 원본 가이드 19개를 복사했으며, 원본과 비교한 SHA-256 불일치는 없었습니다. 테스트 전용 가이드 4개를 더해 전체 23개를 사용했습니다.
 
-테스트 전용 가이드는 양성 범위 1개와 음성 범위 3개로 구성했습니다. 양성 가이드는 `Jeong-Rae/SpringKit`, Kotlin, `file_changed`에 적용하고 `sk43CanaryProbe`를 찾습니다. 음성 가이드는 동일한 변경 source를 보되 각각 저장소, 언어, 이벤트 범위를 다르게 설정했습니다. 이 세 가이드는 scope filtering 확인에만 사용했습니다.
+테스트 전용 가이드는 양성 범위 1개와 음성 범위 3개로 구성했습니다. 양성 가이드는 `Jeong-Rae/LyghtKit`, Kotlin, `file_changed`에 적용하고 `sk43CanaryProbe`를 찾습니다. 음성 가이드는 동일한 변경 source를 보되 각각 저장소, 언어, 이벤트 범위를 다르게 설정했습니다. 이 세 가이드는 scope filtering 확인에만 사용했습니다.
 
 실행할 때 설치된 `hooks/post-tool-use.sh`를 호출했고, 해당 스크립트가 설치된 `bin/agent-guidebook`을 실행하도록 설정했습니다. 로컬 계측 래퍼는 Hook 입력과 출력, 실행 시간을 제외 경로에 저장한 뒤 설치된 Hook을 그대로 호출했습니다. `JAVA_OPTS`의 `-Duser.home`은 `.local/guidebook-validation/dbhome`을 가리켰습니다.
 
@@ -58,7 +58,7 @@ Codex 전체 실행 시간은 첫 실행 18.193초, 두 번째 실행 13.784초�
 | 명령 | 결과 |
 | --- | --- |
 | `spotlessApply` | 성공, 11초 |
-| `test --tests 'com.springkit.agentguidebook.*'` | 성공, 27초; 26 suites, 271 tests, 실패·오류·건너뜀 0 |
+| `test --tests 'com.lyghtkit.agentguidebook.*'` | 성공, 27초; 26 suites, 271 tests, 실패·오류·건너뜀 0 |
 | `build` | 성공, 23초; 설치 배포 작업은 최신 상태 |
 
 별도 `check` 명령은 실행하지 않았습니다. `build`의 Gradle 작업 그래프에는 `:check`가 포함됐습니다. SQLite native-access 경고는 테스트 JVM에서만 출력됐고 앱 stdout 결과에는 영향을 주지 않았습니다.

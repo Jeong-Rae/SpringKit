@@ -101,7 +101,7 @@ val springTest =
       classpath = springTestSourceSet.runtimeClasspath
       outputs.dir(springFixtureSnippets)
       systemProperty(
-          "springkit.restdocs.snippets",
+          "lyghtkit.restdocs.snippets",
           springFixtureSnippets.get().asFile.absolutePath,
       )
       dependsOn(cleanSpringFixtureSnippets)
@@ -152,15 +152,15 @@ val compilerOpenApiTest =
       classpath = compilerOpenApiTestSourceSet.runtimeClasspath
       outputs.dir(compilerContractSnippets)
       systemProperty(
-          "springkit.compiler-openapi.snippets",
+          "lyghtkit.compiler-openapi.snippets",
           compilerOpenApiSnippets.get().asFile.absolutePath,
       )
       systemProperty(
-          "springkit.compiler-repeat.snippets",
+          "lyghtkit.compiler-repeat.snippets",
           compilerRepeatSnippets.get().asFile.absolutePath,
       )
       systemProperty(
-          "springkit.manual-baseline.snippets",
+          "lyghtkit.manual-baseline.snippets",
           manualBaselineSnippets.get().asFile.absolutePath,
       )
       dependsOn(cleanCompilerOpenApiSnippets)
@@ -169,8 +169,8 @@ val compilerOpenApiTest =
 
 configure<com.epages.restdocs.apispec.gradle.OpenApi3Extension> {
   setServer("http://localhost")
-  title = "SpringKit API"
-  description = "SpringKit REST API"
+  title = "LyghtKit API"
+  description = "LyghtKit REST API"
   version = "1.0.0"
   format = "yaml"
   snippetsDirectory = compilerOpenApiSnippets.get().asFile.path
@@ -214,7 +214,7 @@ val openApi3Supplement =
       group = "verification"
       dependsOn("openapi3", tasks.named("testClasses"))
       classpath = sourceSets.test.get().runtimeClasspath
-      mainClass.set("io.springkit.restdocs.RequestBodyOpenApiSupplementTestKt")
+      mainClass.set("io.lyghtkit.restdocs.RequestBodyOpenApiSupplementTestKt")
       args(
           compilerOpenApiSnippets.get().asFile.absolutePath,
           compilerOpenApiGeneratedDocument.get().asFile.absolutePath,
@@ -233,7 +233,7 @@ val compilerRepeatOpenApi3Supplement =
       group = "verification"
       dependsOn(compilerRepeatOpenApi3, tasks.named("testClasses"))
       classpath = sourceSets.test.get().runtimeClasspath
-      mainClass.set("io.springkit.restdocs.RequestBodyOpenApiSupplementTestKt")
+      mainClass.set("io.lyghtkit.restdocs.RequestBodyOpenApiSupplementTestKt")
       args(
           compilerRepeatSnippets.get().asFile.absolutePath,
           compilerRepeatOpenApiGeneratedDocument.get().asFile.absolutePath,
@@ -261,7 +261,7 @@ val springFixtureOpenApiSupplement =
       group = "verification"
       dependsOn(springFixtureOpenApiJson, springFixtureOpenApiYaml, tasks.named("testClasses"))
       classpath = sourceSets.test.get().runtimeClasspath
-      mainClass.set("io.springkit.restdocs.RequestBodyOpenApiSupplementTestKt")
+      mainClass.set("io.lyghtkit.restdocs.RequestBodyOpenApiSupplementTestKt")
       args(
           springFixtureSnippets.get().asFile.absolutePath,
           springFixtureGeneratedOpenApiJson.get().file("openapi3.json").asFile.absolutePath,

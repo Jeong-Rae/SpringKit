@@ -12,7 +12,7 @@
 
 ## 한국어 문장 작성 참고
 
-- [SpringKit Writing Guide](https://github.com/Jeong-Rae/SpringKit/tree/develop/.agents/skills/writing-guide): 주어와 서술어, 조사, 문장 순서, 용어 표기를 점검할 때 따릅니다.
+- [LyghtKit Writing Guide](https://github.com/Jeong-Rae/LyghtKit/tree/develop/.agents/skills/writing-guide): 주어와 서술어, 조사, 문장 순서, 용어 표기를 점검할 때 따릅니다.
 - [im-not-ai](https://github.com/epoko77-ai/im-not-ai): 번역투, 긴 명사 나열, 중복 수식과 기계적인 표현을 줄일 때 참고합니다. 의미, 서법, 고유명사와 기술 용어는 보존합니다.
 
 ## 스킬 자체 판단 규칙

@@ -3,7 +3,7 @@ set -euo pipefail
 export LC_ALL=C
 
 usage() {
-    echo '사용법: ./springkit initialize <single|multi> <artifact> <group> [출력 경로]' >&2
+    echo '사용법: ./lyghtkit initialize <single|multi> <artifact> <group> [출력 경로]' >&2
     exit 2
 }
 
@@ -42,15 +42,15 @@ shopt -s globstar dotglob
 for source in "$template"/**/*; do
     [[ -f $source ]] || continue
     path=${source#"$template/"}
-    path=${path//__SPRINGKIT_ARTIFACT__/$artifact}
-    path=${path//__SPRINGKIT_PACKAGE_PATH__/${package//.//}}
+    path=${path//__LYGHTKIT_ARTIFACT__/$artifact}
+    path=${path//__LYGHTKIT_PACKAGE_PATH__/${package//.//}}
     target=$output/$path
     mkdir -p -- "${target%/*}"
-    sed -e "s/__SPRINGKIT_ARTIFACT__/$artifact/g" \
-        -e "s/__SPRINGKIT_PROJECT_NAME__/$artifact/g" \
-        -e "s/__SPRINGKIT_GROUP__/$group/g" \
-        -e "s/__SPRINGKIT_PACKAGE_NAME__/$package/g" \
-        -e "s/__SPRINGKIT_APPLICATION_CLASS__/${class}Application/g" \
+    sed -e "s/__LYGHTKIT_ARTIFACT__/$artifact/g" \
+        -e "s/__LYGHTKIT_PROJECT_NAME__/$artifact/g" \
+        -e "s/__LYGHTKIT_GROUP__/$group/g" \
+        -e "s/__LYGHTKIT_PACKAGE_NAME__/$package/g" \
+        -e "s/__LYGHTKIT_APPLICATION_CLASS__/${class}Application/g" \
         "$source" > "$target"
 done
 printf '%s\n' "$output"

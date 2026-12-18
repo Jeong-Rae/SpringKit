@@ -29,7 +29,7 @@ class SkillStructureTests(unittest.TestCase):
                 content = path.read_text(encoding="utf-8")
                 self.assertNotRegex(
                     content,
-                    r"SpringKit|github\.com/Jeong-Rae|PR\s*#\d+|\b(?:BC|Slice|SQLite|UnitOfWork)\b",
+                    r"LyghtKit|github\.com/Jeong-Rae|PR\s*#\d+|\b(?:BC|Slice|SQLite|UnitOfWork)\b",
                 )
 
     def test_cases_are_optional_and_single_case_removed(self):

@@ -4,7 +4,7 @@ plugins {
 }
 
 allprojects {
-  group = "io.springkit.restdocs"
+  group = "io.lyghtkit.restdocs"
   version = "0.0.1-SNAPSHOT"
   repositories { mavenCentral() }
 }

@@ -1,10 +1,10 @@
 name: Spring Initialize
 on:
   pull_request:
-    paths: ['tools/spring-initialize/**', 'shared/gradle/**', 'springkit']
+    paths: ['tools/spring-initialize/**', 'shared/gradle/**', 'lyghtkit']
   push:
     branches: [develop]
-    paths: ['tools/spring-initialize/**', 'shared/gradle/**', 'springkit']
+    paths: ['tools/spring-initialize/**', 'shared/gradle/**', 'lyghtkit']
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
           java-version: '24'
           cache: gradle
       - run: tools/spring-initialize/test.sh
-      - run: ./springkit initialize ${{ matrix.layout }} hello-app io.example "$RUNNER_TEMP/project"
+      - run: ./lyghtkit initialize ${{ matrix.layout }} hello-app io.example "$RUNNER_TEMP/project"
       - run: |
           cd "$RUNNER_TEMP/project"
           ./gradlew test spotlessCheck
