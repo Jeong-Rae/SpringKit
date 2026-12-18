@@ -21,7 +21,7 @@ for tool in tools/* libraries/*; do
     [[ -d $tool ]] || continue
     paths=("$tool")
     if [[ $tool == tools/agent-guidebook ]]; then paths+=(install.sh); fi
-    if [[ $tool == tools/spring-initialize ]]; then paths+=(shared/gradle springkit); fi
+    if [[ $tool == tools/spring-initialize ]]; then paths+=(shared/gradle lyghtkit); fi
     if git diff --quiet "$base" HEAD -- "${paths[@]}"; then continue; fi
     if [[ -x $tool/test.sh ]]; then "$tool/test.sh"; fi
     [[ -x $tool/gradlew ]] || continue

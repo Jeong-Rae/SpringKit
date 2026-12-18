@@ -5,12 +5,12 @@ plugins {
   id("com.diffplug.spotless") version "8.10.2"
 }
 
-group = "com.springkit.agentguidebook"
+group = "com.lyghtkit.agentguidebook"
 
 version = "0.0.1-SNAPSHOT"
 
 application {
-  mainClass.set("com.springkit.agentguidebook.provision.codex.MainKt")
+  mainClass.set("com.lyghtkit.agentguidebook.provision.codex.MainKt")
 }
 
 distributions {
@@ -121,7 +121,7 @@ tasks.register<Exec>("nativeClient") {
       installation.get().dir("lib").asFile.absolutePath + "/*",
       "-o",
       binary.get().asFile.absolutePath,
-      "com.springkit.agentguidebook.provision.codex.SocketClient",
+      "com.lyghtkit.agentguidebook.provision.codex.SocketClient",
   )
 }
 

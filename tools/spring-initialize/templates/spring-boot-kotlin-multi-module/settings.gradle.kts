@@ -1,10 +1,10 @@
-rootProject.name = "__SPRINGKIT_PROJECT_NAME__"
+rootProject.name = "__LYGHTKIT_PROJECT_NAME__"
 
 include(
-    "__SPRINGKIT_ARTIFACT__-presentation",
-    "__SPRINGKIT_ARTIFACT__-application",
-    "__SPRINGKIT_ARTIFACT__-domain",
-    "__SPRINGKIT_ARTIFACT__-infrastructure",
-    "__SPRINGKIT_ARTIFACT__-batch",
-    "__SPRINGKIT_ARTIFACT__-worker",
+    "__LYGHTKIT_ARTIFACT__-presentation",
+    "__LYGHTKIT_ARTIFACT__-application",
+    "__LYGHTKIT_ARTIFACT__-domain",
+    "__LYGHTKIT_ARTIFACT__-infrastructure",
+    "__LYGHTKIT_ARTIFACT__-batch",
+    "__LYGHTKIT_ARTIFACT__-worker",
 )

@@ -6,12 +6,12 @@
 - 사용자가 지정한 Goal ID와 Change ID를 유지합니다. Change 하나를 PR 하나로 검토합니다.
 - 독립적인 Change는 별도 Worktree에서 진행합니다. 선행 코드가 필요할 때만 선형 Stack을 구성합니다.
 - 각 Change를 독립적으로 검증할 수 있는 단계로 나누고 각 단계의 검증 후 커밋합니다.
-- `./springkit publish open`으로 초안 PR을 게시하고 Diff, 상태, CI, 승인 및 리뷰 의견을 보고합니다.
-  사용자가 요청한 의견만 같은 Space에서 반영하고 검증한 뒤 `./springkit publish update`로 게시합니다.
+- `./lyghtkit publish open`으로 초안 PR을 게시하고 Diff, 상태, CI, 승인 및 리뷰 의견을 보고합니다.
+  사용자가 요청한 의견만 같은 Space에서 반영하고 검증한 뒤 `./lyghtkit publish update`로 게시합니다.
 - Agent는 사용자가 해당 행위를 개별적으로 승인한 경우에만 `change ready`, `change keep`,
   `change drop`, `change finish`를 실행합니다. 유지와 병합은 별도 결정입니다.
 - Agent가 GitHub PR 및 Issue에 작성하는 댓글과 답글은 `[Agent]`로 시작합니다.
-- SpringKit은 `.workflow.toml`에서 병합 대상을 `develop`으로 지정합니다.
+- LyghtKit은 `.workflow.toml`에서 병합 대상을 `develop`으로 지정합니다.
   원격 PR의 Squash Commit을 기준으로 로컬 브랜치를 fast-forward하고 검증 후 정리합니다.
 
 [명령](.agents/skills/workflow/references/cli.md)과
@@ -42,7 +42,7 @@
 
 # 주요 디렉터리
 
-- `./springkit list`로 도구 목록을 확인합니다. [사용법](README.md)을 참고하세요.
+- `./lyghtkit list`로 도구 목록을 확인합니다. [사용법](README.md)을 참고하세요.
 - `tools/spring-initialize`의 Bash 생성기가 `shared/gradle`과 템플릿을 조합합니다.
 - `libraries/rest-docs`는 독립 Gradle 프로젝트입니다. Spring 의존성은 `spring` 모듈에만 둡니다.
 - `tools/agent-guidebook`에 Guidebook 코드와 설치 스크립트가 있습니다.

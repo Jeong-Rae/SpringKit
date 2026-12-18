@@ -8,12 +8,12 @@ plugins {
 
 extra["kotlin.version"] = "2.2.21"
 
-group = "__SPRINGKIT_GROUP__"
+group = "__LYGHTKIT_GROUP__"
 
 version = "0.0.1-SNAPSHOT"
 
 base {
-  archivesName = "__SPRINGKIT_ARTIFACT__"
+  archivesName = "__LYGHTKIT_ARTIFACT__"
 }
 
 java {

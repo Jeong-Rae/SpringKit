@@ -51,5 +51,5 @@ received shouldContain "map-jpa-uuid-keys-java"
 
 ```sh
 cd tools/agent-guidebook
-./gradlew test --tests 'com.springkit.agentguidebook.search.Recall*'
+./gradlew test --tests 'com.lyghtkit.agentguidebook.search.Recall*'
 ```

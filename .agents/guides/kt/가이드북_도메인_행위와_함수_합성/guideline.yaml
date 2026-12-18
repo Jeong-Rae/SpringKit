@@ -1,7 +1,7 @@
 id: guidebook-domain-composition
 scope:
   repositories:
-    - "Jeong-Rae/SpringKit"
+    - "Jeong-Rae/LyghtKit"
   languages:
     - kotlin
 when:

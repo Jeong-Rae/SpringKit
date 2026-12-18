@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")" && pwd)
+if [[ ${1:-} == initialize ]]; then
+    shift
+    exec "$root/tools/spring-initialize/initialize.sh" "$@"
+fi
+cd "$root"
+
+case ${1:-} in
+    list)
+        for tool in tools/* libraries/*; do
+            [[ -d $tool ]] && echo "${tool##*/}"
+        done
+        ;;
+    install)
+        [[ ${2:-} =~ ^[a-z0-9-]+$ && -x tools/$2/install.sh ]] || {
+            echo 'tools/<이름>/install.sh가 있는 도구를 지정하세요.' >&2
+            exit 1
+        }
+        exec "tools/$2/install.sh"
+        ;;
+    verify)
+        for tool in tools/* libraries/*; do
+            if [[ -x $tool/test.sh ]]; then "$tool/test.sh"; fi
+            [[ -x $tool/gradlew ]] || continue
+            (
+                cd "$tool"
+                ./gradlew spotlessApply
+                ./gradlew test
+                ./gradlew build
+                if [[ -d tests ]]; then
+                    PYTHONPATH=bin python3 -B -m unittest discover -s tests
+                fi
+            )
+        done
+        ;;
+    publish)
+        shift
+        exec scripts/publish.sh "$@"
+        ;;
+    *)
+        echo '사용법: ./lyghtkit list | initialize | install <도구> | verify | publish [open|update ...]' >&2
+        exit 2
+        ;;
+esac

@@ -10,7 +10,7 @@ cat > "$work/bin/curl" <<'MOCK'
 #!/bin/sh
 set -eu
 while [ "$1" != -o ]; do shift; done
-test "$3" = "https://github.com/Jeong-Rae/SpringKit/releases/latest/download/$2"
+test "$3" = "https://github.com/Jeong-Rae/LyghtKit/releases/latest/download/$2"
 cp "$ASSETS/$2" "$2"
 if [ "${CORRUPT:-}" = yes ]; then printf x >> "$2"; fi
 MOCK

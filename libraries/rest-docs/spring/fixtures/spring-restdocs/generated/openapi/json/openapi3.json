@@ -1,8 +1,8 @@
 {
   "openapi" : "3.0.1",
   "info" : {
-    "title" : "SpringKit API",
-    "description" : "SpringKit REST API",
+    "title" : "LyghtKit API",
+    "description" : "LyghtKit REST API",
     "version" : "1.0.0"
   },
   "servers" : [ {

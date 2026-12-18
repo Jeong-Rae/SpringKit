@@ -6,7 +6,7 @@ trap 'rm -rf "$tmp"' EXIT
 git init -q --bare "$tmp/origin"
 git init -q -b develop "$tmp/work"
 mkdir "$tmp/work/scripts"
-cp springkit "$tmp/work"
+cp lyghtkit "$tmp/work"
 cp scripts/publish.sh "$tmp/work/scripts"
 cd "$tmp/work"
 git config user.name Test
@@ -36,14 +36,14 @@ export TEST_MARKER="$tmp/verified"
 echo bad >tools/one/code
 git add .
 git commit -qm change
-./springkit publish
+./lyghtkit publish
 test "$(git log -1 --format=%s)" = '[Lint] 코드 포멧팅 적용'
 test -f "$TEST_MARKER"
 head=$(git rev-parse HEAD)
-./springkit publish
+./lyghtkit publish
 test "$(git rev-parse HEAD)" = "$head"
 echo fail >tools/one/code
-if ./springkit publish; then exit 1; fi
+if ./lyghtkit publish; then exit 1; fi
 git commit -qam failure
-if ./springkit publish; then exit 1; fi
+if ./lyghtkit publish; then exit 1; fi
 test "$(git --git-dir="$tmp/origin" rev-parse feature/test)" = "$head"

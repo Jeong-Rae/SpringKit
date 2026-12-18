@@ -13,7 +13,7 @@ GitHub 계정과 저장소는 `gh auth status`, `git remote -v`로 확인합니�
 ```sh
 tag=workflow-v1.0.0
 archive=workflow-linux-x64.tar.gz
-gh release download "$tag" --repo Jeong-Rae/SpringKit --pattern "$archive*"
+gh release download "$tag" --repo Jeong-Rae/LyghtKit --pattern "$archive*"
 sha256sum -c "$archive.sha256" &&
   tar -xzf "$archive" &&
   install -Dm755 workflow/workflow "$HOME/.local/bin/workflow"
@@ -74,8 +74,8 @@ workflow review open --title '검색 결과 캐싱 추가' --body-file /tmp/pr.m
 workflow review show
 ```
 
-[명령과 옵션](https://github.com/Jeong-Rae/SpringKit/blob/develop/.agents/skills/workflow/references/cli.md),
-[작업 절차](https://github.com/Jeong-Rae/SpringKit/blob/develop/.agents/skills/workflow/SKILL.md)를 참고하세요.
+[명령과 옵션](https://github.com/Jeong-Rae/LyghtKit/blob/develop/.agents/skills/workflow/references/cli.md),
+[작업 절차](https://github.com/Jeong-Rae/LyghtKit/blob/develop/.agents/skills/workflow/SKILL.md)를 참고하세요.
 
 ## 구현 구조
 
@@ -106,7 +106,7 @@ Git 저장소와 원격 저장소는 임시 디렉터리에 만듭니다. GitHub
 target = "develop"
 
 [change]
-prefix = "sk-"
+prefix = "lk-"
 ```
 
 기본 Worktree에 파일이 없으면 현재 Worktree의 파일을 읽습니다. 두 곳 모두 파일이 없으면 Git 로컬 설정 `workflow.target`을 사용하고, 이 값도 없으면 `main`을 사용합니다. 파일에 문자열 `target`이 없거나 TOML 문법이 잘못되면 실행을 중단합니다.

@@ -1,0 +1,34 @@
+{
+  "reflection": [
+    {
+      "type": "io.lyghtkit.workflow.domain.Change",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.lyghtkit.workflow.change.AdvanceStack$Step",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.lyghtkit.workflow.infra.Github$PullRequest",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.lyghtkit.workflow.infra.Github$Author",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.lyghtkit.workflow.infra.Github$Commit",
+      "allDeclaredConstructors": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true
+    }
+  ]
+}
