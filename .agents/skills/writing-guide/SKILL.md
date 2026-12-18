@@ -3,8 +3,6 @@ name: writing-guide
 description: >-
   These writing guidelines apply whenever producing any text-based content or responding in conversation.
 
-  This document defines the project-wide voice and tone to ensure consistency across all communication. Regardless of whether the content is intended for internal or external use, this document must always be reviewed and followed before writing.
-
   Its methodology applies to all forms of written communication, including commits, pull requests, comments, technical documentation, emails, and agent chats.
 license: MIT
 metadata:
@@ -16,10 +14,9 @@ metadata:
 Write for the reader's immediate goal. State the result or main point first,
 then add only the context needed to understand or act on it.
 
-Before writing, editing, or reviewing text-based content or responding in
-conversation, read
-[references/document-style.md](references/document-style.md). Apply the rules
-that match the language and format of the finished text.
+Adapt the response to its audience and purpose. Consult
+[references/document-style.md](references/document-style.md) when the task
+requires detailed editorial conventions or a review against those conventions.
 
 ## Shared Principles
 
