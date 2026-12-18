@@ -10,8 +10,8 @@ import java.nio.file.Path
 
 class RecallTest :
     FeatureSpec({
-      val root = Path.of("..").toAbsolutePath().normalize()
-      val corpus = root.resolve("agent-guidebook/src/test/resources/recall")
+      val root = Path.of("../..").toAbsolutePath().normalize()
+      val corpus = root.resolve("tools/agent-guidebook/src/test/resources/recall")
       val sources = corpus.resolve("sources")
       val guidelines = GuidelineReader().read(root.resolve(".agents/guides"))
       val byId = guidelines.associateBy { it.id.value }

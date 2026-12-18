@@ -51,16 +51,16 @@ agent-guidebook/bin/install-local.sh
 
 설치가 끝나면 [서버 시작](#2-서버-시작)부터 같은 절차를 따릅니다. SQLite 조회 도구는 압축을 푼 디렉터리의 `bin/inspect-db.sh`입니다.
 
-Guidebook 관련 PR, develop 변경과 수동 실행에서는 GitHub Actions가 테스트와 설치 확인 후 패키지와 체크섬을 실행 산출물로 보관합니다. `guidebook-v*` 태그를 푸시하면 같은 검증을 거쳐 해당 태그의 초안 릴리스에 첨부합니다. 같은 태그를 재실행할 때는 초안의 동일한 이름을 가진 파일만 교체합니다. 로컬에서는 agent-guidebook 디렉터리에서 GraalVM 25로 `./gradlew --no-daemon releaseTar`를 실행하면 tools/agent-guidebook/build/distributions 아래에 패키지가 생성됩니다.
+Guidebook 코드나 설치 스크립트가 바뀐 PR과 develop 푸시에서는 테스트와 전체 포맷 검사를 실행합니다. `guidebook-v*` 태그를 푸시하면 패키지를 만들고 설치를 검증한 뒤 체크섬과 함께 초안 릴리스에 첨부합니다. 같은 태그를 다시 실행하면 초안의 같은 이름 파일만 교체합니다. 로컬에서는 `tools/agent-guidebook`에서 GraalVM 25로 `./gradlew --no-daemon releaseTar`를 실행합니다.
 
 ## 개발용 빌드
 
 필요한 도구는 JDK 17, Bash, Gradle Wrapper, Codex CLI입니다. SpringKit 루트에서 JVM 앱의 배포본을 준비합니다.
 
 ```sh
-cd agent-guidebook
+cd tools/agent-guidebook
 ./gradlew installDist
-cd ..
+cd ../..
 ```
 
 Gradle 산출물은 `tools/agent-guidebook/build` 아래에 생성됩니다. 실행 앱은 `tools/agent-guidebook/build/install/agent-guidebook/bin/agent-guidebook`이고, 프로젝트 Hook 진입점은 `tools/agent-guidebook/bin/post-tool-use.sh`입니다.
@@ -156,9 +156,9 @@ cat "$GUIDEBOOK_TRACE"
 Linux 사용자 한 명이 서버 한 개를 실행하고 여러 터미널에서 같은 Hook을 호출할 수 있습니다. JDK 17, Bash 5, GNU coreutils, util-linux의 flock, GraalVM 25의 native-image와 C 빌드 도구가 필요합니다. SpringKit 루트에서 빌드하고 설치합니다.
 
 ```bash
-cd agent-guidebook
+cd tools/agent-guidebook
 ./gradlew --no-daemon nativeClient
-cd ..
+cd ../..
 tools/agent-guidebook/bin/install-local.sh
 "$HOME/.local/bin/guidebook"
 ```
@@ -176,9 +176,9 @@ Codex에서 Hook을 신뢰한 뒤 각 저장소에서 사용합니다. 서버는
 전용 소켓 경로를 직접 정하려면 SpringKit 루트에서 아래 명령을 사용합니다.
 
 ```bash
-cd agent-guidebook
+cd tools/agent-guidebook
 ./gradlew --no-daemon nativeClient
-cd ..
+cd ../..
 build="$PWD/tools/agent-guidebook/build"
 export AGENT_GUIDEBOOK_APP_EXECUTABLE="$build/install/agent-guidebook/bin/agent-guidebook"
 export GUIDEBOOK_CLIENT="$build/guidebook-client"
@@ -255,7 +255,7 @@ server=$!
 curl --fail-with-body http://127.0.0.1:8787/guidelines/search \
   -H "Authorization: Bearer $GUIDEBOOK_HTTP_TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"files":["agent-guidebook/build.gradle.kts"]}'
+  -d '{"files":["tools/agent-guidebook/build.gradle.kts"]}'
 kill "$server"
 unset GUIDEBOOK_HTTP_TOKEN
 ```
@@ -272,10 +272,10 @@ SpringKit에서 Kotlin 파일을 변경하면 각 지침의 정규식이 해당�
 
 | 변경 대상 | 가이드라인 |
 | --- | --- |
-| 검색과 제공의 요청, 실행, 전송 경계 | [기능별 진입점과 유스케이스](../.agents/guides/kt/가이드북_기능별_진입점과_유스케이스/content.md) |
-| 지침 적용 조건과 세션 이력 | [도메인 행위와 함수 합성](../.agents/guides/kt/가이드북_도메인_행위와_함수_합성/content.md) |
-| 제공 기록과 실패 처리 | [선언적 트랜잭션](../.agents/guides/kt/가이드북_선언적_트랜잭션/content.md) |
-| 실행 환경별 동작 비교 | [행위 중심 인수 테스트](../.agents/guides/kt/가이드북_행위_중심_인수_테스트/content.md) |
+| 검색과 제공의 요청, 실행, 전송 경계 | [기능별 진입점과 유스케이스](../../.agents/guides/kt/가이드북_기능별_진입점과_유스케이스/content.md) |
+| 지침 적용 조건과 세션 이력 | [도메인 행위와 함수 합성](../../.agents/guides/kt/가이드북_도메인_행위와_함수_합성/content.md) |
+| 제공 기록과 실패 처리 | [선언적 트랜잭션](../../.agents/guides/kt/가이드북_선언적_트랜잭션/content.md) |
+| 실행 환경별 동작 비교 | [행위 중심 인수 테스트](../../.agents/guides/kt/가이드북_행위_중심_인수_테스트/content.md) |
 
 ## 편집 후 정규식 일치 증거 수집
 
