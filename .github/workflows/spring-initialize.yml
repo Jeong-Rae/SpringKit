@@ -1,0 +1,29 @@
+name: Spring Initialize
+on:
+  pull_request:
+    paths: ['tools/spring-initialize/**', 'shared/gradle/**', 'springkit']
+  push:
+    branches: [develop]
+    paths: ['tools/spring-initialize/**', 'shared/gradle/**', 'springkit']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        layout: [single, multi]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '24'
+          cache: gradle
+      - run: tools/spring-initialize/test.sh
+      - run: ./springkit initialize ${{ matrix.layout }} hello-app io.example "$RUNNER_TEMP/project"
+      - run: |
+          cd "$RUNNER_TEMP/project"
+          ./gradlew test spotlessCheck

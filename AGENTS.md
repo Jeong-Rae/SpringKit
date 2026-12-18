@@ -43,6 +43,8 @@
 # 주요 디렉터리
 
 - `./springkit list`로 도구 목록을 확인합니다. [사용법](README.md)을 참고하세요.
+- `tools/spring-initialize`의 Bash 생성기가 `shared/gradle`과 템플릿을 조합합니다.
+- `libraries/rest-docs`는 독립 Gradle 프로젝트입니다. Spring 의존성은 `spring` 모듈에만 둡니다.
 - `tools/agent-guidebook`에 Guidebook 코드와 설치 스크립트가 있습니다.
 - `tools/workflow`에 Java 25 CLI와 [설치 안내](tools/workflow/README.md)가 있습니다.
 
