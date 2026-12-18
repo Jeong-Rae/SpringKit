@@ -7,6 +7,11 @@ export AGENT_GUIDEBOOK_APP_EXECUTABLE="$app/bin/agent-guidebook"
 export GUIDEBOOK_CLIENT="$app/bin/guidebook-client"
 export GUIDEBOOK_SOCKET="$runtime/server.sock"
 
+# Match the installer's PATH-first selection in the Gradle launcher.
+if command -v java >/dev/null 2>&1; then
+  unset JAVA_HOME
+fi
+
 run_python() {
   if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
     echo '이 명령에는 Python 3.11 이상이 필요합니다.' >&2

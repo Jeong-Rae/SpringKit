@@ -14,7 +14,9 @@ main() {
         command -v "$tool" >/dev/null || fail "$tool 명령이 필요합니다."
     done
     bash -c '(( BASH_VERSINFO[0] >= 5 ))' || fail "Bash 5 이상이 필요합니다."
-    java_version=$("${JAVA_HOME:+$JAVA_HOME/bin/}java" -version 2>&1) || fail "Java를 실행할 수 없습니다."
+    java=$(command -v java) || java=${JAVA_HOME:+$JAVA_HOME/bin/java}
+    [ -n "$java" ] || fail "Java를 찾을 수 없습니다. PATH 또는 JAVA_HOME을 확인하세요."
+    java_version=$("$java" -version 2>&1) || fail "Java를 실행할 수 없습니다. ($java)"
     java_major=$(printf '%s\n' "$java_version" | sed -n 's/.*version "\([0-9][0-9]*\).*/\1/p' | head -n 1)
     [ "${java_major:-0}" -ge 17 ] || fail "Java 17 이상이 필요합니다."
 
@@ -37,7 +39,7 @@ main() {
         else
             python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || fail "이 릴리스의 Hook 등록에는 Python 3.11 이상이 필요합니다."
         fi
-        [ "$java_major" -ge "$minimum" ] || fail "이 릴리스에는 Java $minimum 이상이 필요합니다."
+        [ "$java_major" -ge "$minimum" ] || fail "이 릴리스에는 Java $minimum 이상이 필요합니다. ($java: Java $java_major)"
         bash agent-guidebook/bin/install-local.sh
     )
     printf 'Guidebook 설치 완료. 서버를 시작하세요.\n  "%s/.local/bin/guidebook"\n' "$HOME"

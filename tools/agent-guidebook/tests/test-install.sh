@@ -5,7 +5,17 @@ export ASSETS="$(realpath "$1")"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export HOME="$work/home" TMPDIR="$work/tmp"
-mkdir -p "$HOME" "$TMPDIR" "$work/bin"
+export JAVA_HOME="$work/stale-java"
+mkdir -p "$HOME" "$TMPDIR" "$work/bin" "$JAVA_HOME/bin"
+cat > "$JAVA_HOME/bin/java" <<'MOCK'
+#!/bin/sh
+if [ "$1" = -version ]; then
+    echo 'openjdk version "11.0.30"' >&2
+    exit 0
+fi
+exit 1
+MOCK
+chmod +x "$JAVA_HOME/bin/java"
 cat > "$work/bin/curl" <<'MOCK'
 #!/bin/sh
 set -eu
