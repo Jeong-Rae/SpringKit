@@ -5,6 +5,7 @@ Codex가 Git 저장소에서 파일을 변경하면 Guidebook이 관련 지침�
 ## 설치와 실행
 
 Linux x86-64에서 Java 17 이상, Git, Bash 5 이상, GNU coreutils, flock, curl, tar와 Codex CLI를 준비합니다.
+설치 스크립트와 Guidebook 실행기는 `PATH`에서 Java를 먼저 찾습니다. `PATH`에 Java가 없으면 `JAVA_HOME/bin/java`를 사용합니다.
 
 기본 설치, 서버 실행과 Hook 등록은 셸과 JVM으로 처리합니다. 조사 결과 채점(`score`), Codex 평가(`evaluate`), 메일 발송(`notify`)에는 Python 3.11 이상이 필요합니다.
 

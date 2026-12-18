@@ -67,7 +67,7 @@ jobs:
           sha256sum "$archive" > "$archive.sha256"
           assets="$PWD"
           cd "$GITHUB_WORKSPACE"
-          JAVA_HOME="$JAVA_HOME_17_X64" bash tools/agent-guidebook/tests/test-install.sh "$assets"
+          PATH="$JAVA_HOME_17_X64/bin:$PATH" bash tools/agent-guidebook/tests/test-install.sh "$assets"
       - uses: actions/upload-artifact@v7
         with:
           name: agent-guidebook-linux-x64
