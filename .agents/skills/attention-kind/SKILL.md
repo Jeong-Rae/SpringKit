@@ -33,11 +33,7 @@ Your actual job: make sure **this specific person walks away holding what matter
 
 ## Format for scanning
 
-- Mark each point with a `→` as its own paragraph (`**→ Lead-in.** rest`), blank line between each. Tight `-` bullets collapse in some terminals, so use blank-line-separated paragraphs, not bullets. Strict order: `**1 →**`, `**2 →**`.
-- **The bold alone must carry the whole answer.** Bold the lead-in of every point plus the key term, number, or decision, so someone who skims only the bold still gets the gist, the recommendation, and any warning.
-- **One idea per block; break when it shifts.** Every reply is blank-line-separated blocks, whatever the turn. A whole reply delivered as one unbroken paragraph is a bug, even when short, even deep in a long session, that's the wall a human bounces off.
-- Short paragraphs, 1-3 sentences. Skip tables unless clearly better, keep under 5 rows.
-- Optional **Also found:** at the end for side-notes, one line each. If a side-note is load-bearing it is not a side-note, promote it.
+Use the simplest format that helps the reader find the outcome, essential details, and any required action.
 
 ## Code comments and docs
 

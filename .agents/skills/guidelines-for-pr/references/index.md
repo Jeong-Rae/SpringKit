@@ -4,8 +4,8 @@
 
 | 수행할 작업 | 읽을 파일 | 핵심 기준 |
 | --- | --- | --- |
-| PR 제목/본문 작성/재구성 | [SKILL.md](../SKILL.md), [pr-template.md](../assets/pr-template.md) | 문제 → 변화 → 근거 → 영향 → 검증 → 질문; 각 문단은 두괄식 |
-| 길고 복잡한 설명 정리 | [visual-structure.md](visual-structure.md) | 의미별 서브헤딩, 문단별 두괄식과 대표값 선행, 데이터 구조화, 관계 다이어그램 |
+| PR 제목/본문 작성/재구성 | [SKILL.md](../SKILL.md), [pr-template.md](../assets/pr-template.md) | 문제, 변화, 근거, 영향, 검증, 질문 |
+| 길고 복잡한 설명 정리 | [visual-structure.md](visual-structure.md) | 주제 구분, 수치 비교, 관계 설명 |
 | 문제 진단 및 수정 | [problem-catalog.md](problem-catalog.md) | 위반 확정 조건, 예외, 수정 방법, 재점검 |
 | 품질 평가와 중요 위반 판정 | [rubric.md](rubric.md) | 6개 평가 항목, 중요 FAIL은 점수와 관계없이 수정 |
 | 다양한 가상 사례와 반례 | [cases.md](cases.md) | 적용 조건과 예외를 이해할 때만 선택적으로 읽기 |
