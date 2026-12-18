@@ -6,8 +6,8 @@
 - 사용자가 지정한 Goal ID와 Change ID를 유지합니다. Change 하나를 PR 하나로 검토합니다.
 - 독립적인 Change는 별도 Worktree에서 진행합니다. 선행 코드가 필요할 때만 선형 Stack을 구성합니다.
 - 각 Change를 독립적으로 검증할 수 있는 단계로 나누고 각 단계의 검증 후 커밋합니다.
-- 초안 PR을 게시하고 Diff, 상태, CI, 승인 및 리뷰 의견을 보고합니다.
-  사용자가 요청한 의견만 같은 Space에서 반영하고 검증한 뒤 `workflow review update`로 게시합니다.
+- `./springkit publish open`으로 초안 PR을 게시하고 Diff, 상태, CI, 승인 및 리뷰 의견을 보고합니다.
+  사용자가 요청한 의견만 같은 Space에서 반영하고 검증한 뒤 `./springkit publish update`로 게시합니다.
 - Agent는 사용자가 해당 행위를 개별적으로 승인한 경우에만 `change ready`, `change keep`,
   `change drop`, `change finish`를 실행합니다. 유지와 병합은 별도 결정입니다.
 - Agent가 GitHub PR 및 Issue에 작성하는 댓글과 답글은 `[Agent]`로 시작합니다.
@@ -25,12 +25,14 @@
 - [Must] `spotlessApply`, `test`, `build` 순으로 실행해야 합니다. `check`는 별도로 실행하지 않습니다.
 
 ```sh
-./gradlew spotlessApply # HEAD 이후 변경된 파일에 기계적 포맷을 적용합니다.
+./gradlew spotlessApply # 전체 도구 소스에 기계적 포맷을 적용합니다.
 ./gradlew test --tests "com.example.mypackage.*" # Change 범위의 패키지 테스트를 실행합니다.
 ./gradlew build # clean 없이 증분 빌드를 실행합니다.
 ```
 
-Spotless의 기준 Git ref는 `-PspotlessRatchetFrom` 또는 `SPOTLESS_RATCHET_FROM`으로 지정합니다. 둘 다 지정하지 않으면 `HEAD`를 사용합니다. PR CI에서는 병합 대상 브랜치의 base SHA를 `SPOTLESS_RATCHET_FROM`으로 전달해 `spotlessCheck`를 실행합니다.
+각 JVM 도구의 디렉터리에서 실행합니다. 기본 Spotless 대상은 해당 도구의 전체 소스입니다.
+게시 스크립트는 origin/develop과 HEAD의 공통 조상을 `SPOTLESS_RATCHET_FROM`으로 지정합니다.
+`-PspotlessRatchetFrom`으로 기준을 직접 지정할 수도 있습니다. CI에서는 기준을 지정하지 않습니다.
 
 # Declarative REST Docs 작성 규칙
 
@@ -40,6 +42,8 @@ Spotless의 기준 Git ref는 `-PspotlessRatchetFrom` 또는 `SPOTLESS_RATCHET_F
 
 # 주요 디렉터리
 
+- `./springkit list`로 도구 목록을 확인합니다. [사용법](README.md)을 참고하세요.
+- `tools/agent-guidebook`에 Guidebook 코드와 설치 스크립트가 있습니다.
 - `tools/workflow`에 Java 25 CLI와 [설치 안내](tools/workflow/README.md)가 있습니다.
 
 # 전문 스킬
