@@ -3,7 +3,6 @@ plugins {
   kotlin("plugin.spring") version "2.2.21" apply false
   id("org.springframework.boot") version "4.1.1" apply false
   id("io.spring.dependency-management") version "1.1.7" apply false
-  id("com.epages.restdocs-api-spec") version "0.20.1" apply false
   id("com.diffplug.spotless") version "8.10.2"
 }
 
@@ -11,11 +10,11 @@ val spotlessRatchetFrom =
     providers
         .gradleProperty("spotlessRatchetFrom")
         .orElse(providers.environmentVariable("SPOTLESS_RATCHET_FROM"))
-        .getOrElse("HEAD")
+        .orNull
 
 spotless {
   isEnforceCheck = false
-  ratchetFrom(spotlessRatchetFrom)
+  spotlessRatchetFrom?.let { ratchetFrom(it) }
 
   kotlinGradle {
     target("**/*.gradle.kts")
@@ -39,7 +38,7 @@ subprojects {
 
   configure<com.diffplug.gradle.spotless.SpotlessExtension> {
     isEnforceCheck = false
-    ratchetFrom(spotlessRatchetFrom)
+    spotlessRatchetFrom?.let { ratchetFrom(it) }
 
     kotlin {
       target("src/*/kotlin/**/*.kt")

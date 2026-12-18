@@ -30,11 +30,11 @@ val spotlessRatchetFrom =
     providers
         .gradleProperty("spotlessRatchetFrom")
         .orElse(providers.environmentVariable("SPOTLESS_RATCHET_FROM"))
-        .getOrElse("HEAD")
+        .orNull
 
 spotless {
   isEnforceCheck = false
-  ratchetFrom(spotlessRatchetFrom)
+  spotlessRatchetFrom?.let { ratchetFrom(it) }
 
   kotlin {
     target("src/*/kotlin/**/*.kt")
