@@ -22,7 +22,31 @@ MOCK
 chmod +x "$work/bin/curl" "$work/bin/python3"
 export PATH="$work/bin:$PATH"
 cat install.sh | sh
-test -x "$HOME/.local/bin/guidebook"
+guidebook="$HOME/.local/bin/guidebook"
+test -x "$guidebook"
+(
+    cd "$work"
+    "$guidebook" --help > usage
+    grep -F '인수 없이 실행하면 Codex Hook' usage
+    for command in http hook dev; do
+        grep -E "^  $command +" usage
+    done
+    if grep -E '^  (investigate|score|snapshot-plan|evaluate|notify|post-tool-use) ' usage; then exit 1; fi
+    "$guidebook" dev > usage
+    for command in investigate score snapshot-plan evaluate notify; do
+        grep -E "^  $command +" usage
+        "$guidebook" dev "$command" --help > command-usage
+        grep -F "guidebook dev $command" command-usage
+    done
+    "$guidebook" http --help | grep -F '[<PORT>]'
+    "$guidebook" dev score --help | grep -F '<DIR>'
+    "$guidebook" dev snapshot-plan --help | grep -F '<FILE>'
+    "$guidebook" dev evaluate --help | grep -F '<MODEL>'
+    "$guidebook" score --help | grep -F '<DIR>'
+    if "$guidebook" http invalid > output 2> error; then exit 1; fi
+    test ! -s output
+    grep -F '<PORT>' error
+)
 "$HOME/.local/share/agent-guidebook/bin/guidebook-client"
 git init --quiet "$work/repo"
 (cd "$work/repo"; "$HOME/.local/bin/guidebook" hook </dev/null)

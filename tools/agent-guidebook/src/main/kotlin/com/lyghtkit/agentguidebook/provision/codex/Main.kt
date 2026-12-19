@@ -1,6 +1,7 @@
 package com.lyghtkit.agentguidebook.provision.codex
 
 import com.lyghtkit.agentguidebook.Timing
+import com.lyghtkit.agentguidebook.cli.resolveCommand
 import com.lyghtkit.agentguidebook.provision.Factory
 import java.io.FileDescriptor
 import java.io.FileOutputStream
@@ -10,6 +11,9 @@ import java.nio.file.Path
 import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
+  if (args.firstOrNull() == "--cli") {
+    exitProcess(resolveCommand(args.drop(1).toTypedArray()))
+  }
   Timing.boot(System.currentTimeMillis())
   if (args.size == 2 && args[0] == "--register-hook") {
     registerHook(Path.of(args[1]))
