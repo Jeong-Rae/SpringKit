@@ -1,11 +1,9 @@
 ---
 name: writing-guide
 description: >-
-  These writing guidelines apply whenever producing any text-based content or responding in conversation.
-
-  This document defines the project-wide voice and tone to ensure consistency across all communication. Regardless of whether the content is intended for internal or external use, this document must always be reviewed and followed before writing.
-
-  Its methodology applies to all forms of written communication, including commits, pull requests, comments, technical documentation, emails, and agent chats.
+  Apply shared writing principles to text and conversation. Consult the detailed
+  reference when editing, reviewing, or preparing a deliverable that needs its
+  language, notation, or formatting conventions.
 license: MIT
 metadata:
   internal: true
@@ -16,10 +14,12 @@ metadata:
 Write for the reader's immediate goal. State the result or main point first,
 then add only the context needed to understand or act on it.
 
-Before writing, editing, or reviewing text-based content or responding in
-conversation, read
-[references/document-style.md](references/document-style.md). Apply the rules
-that match the language and format of the finished text.
+Apply this skill's shared principles to every response and deliverable.
+Use [the detailed writing reference](references/document-style.md) for explicit
+editorial reviews and when a deliverable depends on its conventions, such as
+menu paths, technical notation, or units. For routine questions, acknowledgments,
+and status updates, use the shared principles without loading the reference
+unless the request needs a specific convention.
 
 ## Shared Principles
 
