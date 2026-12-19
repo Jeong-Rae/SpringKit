@@ -15,7 +15,24 @@ run_python() {
   exec python3 "$@"
 }
 
-case "${1:-serve}" in
+# Codex invokes this on every tool event. Keep the native client path direct.
+if [[ $# == 1 && $1 == post-tool-use ]]; then
+  exec "$app/hooks/post-tool-use.sh"
+fi
+
+# The JVM validates arguments. Keep the selected program in this process
+# so server signals and shell-held locks behave as they do for direct launches.
+exec {command_fd}< <("$AGENT_GUIDEBOOK_APP_EXECUTABLE" --cli "$@" </dev/null)
+parser_pid=$!
+mapfile -d '' -t command <&"$command_fd"
+exec {command_fd}<&-
+wait "$parser_pid"
+set -- "${command[@]}"
+
+case "$1" in
+  help)
+    printf '%s' "$2"
+    ;;
   serve)
     umask 077
     mkdir -p "$runtime"
@@ -37,10 +54,9 @@ case "${1:-serve}" in
   http)
     umask 077
     root=$(git rev-parse --show-toplevel)
-    exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --http "$root" "${2:-8787}"
+    exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --http "$root" "$2"
     ;;
   notify)
-    [[ $# == 1 ]] || exit 2
     umask 077
     run_python "$app/bin/snapshot_mail.py"
     ;;
@@ -52,7 +68,6 @@ case "${1:-serve}" in
   snapshot-plan)
     shift
     root=$(git rev-parse --show-toplevel)
-    (( $# > 0 )) || exit 64
     exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --snapshot-plan "$root" "$@"
     ;;
   investigate)
@@ -61,7 +76,7 @@ case "${1:-serve}" in
     exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --investigate "$root"
     ;;
   score)
-    run_python "$app/bin/score.py" "${2:?조사 디렉터리를 지정하세요.}"
+    run_python "$app/bin/score.py" "$2"
     ;;
   hook)
     # Older Codex configs call "hook" and pipe the event on stdin.
@@ -82,11 +97,8 @@ case "${1:-serve}" in
     flock -x 9
     exec "$AGENT_GUIDEBOOK_APP_EXECUTABLE" --register-hook "$config"
     ;;
-  post-tool-use)
-    exec "$app/hooks/post-tool-use.sh"
-    ;;
   *)
-    echo '사용법: guidebook | guidebook http [PORT] | guidebook hook | guidebook snapshot-plan FILE... | guidebook evaluate --model MODEL | guidebook notify | guidebook investigate | guidebook score DIR' >&2
-    exit 64
+    echo 'Guidebook 실행 명령을 확인할 수 없습니다.' >&2
+    exit 1
     ;;
 esac

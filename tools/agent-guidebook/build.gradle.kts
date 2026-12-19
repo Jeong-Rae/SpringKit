@@ -50,6 +50,7 @@ kotlin {
 }
 
 dependencies {
+  implementation("info.picocli:picocli:4.7.7")
   implementation(kotlin("reflect"))
   implementation("org.tomlj:tomlj:1.1.1")
   implementation(platform("io.ktor:ktor-bom:3.4.4"))
